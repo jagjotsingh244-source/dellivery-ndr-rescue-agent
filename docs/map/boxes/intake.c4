@@ -1,0 +1,25 @@
+// Everything inside Intake.
+model {
+  extend rescue.intake {
+    timer = mechanic "Look on a timer" {
+      #step2
+      summary "Reads the open list every few minutes. The webhook only says 'look now', because it drops events."
+    }
+    skip_known = mechanic "Skip what we know" {
+      #step2
+      summary "No second case for a shipment already seen, closed or on the STOP list."
+    }
+    open_case = mechanic "Open a case" {
+      #step1
+      summary "Saves the shipment, failure reason, brand and opening language."
+    }
+    start_in_time = mechanic "Start within 30 minutes" {
+      #step2
+      summary "Starts the chat within 30 minutes of the failed delivery, and shows the desk any that are late."
+    }
+
+    timer -[next]-> skip_known "each failed delivery"
+    skip_known -[next]-> open_case "only new ones"
+    open_case -[next]-> start_in_time "ready to chat"
+  }
+}

@@ -1,0 +1,31 @@
+// Everything inside TMS client.
+model {
+  extend rescue.tms_client {
+    all_pages = mechanic "Read every page" {
+      #step2
+      summary "50 a page, newest last. Pages shift while we read, so read again and skip repeats."
+    }
+    right_key = mechanic "Right key" {
+      #step1
+      summary "Ours, or the one that came with a test chat. Never shown or logged."
+    }
+    speed_limit = mechanic "30 calls a minute" {
+      #step2
+      summary "One shared limit per key. Live chats go before background reading."
+    }
+    retry = mechanic "Try again, slower each time" {
+      #step2
+      summary "For errors, no answer, and 'too many calls'. Gives up after a set time."
+    }
+    clear_errors = mechanic "Clear errors" {
+      #step2
+      summary "Turns codes like NOT_SERVICEABLE into a reason the chat can act on."
+    }
+
+    all_pages -[next]-> right_key "one page at a time"
+    right_key -[next]-> speed_limit "call with its key"
+    speed_limit -[next]-> retry "sent"
+    retry -[next]-> speed_limit "each retry counts too"
+    retry -[next]-> clear_errors "the TMS said no"
+  }
+}

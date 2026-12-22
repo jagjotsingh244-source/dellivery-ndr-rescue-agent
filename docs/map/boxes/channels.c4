@@ -1,0 +1,25 @@
+// Everything inside Channels.
+model {
+  extend rescue.channels {
+    web_chat = mechanic "Web chat page" {
+      #step1
+      summary "Looks like WhatsApp. Each case has its own private link."
+    }
+    test_door = mechanic "Judges' test door" {
+      #step1
+      summary "The two endpoints their script calls, in the exact format they asked for."
+    }
+    one_at_a_time = mechanic "One message at a time" {
+      #step4
+      summary "Ignores a copy, finishes the work, then replies."
+    }
+    voice_call = mechanic "Voice call" {
+      #step5
+      summary "Calls customers who ignored the reminder. Bonus."
+    }
+
+    web_chat -[next]-> one_at_a_time "every message"
+    test_door -[next]-> one_at_a_time "every message"
+    voice_call -[next]-> one_at_a_time "what they say"
+  }
+}

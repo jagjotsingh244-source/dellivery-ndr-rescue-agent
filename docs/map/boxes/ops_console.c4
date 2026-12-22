@@ -1,0 +1,25 @@
+// Everything inside Ops console.
+model {
+  extend rescue.ops_console {
+    live_list = mechanic "Live list" {
+      #step5
+      summary "Every case, with filters. The ones that need a person come first."
+    }
+    chat_and_timeline = mechanic "Chat and timeline" {
+      #step5
+      summary "The conversation next to every step the agent took, with take over and reply."
+    }
+    new_test_shipment = mechanic "New test shipment" {
+      #step5
+      summary "One button makes a fresh failed delivery in any language."
+    }
+    light_the_path = mechanic "Light up the path" {
+      #step5
+      summary "Shows which boxes a real case went through, on this map."
+    }
+
+    new_test_shipment -[next]-> live_list "shows up here"
+    live_list -[next]-> chat_and_timeline "open one"
+    chat_and_timeline -[next]-> light_the_path "see its path"
+  }
+}

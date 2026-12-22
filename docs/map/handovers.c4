@@ -1,0 +1,64 @@
+// What one box hands to another. The first box always starts it, and gets an answer back.
+// These are the only ways boxes may use each other.
+model {
+  // From outside
+  customer -[handover]-> rescue.channels.web_chat "chats"
+  judges -[handover]-> rescue.channels.test_door "plays customers"
+  desk -[handover]-> rescue.ops_console.live_list "watches, steps in"
+
+  // A new case
+  rescue.intake.timer -[handover]-> rescue.tms_client.all_pages "any new failed deliveries?" {
+    description "Gives: open or closed. Gets: a list of failed deliveries."
+  }
+  rescue.channels.test_door -[handover]-> rescue.intake.open_case "open a test case" {
+    description "Gives: the shipment number and the key that came with the test. Gets: a case. Fetches only that shipment, because reading their whole list would use up the 30 calls."
+  }
+  rescue.intake.start_in_time -[handover]-> rescue.conversation.opening "new case" {
+    description "Gives: shipment, failure reason, brand and opening language. Gets: the opening message."
+  }
+
+  // A message
+  rescue.channels.one_at_a_time -[handover]-> rescue.conversation.stages "message in, reply out" {
+    description "Gives: chat id and text. Gets: the replies to show."
+  }
+  rescue.conversation.stages -[handover]-> rescue.understand.stop_check "what did they say?" {
+    description "Gives: the text and the question we last asked. Gets: what they want, day, slot, address parts and language."
+  }
+  rescue.understand.ask_ai -[handover]-> ai "text with personal data hidden" {
+    description "Gives: the message with phone, name and address removed. Gets: what they want, which day, which slot."
+  }
+  rescue.conversation.stages -[handover]-> rescue.decide.allowed_actions "what should we do?" {
+    description "Gives: the facts and the case. Gets: the next step and an approved reply."
+  }
+  rescue.decide.pincode_first -[handover]-> rescue.tms_client.right_key "is this pincode served?" {
+    description "Gives: a pincode. Gets: served, not served, or not a real pincode."
+  }
+
+  // A decision
+  rescue.conversation.read_back -[handover]-> rescue.write_back.right_order "do this, once" {
+    description "Gives: one confirmed decision. Gets: done, or needs a person with the reason."
+  }
+  rescue.write_back.save_first -[handover]-> rescue.tms_client.right_key "booking + ticket number" {
+    description "Gives: the write and its ticket number. Gets: what the TMS saved, or a clear reason for no."
+  }
+  rescue.write_back.save_first -[handover]-> rescue.timeline.one_file "save the ticket first" {
+    description "Gives: the decision and its ticket number, before anything is sent. Gets: saved, or an error that stops the send."
+  }
+  rescue.tms_client.speed_limit -[handover]-> tms "reads and writes" {
+    description "At most 30 calls a minute with one key. The TMS is slow and sometimes fails."
+  }
+
+  // Memory and the desk
+  rescue.conversation.stages -[handover]-> rescue.timeline.mask_saved "every step, from every box" {
+    description "Gives: box name, what happened, why, and the shipment. Every box does this, not only Conversation."
+  }
+  rescue.ops_console.live_list -[handover]-> rescue.timeline.one_file "show me the chats" {
+    description "Gives: filters. Gets: cases, chats, steps and numbers."
+  }
+  rescue.ops_console.chat_and_timeline -[handover]-> rescue.conversation.hand_over "take over, hand back" {
+    description "Gives: who took the chat and what they wrote. Gets: the updated chat."
+  }
+  rescue.ops_console.new_test_shipment -[handover]-> rescue.tms_client.right_key "new test shipment" {
+    description "Gives: a failure reason and a language. Gets: a fresh failed delivery in the sandbox."
+  }
+}

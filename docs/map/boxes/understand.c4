@@ -1,0 +1,40 @@
+// Everything inside Understand.
+model {
+  extend rescue.understand {
+    stop_check = mechanic "STOP check" {
+      #step3
+      summary "Runs first, before any AI. Knows STOP in all four languages, and that 'Bus Stop' is a landmark."
+    }
+    read_address = mechanic "Read the address ourselves" {
+      #step3
+      summary "Our own code finds the house number, landmark and pincode. If it can't, it asks for one piece at a time."
+    }
+    hide_personal_data = mechanic "Hide personal data" {
+      #step3
+      summary "Takes out phone numbers, names and addresses before the AI sees the text."
+    }
+    language = mechanic "Spot the language" {
+      #step3
+      summary "English, Hinglish, Hindi or Tamil, also when typed in English letters. Follows the customer if they switch."
+    }
+    ask_ai = mechanic "Ask the AI" {
+      #step3
+      summary "Gets three things only: what they want, which day, which slot."
+    }
+    check_ai = mechanic "Check the AI's answer" {
+      #step3
+      summary "Accepts known values only. If the AI is wrong, slow or down, simple rules take over."
+    }
+    count_cost = mechanic "Count the cost" {
+      #step3
+      summary "Adds up the rupees for each chat. At the daily limit, simple rules take over."
+    }
+
+    stop_check -[next]-> read_address "not a STOP"
+    read_address -[next]-> hide_personal_data "address found"
+    hide_personal_data -[next]-> language "safe text"
+    language -[next]-> ask_ai "safe text and language"
+    ask_ai -[next]-> check_ai "the AI's answer"
+    ask_ai -[next]-> count_cost "words used"
+  }
+}

@@ -1,5 +1,7 @@
 // How things look on the map, and what the colours mean.
 specification {
+  color waiting #CBD5E1
+
   element person {
     notation "A person"
     style {
@@ -41,9 +43,65 @@ specification {
     }
   }
 
+  element mechanic {
+    notation "One mechanic. Grey: not explained yet. Amber: explained. Green: built and tested"
+    style {
+      color waiting
+      size medium
+      textSize large
+      padding small
+    }
+  }
+
+  // Status. A mechanic starts with neither tag.
+  tag explained {
+    color #F59E0B
+  }
+  tag built {
+    color #16A34A
+  }
+
+  // Which build step makes it. Each step gets its own chat.
+  tag step1 {
+    color #1E40AF
+  }
+  tag step2 {
+    color #0E7490
+  }
+  tag step3 {
+    color #6D28D9
+  }
+  tag step4 {
+    color #A21CAF
+  }
+  tag step5 {
+    color #9F1239
+  }
+
   // Something is handed from one box to another.
   relationship handover {
     line solid
     color gray
+  }
+
+  // What happens next inside a box.
+  relationship next {
+    line solid
+    color gray
+  }
+
+  // Two mechanics in different boxes that must fit together. They get tested as a pair.
+  relationship fits {
+    line dotted
+    color amber
+  }
+}
+
+global {
+  style status element.tag = #explained {
+    color amber
+  }
+  style done element.tag = #built {
+    color green
   }
 }

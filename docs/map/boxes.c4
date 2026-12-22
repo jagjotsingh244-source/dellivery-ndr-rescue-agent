@@ -157,56 +157,5 @@ model {
         **Proof:** half of the tricky chats are written by other people and never used for tuning.
       """
     }
-
-    // Who hands what to whom. The first box always starts it, and gets an answer back.
-    channels -[handover]-> conversation "message in, reply out" {
-      description "Gives: chat id and text. Gets: the replies to show."
-    }
-    channels -[handover]-> intake "open a test case" {
-      description "Gives: the shipment number and the key that came with the test. Gets: a case."
-    }
-    intake -[handover]-> tms_client "any new failed deliveries?" {
-      description "Gives: open or closed. Gets: a list of failed deliveries."
-    }
-    intake -[handover]-> conversation "new case" {
-      description "Gives: shipment, failure reason, brand and opening language. Gets: the opening message."
-    }
-    conversation -[handover]-> understand "what did they say?" {
-      description "Gives: the text and the question we last asked. Gets: what they want, day, slot, address parts and language."
-    }
-    conversation -[handover]-> decide "what should we do?" {
-      description "Gives: the facts and the case. Gets: the next step and an approved reply."
-    }
-    conversation -[handover]-> write_back "do this, once" {
-      description "Gives: one confirmed decision. Gets: done, or needs a person with the reason."
-    }
-    decide -[handover]-> tms_client "is this pincode served?" {
-      description "Gives: a pincode. Gets: served, not served or not a real pincode."
-    }
-    write_back -[handover]-> tms_client "booking + ticket number" {
-      description "Gives: the write and its ticket number. Gets: what the TMS saved, or a clear reason for no."
-    }
-    conversation -[handover]-> timeline "every step, from every box" {
-      description "Gives: box name, what happened, why, and the shipment. Every box does this, not only Conversation."
-    }
-    ops_console -[handover]-> timeline "show me the chats" {
-      description "Gives: filters. Gets: cases, chats, steps and numbers."
-    }
-    ops_console -[handover]-> conversation "take over, hand back" {
-      description "Gives: who took the chat and what they wrote. Gets: the updated chat."
-    }
-    ops_console -[handover]-> tms_client "new test shipment" {
-      description "Gives: a failure reason and a language. Gets: a fresh failed delivery in the sandbox."
-    }
-  }
-
-  customer -[handover]-> rescue.channels "chats"
-  judges -[handover]-> rescue.channels "plays customers"
-  desk -[handover]-> rescue.ops_console "watches, steps in"
-  rescue.understand -[handover]-> ai "text with personal data hidden" {
-    description "Gives: the message with phone, name and address removed. Gets: what they want, which day, which slot."
-  }
-  rescue.tms_client -[handover]-> tms "reads and writes" {
-    description "At most 30 calls a minute with one key. The TMS is slow and sometimes fails."
   }
 }

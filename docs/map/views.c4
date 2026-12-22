@@ -1,16 +1,373 @@
 views {
+  global style status
+  global style done
+
   view index {
     title "1. The whole journey"
     description """
       Each blue box is one part of the agent. An arrow means the first box hands something to the second and gets an answer back.
 
-      Click a box to see what goes in, what comes out, its main rule and how it can fail.
+      Click a box to see what goes in, what comes out, its main rule and how it can fail. Click the magnifier on a box to look inside it.
     """
     include
       customer, judges, desk, ai, tms,
       rescue, rescue.*
+    exclude * -> * where kind is fits
     // A small extra: the Ops console can also ask for a new test shipment. It's shown inside that box.
     exclude rescue.ops_console -> rescue.tms_client
     autoLayout LeftRight 60 30
+  }
+}
+
+views "2. Inside each box" {
+  global style status
+  global style done
+
+  view inside_channels of rescue.channels {
+    title "Channels"
+    order 1
+    include *
+    exclude * -> * where kind is fits
+    autoLayout TopBottom 50 40
+  }
+
+  view inside_intake of rescue.intake {
+    title "Intake"
+    order 2
+    include *
+    exclude * -> * where kind is fits
+    autoLayout TopBottom 50 40
+  }
+
+  view inside_conversation of rescue.conversation {
+    title "Conversation"
+    order 3
+    include *
+    exclude * -> * where kind is fits
+    autoLayout TopBottom 50 40
+  }
+
+  view inside_understand of rescue.understand {
+    title "Understand"
+    order 4
+    include *
+    exclude * -> * where kind is fits
+    autoLayout TopBottom 50 40
+  }
+
+  view inside_decide of rescue.decide {
+    title "Decide"
+    order 5
+    include *
+    exclude * -> * where kind is fits
+    autoLayout TopBottom 50 40
+  }
+
+  view inside_write_back of rescue.write_back {
+    title "Write-back"
+    order 6
+    include *
+    exclude * -> * where kind is fits
+    autoLayout TopBottom 50 40
+  }
+
+  view inside_tms_client of rescue.tms_client {
+    title "TMS client"
+    order 7
+    include *
+    exclude * -> * where kind is fits
+    autoLayout TopBottom 50 40
+  }
+
+  view inside_timeline of rescue.timeline {
+    title "Timeline"
+    order 8
+    include *
+    exclude * -> * where kind is fits
+    autoLayout TopBottom 50 40
+  }
+
+  view inside_ops_console of rescue.ops_console {
+    title "Ops console"
+    order 9
+    include *
+    exclude * -> * where kind is fits
+    autoLayout TopBottom 50 40
+  }
+
+  view inside_foundation of rescue.foundation {
+    title "Foundation"
+    order 10
+    include *
+    exclude * -> * where kind is fits
+    autoLayout TopBottom 50 40
+  }
+
+  view inside_proof of rescue.proof {
+    title "Proof"
+    order 11
+    include *
+    exclude * -> * where kind is fits
+    autoLayout TopBottom 50 40
+  }
+}
+
+// Rules that need several boxes to agree. Dotted lines are pairs that must fit together.
+views "3. Rules that cross boxes" {
+  global style status
+  global style done
+
+  view rule_stop {
+    title "STOP"
+    description "Someone who says STOP never hears from us again. Seven mechanics have to agree on that."
+    order 1
+    include rescue.understand, rescue.timeline, rescue.write_back, rescue.intake, rescue.conversation, rescue.channels
+    include rescue.understand.stop_check, rescue.timeline.opt_out_list, rescue.write_back.right_order, rescue.intake.skip_known, rescue.conversation.one_reminder, rescue.channels.voice_call, rescue.channels.test_door
+    exclude * -> *
+    include
+      rescue.understand.stop_check -> rescue.timeline.opt_out_list where kind is fits,
+      rescue.write_back.right_order -> rescue.understand.stop_check where kind is fits,
+      rescue.intake.skip_known -> rescue.timeline.opt_out_list where kind is fits,
+      rescue.conversation.one_reminder -> rescue.timeline.opt_out_list where kind is fits,
+      rescue.channels.voice_call -> rescue.timeline.opt_out_list where kind is fits,
+      rescue.timeline.opt_out_list -> rescue.channels.test_door where kind is fits
+    autoLayout LeftRight 70 40
+  }
+
+  view rule_personal_data {
+    title "Personal data"
+    description "Phone numbers and addresses never reach the AI or a log."
+    order 2
+    include rescue.understand, rescue.timeline, rescue.conversation, rescue.write_back, rescue.tms_client, rescue.ops_console, rescue.proof
+    include rescue.understand.hide_personal_data, rescue.timeline.mask_saved, rescue.conversation.read_back, rescue.write_back.save_first, rescue.tms_client.right_key, rescue.ops_console.chat_and_timeline, rescue.proof.leak_test
+    exclude * -> *
+    include
+      rescue.understand.hide_personal_data -> rescue.timeline.mask_saved where kind is fits,
+      rescue.conversation.read_back -> rescue.understand.hide_personal_data where kind is fits,
+      rescue.write_back.save_first -> rescue.timeline.mask_saved where kind is fits,
+      rescue.write_back.save_first -> rescue.tms_client.right_key where kind is fits,
+      rescue.ops_console.chat_and_timeline -> rescue.timeline.mask_saved where kind is fits,
+      rescue.proof.leak_test -> rescue.understand.hide_personal_data where kind is fits,
+      rescue.proof.leak_test -> rescue.timeline.mask_saved where kind is fits
+    autoLayout LeftRight 70 40
+  }
+
+  view rule_never_twice {
+    title "Never book twice"
+    description "The TMS can do the work and lose its answer. The ticket number is what keeps a retry from booking again."
+    order 3
+    include rescue.tms_client, rescue.write_back, rescue.conversation, rescue.channels, rescue.proof
+    include rescue.tms_client.retry, rescue.write_back.one_ticket, rescue.conversation.change_of_mind, rescue.channels.one_at_a_time, rescue.proof.fake_tms, rescue.write_back.give_up, rescue.conversation.read_back, rescue.write_back.compare_answer
+    exclude * -> *
+    include
+      rescue.tms_client.retry -> rescue.write_back.one_ticket where kind is fits,
+      rescue.conversation.change_of_mind -> rescue.write_back.one_ticket where kind is fits,
+      rescue.channels.one_at_a_time -> rescue.write_back.one_ticket where kind is fits,
+      rescue.channels.one_at_a_time -> rescue.write_back.give_up where kind is fits,
+      rescue.conversation.read_back -> rescue.write_back.one_ticket where kind is fits,
+      rescue.proof.fake_tms -> rescue.write_back.one_ticket where kind is fits,
+      rescue.proof.fake_tms -> rescue.write_back.compare_answer where kind is fits
+    autoLayout LeftRight 70 40
+  }
+
+  view rule_thirty_calls {
+    title "30 calls a minute"
+    description "Every call to the TMS shares one small allowance, and live chats go first."
+    order 4
+    include rescue.intake, rescue.tms_client, rescue.decide, rescue.write_back, rescue.channels
+    include rescue.intake.timer, rescue.tms_client.speed_limit, rescue.decide.pincode_first, rescue.write_back.one_ticket, rescue.tms_client.retry, rescue.channels.test_door
+    exclude * -> *
+    include
+      rescue.intake.timer -> rescue.tms_client.speed_limit where kind is fits,
+      rescue.decide.pincode_first -> rescue.tms_client.speed_limit where kind is fits,
+      rescue.write_back.one_ticket -> rescue.tms_client.speed_limit where kind is fits,
+      rescue.tms_client.retry -> rescue.channels.test_door where kind is fits
+    autoLayout LeftRight 70 40
+  }
+
+  view rule_days_and_times {
+    title "Days and times"
+    description "Everything about 'today' and 'tomorrow' comes from one clock."
+    order 5
+    include rescue.decide, rescue.foundation, rescue.understand, rescue.intake, rescue.conversation
+    include rescue.decide.dates_slots, rescue.foundation.india_clock, rescue.understand.ask_ai, rescue.intake.start_in_time, rescue.conversation.suggest_answer
+    exclude * -> *
+    include
+      rescue.decide.dates_slots -> rescue.foundation.india_clock where kind is fits,
+      rescue.understand.ask_ai -> rescue.foundation.india_clock where kind is fits,
+      rescue.intake.start_in_time -> rescue.foundation.india_clock where kind is fits,
+      rescue.conversation.suggest_answer -> rescue.decide.dates_slots where kind is fits
+    autoLayout LeftRight 70 40
+  }
+
+  view rule_language_and_tone {
+    title "Language and tone"
+    description "The language can change in the middle of a chat, and each brand sounds different."
+    order 6
+    include rescue.intake, rescue.understand, rescue.decide, rescue.foundation
+    include rescue.intake.open_case, rescue.understand.language, rescue.decide.replies, rescue.foundation.brand_settings, rescue.decide.allowed_actions
+    exclude * -> *
+    include
+      rescue.intake.open_case -> rescue.understand.language where kind is fits,
+      rescue.decide.replies -> rescue.understand.language where kind is fits,
+      rescue.decide.replies -> rescue.foundation.brand_settings where kind is fits,
+      rescue.decide.allowed_actions -> rescue.foundation.brand_settings where kind is fits
+    autoLayout LeftRight 70 40
+  }
+
+  view rule_a_person_steps_in {
+    title "A person steps in"
+    description "Every way a chat can reach the desk."
+    order 7
+    include rescue.write_back, rescue.conversation, rescue.decide, rescue.ops_console, rescue.channels
+    include rescue.write_back.give_up, rescue.conversation.hand_over, rescue.decide.pincode_first, rescue.ops_console.live_list, rescue.ops_console.chat_and_timeline, rescue.conversation.one_reminder, rescue.conversation.stay_polite, rescue.channels.voice_call
+    exclude * -> *
+    include
+      rescue.write_back.give_up -> rescue.conversation.hand_over where kind is fits,
+      rescue.decide.pincode_first -> rescue.conversation.hand_over where kind is fits,
+      rescue.ops_console.live_list -> rescue.conversation.hand_over where kind is fits,
+      rescue.ops_console.chat_and_timeline -> rescue.conversation.hand_over,
+      rescue.conversation.one_reminder -> rescue.conversation.hand_over,
+      rescue.conversation.stay_polite -> rescue.conversation.hand_over,
+      rescue.channels.voice_call -> rescue.conversation.one_reminder where kind is fits
+    autoLayout LeftRight 70 40
+  }
+}
+
+// One shipment, step by step.
+views "4. Stories, step by step" {
+
+  dynamic view story_yes {
+    title "One yes, start to finish"
+    description "The first version we build. One English customer says yes, and the booking reaches the TMS."
+    order 1
+    variant sequence
+
+    rescue.intake -[handover]-> rescue.tms_client "any new failed deliveries?"
+    rescue.tms_client -[handover]-> tms "reads the open list"
+    rescue.intake -[handover]-> rescue.conversation "new case: nobody answered the door"
+    rescue.conversation -[handover]-> rescue.decide "what should we offer?"
+    rescue.channels -[handover]-> customer "Shall we bring it tomorrow morning?"
+    customer -[handover]-> rescue.channels "yes"
+    rescue.channels -[handover]-> rescue.conversation "message in"
+    rescue.conversation -[handover]-> rescue.understand "what did they say?"
+    rescue.conversation -[handover]-> rescue.write_back "book tomorrow morning, once"
+    rescue.write_back -[handover]-> rescue.tms_client "booking + ticket number"
+    rescue.tms_client -[handover]-> tms "saves the new date"
+    rescue.conversation -[handover]-> rescue.timeline "every step, and why"
+    rescue.channels -[handover]-> customer "Booked for tomorrow morning"
+  }
+
+  dynamic view story_lost_answer {
+    title "The TMS loses its answer"
+    description "The booking worked, but we never hear back. This is how we avoid booking it twice."
+    order 2
+    variant sequence
+
+    rescue.conversation -[handover]-> rescue.write_back "book tomorrow morning, once"
+    rescue.write_back -[handover]-> rescue.timeline "save the decision and ticket 71 first"
+    rescue.write_back -[handover]-> rescue.tms_client "booking, ticket 71"
+    rescue.tms_client -[handover]-> tms "booking, ticket 71"
+    tms -[handover]-> tms "books it"
+    tms -[handover]-> rescue.tms_client "the answer gets lost"
+    rescue.tms_client -[handover]-> tms "try again, same ticket 71"
+    tms -[handover]-> rescue.tms_client "already booked, here it is"
+    rescue.tms_client -[handover]-> rescue.write_back "the TMS's answer"
+    rescue.write_back -[handover]-> rescue.write_back "is it the slot we asked for?"
+    rescue.write_back -[handover]-> rescue.conversation "done"
+  }
+
+  dynamic view story_stop {
+    title "STOP in the middle of a booking"
+    description "The customer writes: come tomorrow evening, and stop messaging me. The order matters."
+    order 3
+    variant sequence
+
+    customer -[handover]-> rescue.channels "come tomorrow evening, and stop messaging me"
+    rescue.channels -[handover]-> rescue.conversation "message in"
+    rescue.conversation -[handover]-> rescue.understand "STOP check runs first"
+    rescue.conversation -[handover]-> rescue.write_back "book the evening, then opt out"
+    rescue.write_back -[handover]-> rescue.tms_client "1. booking"
+    rescue.tms_client -[handover]-> tms "saves the new date"
+    rescue.write_back -[handover]-> rescue.tms_client "2. opt-out"
+    rescue.tms_client -[handover]-> tms "marks them as opted out"
+    rescue.write_back -[handover]-> rescue.timeline "adds them to the STOP list"
+    customer -[handover]-> rescue.channels "hello?"
+    rescue.channels -[handover]-> rescue.conversation "message in"
+    rescue.conversation -[handover]-> rescue.timeline "on the STOP list, so no reply"
+  }
+}
+
+// Which step builds which mechanic. Each step gets its own chat.
+views "5. What each step builds" {
+  global style status
+  global style done
+
+  view build_1 {
+    title "Step 1: one yes, live"
+    order 1
+    include rescue.channels, rescue.intake, rescue.conversation, rescue.decide, rescue.write_back, rescue.tms_client, rescue.timeline, rescue.foundation, rescue.proof
+    include
+      rescue.channels.* where tag is #step1,
+      rescue.intake.* where tag is #step1,
+      rescue.conversation.* where tag is #step1,
+      rescue.decide.* where tag is #step1,
+      rescue.write_back.* where tag is #step1,
+      rescue.tms_client.* where tag is #step1,
+      rescue.timeline.* where tag is #step1,
+      rescue.foundation.* where tag is #step1,
+      rescue.proof.* where tag is #step1
+    exclude * -> *
+    autoLayout LeftRight 40 25
+  }
+
+  view build_2 {
+    title "Step 2: never book twice"
+    order 2
+    include rescue.intake, rescue.write_back, rescue.tms_client, rescue.proof
+    include
+      rescue.intake.* where tag is #step2,
+      rescue.write_back.* where tag is #step2,
+      rescue.tms_client.* where tag is #step2,
+      rescue.proof.* where tag is #step2
+    exclude * -> *
+    autoLayout LeftRight 40 25
+  }
+
+  view build_3 {
+    title "Step 3: understand anyone"
+    order 3
+    include rescue.understand, rescue.timeline, rescue.proof
+    include
+      rescue.understand.* where tag is #step3,
+      rescue.timeline.* where tag is #step3,
+      rescue.proof.* where tag is #step3
+    exclude * -> *
+    autoLayout LeftRight 40 25
+  }
+
+  view build_4 {
+    title "Step 4: the whole conversation"
+    order 4
+    include rescue.channels, rescue.conversation, rescue.decide, rescue.foundation
+    include
+      rescue.channels.* where tag is #step4,
+      rescue.conversation.* where tag is #step4,
+      rescue.decide.* where tag is #step4,
+      rescue.foundation.* where tag is #step4
+    exclude * -> *
+    autoLayout LeftRight 40 25
+  }
+
+  view build_5 {
+    title "Step 5: the desk's screen and voice"
+    order 5
+    include rescue.channels, rescue.timeline, rescue.ops_console
+    include
+      rescue.channels.* where tag is #step5,
+      rescue.timeline.* where tag is #step5,
+      rescue.ops_console.* where tag is #step5
+    exclude * -> *
+    autoLayout LeftRight 40 25
   }
 }

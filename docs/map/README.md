@@ -1,15 +1,58 @@
 # The map
 
-This folder is the map of the project. Each box on it is one part of the agent and one code folder with the same name.
+This is the map of the whole project. Start with the big picture, then click into a box to see every mechanic inside it.
 
-To open it, you need [Node](https://nodejs.org) 22.24 or newer. From the project folder, run:
+## Open it
+
+You need [Node](https://nodejs.org) 22.24 or newer. From the project folder, run:
 
 ```bash
 npx likec4@1.62.0 start docs/map
 ```
 
+## What's on it
+
+| Picture | What it shows |
+|---|---|
+| 1. The whole journey | The boxes, and what each one hands to the next |
+| 2. Inside each box | Every mechanic in that box, in the order it happens |
+| 3. Rules that cross boxes | Mechanics in different boxes that must fit together, such as STOP |
+| 4. Stories, step by step | One shipment from start to finish |
+| 5. What each step builds | Which mechanics belong to which step |
+
+## How a mechanic gets built
+
+No code is written for a mechanic until these four questions are answered in its box's file:
+
+1. What does it do?
+2. Why this way?
+3. How can it fail?
+4. What does it need from other boxes, and what does it give them?
+
+The colour shows how far it is: **grey** is not explained yet, **amber** is explained, and **green** is built and tested.
+
+A dotted line joins two mechanics in different boxes that must fit together. Once both are built, they get tested as a pair.
+
+## The steps
+
+| Step | It's done when | Mechanics |
+|---|---|---|
+| 1. One yes, live | One customer says yes on the live link, and the booking reaches the TMS | 15 |
+| 2. Never book twice | 200 bookings go through a TMS that loses answers, and exactly 200 are booked | 13 |
+| 3. Understand anyone | Messages are read correctly in four languages, STOP works, and no personal data leaks | 11 |
+| 4. The whole conversation | All 300 sample chats end with the right result | 15 |
+| 5. The desk's screen and voice | Someone new can find a stuck chat, take it over and fix it | 6 |
+| 6. Freeze and rehearse | Everything passes on the live link, and the documents are finished | 0 |
+
+Every box is connected from step 1. Understand and the Ops console start as simple stand-ins: one only knows the word "yes", and the other is a plain list.
+
+## The files
+
 | File | What it holds |
 |---|---|
-| `boxes.c4` | The boxes, and what they hand to each other |
-| `views.c4` | The pictures you can open |
+| `boxes.c4` | The boxes and what each one is for |
+| `boxes/` | One file per box, with its mechanics |
+| `handovers.c4` | What one box hands to another |
+| `links.c4` | Mechanics in different boxes that must fit together |
+| `views.c4` | The pictures |
 | `look.c4` | Shapes and colours |

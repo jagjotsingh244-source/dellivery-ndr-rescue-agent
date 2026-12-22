@@ -1,0 +1,30 @@
+// Everything inside Timeline.
+model {
+  extend rescue.timeline {
+    mask_saved = mechanic "Mask before saving" {
+      #step3
+      summary "Events and logs never hold a full phone number or address."
+    }
+    event_log = mechanic "Every step, in order" {
+      #step1
+      summary "Each event has its box, what happened and why. Nothing is changed or deleted."
+    }
+    one_file = mechanic "One database file" {
+      #step1
+      summary "Cases, chats and events in a single SQLite file that survives restarts."
+    }
+    numbers = mechanic "The desk's numbers" {
+      #step5
+      summary "Contacted, resolved, rescued %, time to resolve and rupees per rescue, all counted from events."
+    }
+    opt_out_list = mechanic "STOP list" {
+      #step3
+      summary "Checked before every message and call. Blocks the phone number, or only the shipment in the judges' tests."
+    }
+
+    mask_saved -[next]-> event_log "safe to save"
+    event_log -[next]-> one_file "saved"
+    opt_out_list -[next]-> one_file "saved"
+    event_log -[next]-> numbers "counted"
+  }
+}

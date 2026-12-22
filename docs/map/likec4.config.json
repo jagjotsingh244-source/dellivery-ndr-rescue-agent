@@ -1,5 +1,6 @@
 {
   "$schema": "https://likec4.dev/schemas/config.json",
   "name": "ndr-rescue",
-  "title": "Dellivery NDR Rescue"
+  "title": "Dellivery NDR Rescue",
+  "landingPage": { "redirect": true }
 }

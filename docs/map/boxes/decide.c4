@@ -1,0 +1,43 @@
+// Everything inside Decide.
+model {
+  extend rescue.decide {
+    allowed_actions = mechanic "What's allowed" {
+      #step4
+      summary "Each failure reason and each brand has its own list of allowed actions."
+    }
+    dates_slots = mechanic "Dates and slots" {
+      #step1
+      summary "Today to 3 days ahead, no Sundays, and no slot that has already passed."
+    }
+    pincode_first = mechanic "Pincode check first" {
+      #step4
+      summary "Asks the TMS if the area is served before saving an address, and works out the city."
+    }
+    returns = mechanic "Returns" {
+      #step4
+      summary "If they don't want it, ask once, then mark it as a return. Nothing can be booked after that."
+    }
+    slot_after_fix = mechanic "A fix still needs a slot" {
+      #step4
+      summary "A new address or a switch to prepaid leaves no delivery date, so ask for one. Prepaid also sends the payment link."
+    }
+    no_promises = mechanic "Never promise money" {
+      #step4
+      summary "No refunds, discounts or free delivery, whatever the customer writes."
+    }
+    replies = mechanic "Approved replies" {
+      #step4
+      summary "Every message comes from a checked list, in four languages and the brand's tone."
+    }
+
+    allowed_actions -[next]-> dates_slots "new slot"
+    allowed_actions -[next]-> pincode_first "new address"
+    allowed_actions -[next]-> returns "doesn't want it"
+    allowed_actions -[next]-> slot_after_fix "pay online"
+    pincode_first -[next]-> slot_after_fix "address is fine"
+    slot_after_fix -[next]-> dates_slots "pick a slot"
+    dates_slots -[next]-> replies "allowed or not"
+    returns -[next]-> replies "confirm the return"
+    no_promises -[next]-> replies "limits what we can say"
+  }
+}

@@ -1,0 +1,72 @@
+// Mechanics in different boxes that must fit together.
+// When the second one of a pair is built, both get tested together.
+model {
+
+  // STOP
+  rescue.understand.stop_check -[fits]-> rescue.timeline.opt_out_list "a STOP puts the customer on the list"
+  rescue.write_back.right_order -[fits]-> rescue.understand.stop_check "'come tomorrow, then stop messaging me': book first, then opt out"
+  rescue.intake.skip_known -[fits]-> rescue.timeline.opt_out_list "never opens a new case for them"
+  rescue.conversation.one_reminder -[fits]-> rescue.timeline.opt_out_list "no reminder after STOP"
+  rescue.channels.voice_call -[fits]-> rescue.timeline.opt_out_list "no call after STOP"
+  rescue.timeline.opt_out_list -[fits]-> rescue.channels.test_door "in the judges' tests, a STOP blocks only that shipment"
+
+  // Personal data
+  rescue.understand.hide_personal_data -[fits]-> rescue.timeline.mask_saved "one set of rules for finding personal data"
+  rescue.conversation.read_back -[fits]-> rescue.understand.hide_personal_data "our own read-back holds the address too, so hide it as well"
+  rescue.write_back.save_first -[fits]-> rescue.timeline.mask_saved "the address waits here until it's sent, then it's wiped"
+  rescue.write_back.save_first -[fits]-> rescue.tms_client.right_key "a test chat's key must survive a restart, but never be shown"
+  rescue.ops_console.chat_and_timeline -[fits]-> rescue.timeline.mask_saved "the desk never sees a full phone number"
+  rescue.proof.leak_test -[fits]-> rescue.understand.hide_personal_data "checks what the AI got"
+  rescue.proof.leak_test -[fits]-> rescue.timeline.mask_saved "checks what was saved"
+
+  // Never book twice
+  rescue.tms_client.retry -[fits]-> rescue.write_back.one_ticket "every retry carries the same ticket"
+  rescue.conversation.change_of_mind -[fits]-> rescue.write_back.one_ticket "a new wish gets a new ticket"
+  rescue.channels.one_at_a_time -[fits]-> rescue.write_back.one_ticket "a repeated message can't make a second decision"
+  rescue.conversation.read_back -[fits]-> rescue.write_back.one_ticket "the TMS has no undo, so confirm before sending"
+  rescue.channels.one_at_a_time -[fits]-> rescue.write_back.give_up "the reply waits until it's booked or given up"
+  rescue.proof.fake_tms -[fits]-> rescue.write_back.one_ticket "loses answers, so retries really happen"
+  rescue.proof.fake_tms -[fits]-> rescue.write_back.compare_answer "says OK but keeps the old slot, like the real one"
+
+  // 30 calls a minute
+  rescue.intake.timer -[fits]-> rescue.tms_client.speed_limit "background reading waits for live chats"
+  rescue.decide.pincode_first -[fits]-> rescue.tms_client.speed_limit "every check uses a call, so remember the answers"
+  rescue.write_back.one_ticket -[fits]-> rescue.tms_client.speed_limit "bookings go to the front of the line"
+  rescue.tms_client.retry -[fits]-> rescue.channels.test_door "must finish before the judges' script stops waiting"
+
+  // Days and times
+  rescue.decide.dates_slots -[fits]-> rescue.foundation.india_clock "'today' and 'already passed' come from here"
+  rescue.understand.ask_ai -[fits]-> rescue.foundation.india_clock "'kal' needs today's date"
+  rescue.intake.start_in_time -[fits]-> rescue.foundation.india_clock "the 30 minutes are measured here"
+  rescue.conversation.suggest_answer -[fits]-> rescue.decide.dates_slots "only suggests a slot that's allowed"
+
+  // Address
+  rescue.understand.read_address -[fits]-> rescue.decide.pincode_first "the pincode it found is checked before saving"
+  rescue.decide.slot_after_fix -[fits]-> rescue.write_back.right_order "address or prepaid first, then the slot"
+  rescue.tms_client.clear_errors -[fits]-> rescue.decide.replies "each reason for no has its own reply"
+
+  // Language and tone
+  rescue.intake.open_case -[fits]-> rescue.understand.language "opens in the language the TMS gives, then follows the customer"
+  rescue.decide.replies -[fits]-> rescue.understand.language "answers in the language just spotted"
+  rescue.decide.replies -[fits]-> rescue.foundation.brand_settings "uses the brand's tone and languages"
+  rescue.decide.allowed_actions -[fits]-> rescue.foundation.brand_settings "each brand's own list"
+
+  // A person steps in
+  rescue.write_back.give_up -[fits]-> rescue.conversation.hand_over "goes to the desk with the reason"
+  rescue.decide.pincode_first -[fits]-> rescue.conversation.hand_over "wrong twice: pass it to a person"
+  rescue.decide.returns -[fits]-> rescue.conversation.change_of_mind "until the return is sent, they can still change their mind"
+  rescue.ops_console.live_list -[fits]-> rescue.conversation.hand_over "shows these first"
+  rescue.channels.voice_call -[fits]-> rescue.conversation.one_reminder "calls only when the reminder gets no reply"
+
+  // Cost
+  rescue.timeline.numbers -[fits]-> rescue.understand.count_cost "rupees per rescue adds up every chat"
+  rescue.proof.scores -[fits]-> rescue.understand.count_cost "the same meter for every AI model"
+
+  // Checks and shared pieces
+  rescue.timeline.one_file -[fits]-> rescue.foundation.live_server "a new release must not wipe the file"
+  rescue.foundation.handover_shapes -[fits]-> rescue.understand.check_ai "the AI's answer must fit the shape too"
+  rescue.foundation.keys_and_switches -[fits]-> rescue.channels.test_door "turns the test door on"
+  rescue.proof.full_journey -[fits]-> rescue.channels.test_door "goes in the same way as the judges"
+  rescue.ops_console.new_test_shipment -[fits]-> rescue.intake.open_case "goes through the normal intake"
+  rescue.ops_console.light_the_path -[fits]-> rescue.timeline.event_log "every event carries its box name"
+}

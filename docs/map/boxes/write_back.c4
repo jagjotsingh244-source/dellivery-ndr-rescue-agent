@@ -1,0 +1,30 @@
+// Everything inside Write-back.
+model {
+  extend rescue.write_back {
+    right_order = mechanic "Right order" {
+      #step2
+      summary "Address before slot, and booking before STOP, because the TMS refuses bookings after an opt-out."
+    }
+    one_ticket = mechanic "One ticket per decision" {
+      #step1
+      summary "Every retry reuses the ticket number, so nothing is booked twice. A new decision gets a new one."
+    }
+    save_first = mechanic "Save before sending" {
+      #step2
+      summary "A restart in the middle can't lose a booking or repeat it."
+    }
+    compare_answer = mechanic "Compare the answer" {
+      #step2
+      summary "The TMS can say OK and still keep the old slot, so check that it did what we asked."
+    }
+    give_up = mechanic "Give up safely" {
+      #step2
+      summary "After the last retry, pass it to the desk with the reason, and tell the customer the truth."
+    }
+
+    right_order -[next]-> one_ticket "one job at a time"
+    one_ticket -[next]-> save_first "job and ticket"
+    save_first -[next]-> compare_answer "sent, answer came back"
+    compare_answer -[next]-> give_up "no answer, or it doesn't match"
+  }
+}

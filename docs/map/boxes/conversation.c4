@@ -1,0 +1,51 @@
+// Everything inside Conversation.
+model {
+  extend rescue.conversation {
+    opening = mechanic "Opening message" {
+      #step4
+      summary "A different first message for each of the five failure reasons."
+    }
+    stages = mechanic "Chat stages" {
+      #step1
+      summary "Always knows which question it is on, even after a restart."
+    }
+    suggest_answer = mechanic "Suggest an answer" {
+      #step1
+      summary "Every question offers an answer that a plain 'yes' accepts."
+    }
+    two_requests = mechanic "Two requests in one message" {
+      #step4
+      summary "'I'll pay online, bring it tomorrow' is two jobs. Does both."
+    }
+    read_back = mechanic "Read back, then write" {
+      #step4
+      summary "Repeats the whole decision. Nothing is written until the customer says yes."
+    }
+    change_of_mind = mechanic "Change of mind" {
+      #step4
+      summary "A new wish after a booking counts as a new decision."
+    }
+    one_reminder = mechanic "One reminder" {
+      #step4
+      summary "No reply: remind once, then pass the case to the desk."
+    }
+    stay_polite = mechanic "Stay on track, or close politely" {
+      #step4
+      summary "Off-topic: back to the delivery. Abuse: no argument, share the desk contact, write nothing."
+    }
+    hand_over = mechanic "Hand over to a person" {
+      #step4
+      summary "The desk can take any chat. The agent stays silent until they hand it back."
+    }
+
+    opening -[next]-> stages "starts the chat"
+    stages -[next]-> suggest_answer "asks the next question"
+    suggest_answer -[next]-> two_requests "the customer answers"
+    two_requests -[next]-> read_back "one summary for both"
+    read_back -[next]-> change_of_mind "wants something else"
+    opening -[next]-> one_reminder "no reply"
+    one_reminder -[next]-> hand_over "still no reply"
+    stages -[next]-> stay_polite "off-topic or rude"
+    stay_polite -[next]-> hand_over "needs a person"
+  }
+}

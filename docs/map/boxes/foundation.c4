@@ -1,0 +1,27 @@
+// Everything inside Foundation.
+model {
+  extend rescue.foundation {
+    handover_shapes = mechanic "Handover shapes" {
+      #step1
+      summary "The exact fields each box passes on. A wrong or missing field is stopped at once."
+    }
+    india_clock = mechanic "India clock" {
+      #step1
+      summary "One clock for every box. On a server set to UTC, 'tomorrow' is wrong until 5:30 AM."
+    }
+    brand_settings = mechanic "Brand settings" {
+      #step4
+      summary "Each brand's tone, allowed actions and languages."
+    }
+    keys_and_switches = mechanic "Keys and switches" {
+      #step1
+      summary "Keys come from the server's settings, never the code. The test door has an on/off switch."
+    }
+    live_server = mechanic "Live server" {
+      #step1
+      summary "Always on, with a web address, HTTPS, and an alert if it goes down."
+    }
+
+    keys_and_switches -[next]-> live_server "set on the server"
+  }
+}

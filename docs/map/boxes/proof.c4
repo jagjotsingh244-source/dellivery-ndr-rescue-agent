@@ -1,0 +1,30 @@
+// Everything inside Proof.
+model {
+  extend rescue.proof {
+    fake_tms = mechanic "Fake TMS" {
+      #step2
+      summary "Loses answers and throws errors on purpose. In 60 writes, the real one never lost an answer."
+    }
+    full_journey = mechanic "Full journeys" {
+      #step1
+      summary "Plays a whole chat through the test door, then checks what the TMS ended up with."
+    }
+    scores = mechanic "Score the chats" {
+      #step3
+      summary "300 samples plus tricky chats: how often it is right and rupees per rescue, for each AI model."
+    }
+    leak_test = mechanic "Leak test" {
+      #step3
+      summary "Fails if a phone number or address reaches the AI or a log."
+    }
+    auto_checks = mechanic "Checks on every commit" {
+      #step2
+      summary "All tests run on GitHub, and the map must match the code."
+    }
+
+    fake_tms -[next]-> full_journey "stands in for the TMS"
+    full_journey -[next]-> scores "repeated for every chat"
+    full_journey -[next]-> leak_test "search what was sent"
+    auto_checks -[next]-> full_journey "runs them all"
+  }
+}
