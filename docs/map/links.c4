@@ -3,6 +3,7 @@
 model {
 
   // STOP
+  rescue.conversation.opening -[fits]-> rescue.understand.stop_check "tells people the exact word to send"
   rescue.understand.stop_check -[fits]-> rescue.timeline.opt_out_list "an exact STOP puts the customer on the list"
   rescue.understand.ask_ai -[fits]-> rescue.timeline.opt_out_list "so does a STOP in any other wording"
   rescue.write_back.right_order -[fits]-> rescue.understand.ask_ai "'come tomorrow, then stop messaging me': book first, then opt out"

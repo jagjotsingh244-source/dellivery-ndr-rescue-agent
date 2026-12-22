@@ -119,12 +119,13 @@ views "3. Rules that cross boxes" {
 
   view rule_stop {
     title "STOP"
-    description "Someone who says STOP never hears from us again. Eight mechanics have to agree on that."
+    description "Someone who says STOP never hears from us again. Nine mechanics have to agree on that."
     order 1
     include rescue.understand, rescue.timeline, rescue.write_back, rescue.intake, rescue.conversation, rescue.channels
-    include rescue.understand.stop_check, rescue.understand.ask_ai, rescue.timeline.opt_out_list, rescue.write_back.right_order, rescue.intake.skip_known, rescue.conversation.one_reminder, rescue.channels.voice_call, rescue.channels.test_door
+    include rescue.conversation.opening, rescue.understand.stop_check, rescue.understand.ask_ai, rescue.timeline.opt_out_list, rescue.write_back.right_order, rescue.intake.skip_known, rescue.conversation.one_reminder, rescue.channels.voice_call, rescue.channels.test_door
     exclude * -> *
     include
+      rescue.conversation.opening -> rescue.understand.stop_check where kind is fits,
       rescue.understand.stop_check -> rescue.timeline.opt_out_list where kind is fits,
       rescue.understand.ask_ai -> rescue.timeline.opt_out_list where kind is fits,
       rescue.write_back.right_order -> rescue.understand.ask_ai where kind is fits,

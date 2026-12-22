@@ -3,7 +3,7 @@ model {
   extend rescue.conversation {
     opening = mechanic "Opening message" {
       #step4
-      summary "A different first message for each of the five failure reasons."
+      summary "A different first message for each of the five failure reasons. Each one ends with 'Send STOP to stop these messages'."
     }
     stages = mechanic "Chat stages" {
       #step1
