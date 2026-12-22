@@ -6,8 +6,25 @@ model {
       summary "Loses answers and throws errors on purpose. In 60 writes, the real one never lost an answer."
     }
     full_journey = mechanic "Full journeys" {
-      #step1
+      #step1 #explained #built
       summary "Plays a whole chat through the test door, then checks what the TMS ended up with."
+      description '''
+        **What does it do?**
+
+        It will test a whole chat through the test door.
+
+        **Why this way?**
+
+        It will also test everything from the website to the domain provider.
+
+        **How can it fail?**
+
+        If the formats are different, things will break in our agent, and we will score less on evaluation.
+
+        **What does it need and give?**
+
+        It needs the test door. It will test a whole chat, and only after the confirmation from the TMS can we reply that it's booked.
+      '''
     }
     scores = mechanic "Score the chats" {
       #step3

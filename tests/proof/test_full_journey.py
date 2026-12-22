@@ -1,0 +1,61 @@
+"""Full journeys: plays a whole chat through the judges' door, then checks what the TMS ended up with.
+
+As a test, it uses the pretend TMS. On the live link it uses the real one: deploy/live_check.sh
+"""
+import json
+import sys
+import time
+import urllib.request
+
+
+def play(ask, awb, key):
+    """One customer who asks something first, then says yes twice. Returns the agent's words."""
+    status, answer, *_ = ask("/api/eval/conversations", {"awb": awb, "tms_api_key": key})
+    assert status == 200, answer
+    chat = json.loads(answer)
+    said = [chat["messages"][0]["text"]]
+    for text in ("who is this?", "yes", "yes"):
+        status, answer, *_ = ask(f"/api/eval/conversations/{chat['conversation_id']}/messages", {"text": text})
+        assert status == 200, answer
+        said.append(json.loads(answer)["messages"][0]["text"])
+    assert "Shall we come" in said[1] and "is booked for" in said[2] and "already booked" in said[3], said
+    return said
+
+
+def test_a_whole_chat_books_once_with_the_judges_key(site, pretend_tms):
+    play(site, "DLV1", "judge-key")
+    assert len(pretend_tms.bookings) == 1
+    assert pretend_tms.keys == {"Bearer judge-key"}  # ours was never used
+
+
+def live(base):
+    """The same chat through the real website, domain provider, server and TMS."""
+    from app.foundation.keys_and_switches import read_settings
+    from app.tms_client.right_key import TmsSaidNo, call
+    key = read_settings().tms_key
+
+    def ask(path, body):
+        request = urllib.request.Request(base + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=30) as r:
+            return r.status, r.read().decode()
+
+    def patient(*args):  # the TMS sometimes fails, so try a few times
+        for _ in range(4):
+            try:
+                return call(key, *args)
+            except (TmsSaidNo, OSError):
+                time.sleep(1)
+        raise SystemExit("the TMS did not answer")
+
+    awb = patient("POST", "/v1/sandbox/ndr",
+                  {"reason_code": "CUSTOMER_NOT_REACHABLE", "language": "en", "customer_name": "Test"})["awb"]
+    print("\n".join(play(ask, awb, key)))
+    shipment = patient("GET", "/v1/shipments/" + awb)
+    booked = [step["detail"] for step in shipment["timeline"] if step["event"] == "REATTEMPT_SCHEDULED"]
+    print("the TMS has:", booked)
+    assert len(booked) == 1 and shipment["status"] == "REATTEMPT_SCHEDULED"
+    print("PASSED on", base)
+
+
+if __name__ == "__main__":
+    live(sys.argv[1])
