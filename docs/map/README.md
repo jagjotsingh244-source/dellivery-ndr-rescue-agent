@@ -1,6 +1,6 @@
 # The map
 
-This is the map of the whole project. Start with the big picture, then click into a box to see every mechanic inside it.
+This is the map of the whole project. Start with the big picture, then open a box to see every mechanic inside it.
 
 ## Open it
 
@@ -9,6 +9,12 @@ You need [Node](https://nodejs.org) 22.24 or newer. From the project folder, run
 ```bash
 npx likec4@1.62.0 start docs/map
 ```
+
+## Move around
+
+- **Open a box:** point at it, then click the small magnifier at its bottom.
+- **Read the details:** click the small card in the top corner of a box or a mechanic.
+- **See every picture:** click the title at the top left.
 
 ## What's on it
 
