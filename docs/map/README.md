@@ -44,7 +44,9 @@ A dotted line joins two mechanics in different boxes that must fit together. Onc
 | 5. The desk's screen and voice | Someone new can find a stuck chat, take it over and fix it | 6 |
 | 6. Freeze and rehearse | Everything passes on the live link, and the documents are finished | 0 |
 
-Every box is connected from step 1. Understand and the Ops console start as simple stand-ins: one only knows the word "yes", and the other is a plain list.
+Every box is connected from step 1, even where part of it is still a simple stand-in. For example, Understand starts out knowing only the word "yes", and the Ops console starts as a plain list.
+
+Every line of the brief has a mechanic that handles it. See [the check against the brief](brief-check.md).
 
 ## The files
 

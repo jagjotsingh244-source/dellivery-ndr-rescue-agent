@@ -24,6 +24,7 @@ flowchart LR
     console[Ops console] -->|take over, hand back| conversation
     console -->|show me the chats| timeline
     decide -->|is this pincode served?| client[TMS client]
+    writeback -->|save the ticket first| timeline
     writeback -->|booking + ticket number| client
     intake -->|any new failed deliveries?| client
   end
@@ -34,4 +35,4 @@ flowchart LR
 
 **Conversation** is the manager. It asks **Understand** what the customer said, asks **Decide** what the rules allow, and tells **Write-back** to do it once. The AI only reads messages. Our own code makes every decision.
 
-The full map, with everything inside each box, is in [docs/map](docs/map/README.md).
+The full map, with everything inside each box, is in [docs/map](docs/map/README.md). It has 60 mechanics, and each one is [checked against the brief](docs/map/brief-check.md).
