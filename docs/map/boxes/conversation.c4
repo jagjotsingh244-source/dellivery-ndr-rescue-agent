@@ -6,7 +6,7 @@ model {
       summary "A different first message for each of the five failure reasons. Each one ends with 'Send STOP to stop these messages'."
     }
     stages = mechanic "Chat stages" {
-      #step1 #explained
+      #step1 #explained #built
       summary "Always knows which question it is on, even after a restart."
       description '''
         **What does it do?**

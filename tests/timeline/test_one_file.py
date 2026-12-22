@@ -13,7 +13,8 @@ MESSAGE = "INSERT INTO messages (case_id, who, text, at) VALUES ('c1', 'customer
 def path(tmp_path):
     path = tmp_path / "records.db"
     with open_file(path) as db:
-        db.execute("INSERT INTO cases VALUES ('c1', 'DLV1', 'Plum', 'ADDRESS_ISSUE', 'en', 'opening', 'now')")
+        db.execute("INSERT INTO cases (id, awb, brand, reason, language, stage, opened_at) "
+                   "VALUES ('c1', 'DLV1', 'Plum', 'ADDRESS_ISSUE', 'en', 'opening', 'now')")
     return path
 
 

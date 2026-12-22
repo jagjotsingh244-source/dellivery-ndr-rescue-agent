@@ -8,7 +8,8 @@ import pytest
 from app.timeline.one_file import open_file
 from app.tms_client.right_key import TmsSaidNo, call, key_for, save_judge_key
 
-CASE = "INSERT INTO cases VALUES (?, 'DLV1', 'Plum', 'ADDRESS_ISSUE', 'en', 'opening', 'now')"
+CASE = ("INSERT INTO cases (id, awb, brand, reason, language, stage, opened_at) "
+        "VALUES (?, 'DLV1', 'Plum', 'ADDRESS_ISSUE', 'en', 'opening', 'now')")
 
 
 @pytest.fixture

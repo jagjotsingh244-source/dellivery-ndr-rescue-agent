@@ -6,7 +6,8 @@ from contextlib import contextmanager
 TABLES = """
 CREATE TABLE IF NOT EXISTS cases (
     id TEXT PRIMARY KEY, awb TEXT NOT NULL, brand TEXT NOT NULL, reason TEXT NOT NULL,
-    language TEXT NOT NULL, stage TEXT NOT NULL, opened_at TEXT NOT NULL);
+    language TEXT NOT NULL, stage TEXT NOT NULL, opened_at TEXT NOT NULL,
+    offer_day TEXT, offer_slot TEXT);
 CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases (id),
     who TEXT NOT NULL CHECK (who IN ('customer', 'agent')), text TEXT NOT NULL, at TEXT NOT NULL);
