@@ -6,8 +6,25 @@ model {
       summary "50 a page, newest last. Pages shift while we read, so read again and skip repeats."
     }
     right_key = mechanic "Right key" {
-      #step1
+      #step1 #explained #built
       summary "Ours, or the one that came with a test chat. Never shown or logged."
+      description '''
+        **What does it do?**
+
+        It uses the TMS key for our chats and the judge-provided TMS key for the judge chat.
+
+        **Why this way?**
+
+        If we use the wrong key, the chosen action will go to a different TMS.
+
+        **How can it fail?**
+
+        If we use the wrong key, or show a key in our logs. Keys are confidential things which cannot go into the public.
+
+        **What does it need and give?**
+
+        It needs the TMS key for our chats and the judge-provided TMS key for the judge chat. It gives secret access to the TMS.
+      '''
     }
     speed_limit = mechanic "30 calls a minute" {
       #step2
