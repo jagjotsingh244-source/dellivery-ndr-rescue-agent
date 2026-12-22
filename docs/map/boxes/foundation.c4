@@ -18,8 +18,25 @@ model {
       summary "Keys come from the server's settings, never the code. The test door has an on/off switch."
     }
     live_server = mechanic "Live server" {
-      #step1
+      #step1 #explained #built
       summary "Always on, with a web address, HTTPS, and an alert if it goes down."
+      description '''
+        **What does it do?**
+
+        The live server will run the agent and show the console to the judge. If it only ran on my laptop, a customer can't chat, because the agent will not work with the lid closed. The judge's script will also not work. We need different computers which can virtually run 24x7, and cloud providers exactly provide this service.
+
+        **Why this way?**
+
+        We'll use Google Cloud as our server because it can run 24/7, and it will consume my free credits, so it will cost me nothing. Vercel can't save our database file. The machine checks the TMS automatically, and within 30 minutes, it should message the customer. If the machine is not working, it cannot check the TMS automatically.
+
+        **How can it fail?**
+
+        All the credits in our cloud provider are finished, so they stopped the server. Or the machine restarts, and we need to open the agent again. We can create a system which tells us if the agent is offline. If we use the alarm on the same service, the alarm will also not work. In short, alarms should not be dependent on the same cloud machine.
+
+        **What does it need and give?**
+
+        The live server needs a secret folder which will contain all those secret keys. All the log files from the previous rescues should survive every update and every failure. The live server will run the agent and show the console to the judge, so a customer can chat.
+      '''
     }
 
     keys_and_switches -[next]-> live_server "set on the server"

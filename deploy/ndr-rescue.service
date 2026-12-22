@@ -1,0 +1,25 @@
+# Tells the server how to run the agent.
+[Unit]
+Description=Dellivery NDR Rescue
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ndr
+# The code. An update replaces this folder and nothing else.
+WorkingDirectory=/opt/ndr-rescue
+# The secret keys. Only the server's admin can read this file.
+EnvironmentFile=/etc/ndr-rescue/settings.env
+ExecStart=/opt/ndr-rescue/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+# Open the agent again after any crash.
+Restart=always
+RestartSec=2
+# The records. The only folder the agent may write to.
+ReadWritePaths=/var/lib/ndr-rescue
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+
+[Install]
+# Open the agent whenever the machine starts.
+WantedBy=multi-user.target
