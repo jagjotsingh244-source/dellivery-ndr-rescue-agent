@@ -1,0 +1,58 @@
+"""Web chat page: each case has its own private link, and everything is kept on our server."""
+import json
+
+import pytest
+
+
+@pytest.fixture
+def chat(site):
+    status, page, link = site("/test-chat", {})
+    assert status == 200 and link.startswith("/c/")
+    return link
+
+
+def messages(site, link):
+    return [(m["who"], m["text"]) for m in json.loads(site(link + "/messages")[1])]
+
+
+def test_yes_in_the_chat_books_a_slot(site, chat, pretend_tms):
+    assert "Shall we come" in messages(site, chat)[0][1]
+    assert pretend_tms.bookings == []
+    status, answer, _ = site(chat + "/messages", {"text": "yes"})
+    assert status == 200 and "booked" in json.loads(answer)["messages"][0]["text"]
+    assert len(pretend_tms.bookings) == 1
+
+
+def test_after_losing_signal_the_whole_chat_is_still_there(site, chat):
+    site(chat + "/messages", {"text": "yes"})
+    assert [who for who, _ in messages(site, chat)] == ["agent", "customer", "agent"]
+
+
+def test_tapping_send_twice_books_once(site, chat, pretend_tms):
+    site(chat + "/messages", {"text": "yes"})
+    site(chat + "/messages", {"text": "yes"})
+    assert len(pretend_tms.bookings) == 1
+
+
+def test_when_the_tms_is_down_it_never_says_booked_and_yes_still_works_later(site, chat, pretend_tms):
+    pretend_tms.down = True
+    status, answer, _ = site(chat + "/messages", {"text": "yes"})
+    assert status == 503 and "booked" not in answer and "key" not in answer
+    pretend_tms.down = False
+    assert site(chat + "/messages", {"text": "yes"})[0] == 200
+    assert len(pretend_tms.bookings) == 1
+
+
+@pytest.mark.parametrize("path", ["/c/nobody", "/c/nobody/messages"])
+def test_a_wrong_link_shows_nothing(site, path):
+    assert site(path)[0] == 404
+
+
+@pytest.mark.parametrize("text", ["", "   ", "x" * 1001])
+def test_empty_and_huge_messages_are_refused(site, chat, text):
+    assert site(chat + "/messages", {"text": text})[0] == 422
+
+
+def test_the_private_links_are_not_on_the_public_page(site, chat):
+    page = site("/")[1]
+    assert "DLV1" in page and chat.split("/")[2] not in page

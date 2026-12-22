@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Dellivery chat</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: #efeae2; color: #111b21;
+         font: 16px/1.4 system-ui, "Noto Sans Devanagari", "Noto Sans Tamil", sans-serif; }
+  header { background: #075e54; color: #fff; padding: 12px 16px; }
+  header b { display: block; }
+  header small { opacity: .85; }
+  main { flex: 1; overflow-y: auto; padding: 16px; width: 100%; max-width: 720px; margin: 0 auto;
+         display: flex; flex-direction: column; gap: 8px; }
+  .m { max-width: 80%; padding: 8px 12px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere;
+       box-shadow: 0 1px 1px #0002; }
+  .m time { display: block; font-size: 12px; color: #54656f; text-align: right; }
+  .agent { background: #fff; align-self: flex-start; }
+  .customer { background: #d9fdd3; align-self: flex-end; }
+  #note { min-height: 24px; text-align: center; color: #a4262c; padding: 0 16px; }
+  form { display: flex; gap: 8px; padding: 8px 16px 16px; width: 100%; max-width: 720px; margin: 0 auto; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 12px 16px; border: 1px solid #c4cbd0; border-radius: 24px; }
+  button { font: inherit; padding: 0 20px; border: 0; border-radius: 24px; background: #075e54; color: #fff; }
+  button:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<header><b>Dellivery</b><small>About your delivery</small></header>
+<main id="chat" aria-live="polite"></main>
+<div id="note" role="status"></div>
+<form id="form">
+  <input id="text" aria-label="Your message" placeholder="Type a message" maxlength="1000" autocomplete="off" required>
+  <button id="send">Send</button>
+</form>
+<script>
+const $ = id => document.getElementById(id), url = location.pathname + "/messages";
+
+function bubble(m) {
+  const div = document.createElement("div"), time = document.createElement("time");
+  div.className = "m " + m.who;
+  div.textContent = m.text;                       // text only, so a message can never run as code
+  time.textContent = (m.at || "").slice(11, 16);  // India time, from our server
+  div.append(time);
+  return div;
+}
+
+// Always redraw from what the server saved.
+async function load() {
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) throw new Error();
+  $("chat").replaceChildren(...(await r.json()).map(bubble));
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("text").value.trim();
+  if (!text || $("send").disabled) return;
+  $("send").disabled = true;                      // a second tap does nothing
+  $("note").textContent = "";
+  $("chat").append(bubble({ who: "customer", text }));
+  $("chat").scrollTop = $("chat").scrollHeight;
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    if (!r.ok) throw new Error();
+    $("text").value = "";
+    await load();
+  } catch {
+    $("note").textContent = "That didn't go through. Please send it again.";
+  }
+  $("send").disabled = false;
+  $("text").focus();
+};
+
+const refresh = () => load().catch(() => { $("note").textContent = "No connection. Your chat is saved."; });
+addEventListener("online", () => { $("note").textContent = ""; refresh(); });
+refresh();
+</script>
+</body>
+</html>

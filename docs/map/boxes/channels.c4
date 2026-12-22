@@ -2,8 +2,25 @@
 model {
   extend rescue.channels {
     web_chat = mechanic "Web chat page" {
-      #step1
+      #step1 #explained #built
       summary "Looks like WhatsApp. Each case has its own private link."
+      description '''
+        **What does it do?**
+
+        It lets the reviewer see the whole system and act as a customer.
+
+        **Why this way?**
+
+        Everything will be saved on our server side, so losing signal will not create a problem.
+
+        **How can it fail?**
+
+        Losing signal will not create a problem, and tapping send twice will also not create any problem because the request will remain the same.
+
+        **What does it need and give?**
+
+        It needs everything to be saved on our server side. It lets the reviewer act as a customer.
+      '''
     }
     test_door = mechanic "Judges' test door" {
       #step1
