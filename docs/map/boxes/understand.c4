@@ -23,11 +23,11 @@ model {
     }
     check_ai = mechanic "Check the AI's answer" {
       #step3
-      summary "Accepts known values only. If the AI is wrong, slow or down, simple rules take over."
+      summary "Accepts known values only. If the AI is down, slow or gives a bad answer, try once more, then pass the chat to a person."
     }
     count_cost = mechanic "Count the cost" {
       #step3
-      summary "Adds up the rupees for each chat. At the daily limit, simple rules take over."
+      summary "Adds up the rupees for each chat. At the daily limit, a person takes over."
     }
 
     stop_check -[next]-> read_address "not a STOP"

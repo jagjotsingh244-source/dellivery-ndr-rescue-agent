@@ -221,10 +221,11 @@ views "3. Rules that cross boxes" {
     title "A person steps in"
     description "Every way a chat can reach the desk."
     order 7
-    include rescue.write_back, rescue.conversation, rescue.decide, rescue.ops_console, rescue.channels
-    include rescue.write_back.give_up, rescue.conversation.hand_over, rescue.decide.pincode_first, rescue.ops_console.live_list, rescue.ops_console.chat_and_timeline, rescue.conversation.one_reminder, rescue.conversation.stay_polite, rescue.channels.voice_call
+    include rescue.understand, rescue.write_back, rescue.conversation, rescue.decide, rescue.ops_console, rescue.channels
+    include rescue.understand.check_ai, rescue.write_back.give_up, rescue.conversation.hand_over, rescue.decide.pincode_first, rescue.ops_console.live_list, rescue.ops_console.chat_and_timeline, rescue.conversation.one_reminder, rescue.conversation.stay_polite, rescue.channels.voice_call
     exclude * -> *
     include
+      rescue.understand.check_ai -> rescue.conversation.hand_over where kind is fits,
       rescue.write_back.give_up -> rescue.conversation.hand_over where kind is fits,
       rescue.decide.pincode_first -> rescue.conversation.hand_over where kind is fits,
       rescue.ops_console.live_list -> rescue.conversation.hand_over where kind is fits,

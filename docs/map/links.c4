@@ -54,6 +54,7 @@ model {
   rescue.decide.allowed_actions -[fits]-> rescue.foundation.brand_settings "each brand's own list"
 
   // A person steps in
+  rescue.understand.check_ai -[fits]-> rescue.conversation.hand_over "the AI couldn't read it: never guess, a person reads it"
   rescue.write_back.give_up -[fits]-> rescue.conversation.hand_over "goes to the desk with the reason"
   rescue.decide.pincode_first -[fits]-> rescue.conversation.hand_over "wrong twice: pass it to a person"
   rescue.decide.returns -[fits]-> rescue.conversation.change_of_mind "until the return is sent, they can still change their mind"
