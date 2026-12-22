@@ -6,8 +6,25 @@ model {
       summary "Events and logs never hold a full phone number or address."
     }
     event_log = mechanic "Every step, in order" {
-      #step1
+      #step1 #explained #built
       summary "Each event has its box, what happened and why. Nothing is changed or deleted."
+      description '''
+        **What does it do?**
+
+        Each step is saved with a box, so in terms of failure, we can know which step had the fault.
+
+        **Why this way?**
+
+        If the old entries can be edited, it will not help us in improving the agent. It will just make the agent look good in those logs.
+
+        **How can it fail?**
+
+        If the old entries can be edited, we cannot know which step had the fault.
+
+        **What does it need and give?**
+
+        It needs each step from every box. It gives information to the desk, so we can know which step had the fault.
+      '''
     }
     one_file = mechanic "One database file" {
       #step1 #explained #built

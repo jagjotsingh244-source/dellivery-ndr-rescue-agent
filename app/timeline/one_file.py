@@ -13,6 +13,12 @@ CREATE TABLE IF NOT EXISTS messages (
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY, awb TEXT NOT NULL, box TEXT NOT NULL,
     what TEXT NOT NULL, why TEXT NOT NULL, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS judge_keys (
+    case_id TEXT PRIMARY KEY REFERENCES cases (id), tms_key TEXT NOT NULL);
+CREATE TRIGGER IF NOT EXISTS no_changes BEFORE UPDATE ON events
+    BEGIN SELECT RAISE(ABORT, 'old steps are never changed'); END;
+CREATE TRIGGER IF NOT EXISTS no_deletes BEFORE DELETE ON events
+    BEGIN SELECT RAISE(ABORT, 'old steps are never changed or deleted'); END;
 """
 
 
@@ -24,6 +30,7 @@ def open_file(path=None):
     try:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")  # a message must belong to a case
+        db.execute("PRAGMA recursive_triggers = ON")  # so REPLACE counts as a delete too
         db.executescript(TABLES)
         with db:
             yield db
