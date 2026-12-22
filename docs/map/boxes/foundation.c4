@@ -2,8 +2,25 @@
 model {
   extend rescue.foundation {
     handover_shapes = mechanic "Handover shapes" {
-      #step1
+      #step1 #explained #built
       summary "The exact fields each box passes on. A wrong or missing field is stopped at once."
+      description '''
+        **What does it do?**
+
+        It checks if every box passes on the information in the right format and stops it if it's not in the right format.
+
+        **Why this way?**
+
+        If we do not use a fixed structure, we cannot know if the box correctly transfers the required information to the next box, and if not, we will catch it only if the problems become big.
+
+        **How can it fail?**
+
+        If one box changes the structure and the other doesn't know, then it will create a failure or reduce the quality.
+
+        **What does it need and give?**
+
+        It needs a fixed structure. It gives the required information to the next box in the right format.
+      '''
     }
     india_clock = mechanic "India clock" {
       #step1 #explained #built
