@@ -12,6 +12,7 @@ from app.foundation.handover_shapes import Booking, Event
 from app.timeline import event_log
 from app.timeline.one_file import open_file
 from app.understand import stand_in as understand
+from app.write_back import one_ticket
 
 
 def start(case_id):
@@ -21,7 +22,7 @@ def start(case_id):
         return _offer(db, case, f"Hi! We couldn't deliver your {case['brand']} order. ", "first message")
 
 
-def reply(case_id, text, book):
+def reply(case_id, text, book=one_ticket.book):
     """One message in, the replies out. `book` is Write-back: it returns only when the TMS has the booking."""
     now = india_clock.now()
     with open_file() as db:

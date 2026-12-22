@@ -6,8 +6,25 @@ model {
       summary "Address before slot, and booking before STOP, because the TMS refuses bookings after an opt-out."
     }
     one_ticket = mechanic "One ticket per decision" {
-      #step1
+      #step1 #explained #built
       summary "Every retry reuses the ticket number, so nothing is booked twice. A new decision gets a new one."
+      description '''
+        **What does it do?**
+
+        With the same number, the TMS will just tell it's already in processing, but with a new number, it can just register again.
+
+        **Why this way?**
+
+        With a new number, two deliveries can happen, and the same number will prevent it.
+
+        **How can it fail?**
+
+        The TMS is not updating the slot if we send the same ticket again with a new slot.
+
+        **What does it need and give?**
+
+        It needs the chosen action. With the same number, it will just tell it's already in processing, and the same number will prevent two deliveries.
+      '''
     }
     save_first = mechanic "Save before sending" {
       #step2
