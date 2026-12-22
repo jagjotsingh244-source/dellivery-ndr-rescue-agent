@@ -6,8 +6,25 @@ model {
       summary "Each failure reason and each brand has its own list of allowed actions."
     }
     dates_slots = mechanic "Dates and slots" {
-      #step1
+      #step1 #explained #built
       summary "Today to 3 days ahead, no Sundays, and no slot that has already passed."
+      description '''
+        **What does it do?**
+
+        It checks the present time before booking, because it cannot book past slots. The agent should only book slots from the future.
+
+        **Why this way?**
+
+        The AI can sometimes miss it, and the TMS will always accept that, so our code should prevent it from happening.
+
+        **How can it fail?**
+
+        Time mismatches can create problems with the rules. The TMS will always accept past slots.
+
+        **What does it need and give?**
+
+        It checks the present time, using time from the Indian clock. It gives slots from the future.
+      '''
     }
     pincode_first = mechanic "Pincode check first" {
       #step4
