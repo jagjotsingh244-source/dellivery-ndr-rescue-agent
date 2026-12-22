@@ -6,16 +6,50 @@ model {
       summary "The exact fields each box passes on. A wrong or missing field is stopped at once."
     }
     india_clock = mechanic "India clock" {
-      #step1
+      #step1 #explained
       summary "One clock for every box. On a server set to UTC, 'tomorrow' is wrong until 5:30 AM."
+      description '''
+        **What does it do?**
+
+        It gives every box the same time zone, always in Indian Standard Time.
+
+        **Why this way?**
+
+        If every box checks the time itself, then it can also create time mismatches and create problems with the rules. With one clock, everything uses the same time, so it reduces the failures.
+
+        **How can it fail?**
+
+        The customer means Indian Standard Time because the customer is in India, and UTC is behind India by around 5 hours 30 minutes. It can create time mismatches.
+
+        **What does it need and give?**
+
+        It needs the server's time. It helps Decide what slots to block, and tells Understand what "kal" means.
+      '''
     }
     brand_settings = mechanic "Brand settings" {
       #step4
       summary "Each brand's tone, allowed actions and languages."
     }
     keys_and_switches = mechanic "Keys and switches" {
-      #step1
+      #step1 #explained #built
       summary "Keys come from the server's settings, never the code. The test door has an on/off switch."
+      description '''
+        **What does it do?**
+
+        Keys are confidential things which cannot go into the public, and they will remain only for our use. The key lives in some other location. It's a private location, and the agent cannot change it. Switches will also remain to me. They will not be public because they will control the flow of our agent.
+
+        **Why this way?**
+
+        If I give those keys and control publicly, anyone who just wants to view my project can interfere, so let's keep it private.
+
+        **How can it fail?**
+
+        The TMS key is missing. It should refuse to start and say the TMS key is missing, because it will prevent the failures that can go unnoticed until it becomes big.
+
+        **What does it need and give?**
+
+        It needs a key and an on/off decision from me. It gives a secret access to the TMS client and tells the test door it's open or closed.
+      '''
     }
     live_server = mechanic "Live server" {
       #step1 #explained #built

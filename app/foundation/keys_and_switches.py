@@ -1,0 +1,23 @@
+"""Keys and switches: the secrets and on/off decisions the agent gets when it starts.
+
+They live in a private file on the server (/etc/ndr-rescue/settings.env), never in the code.
+If one is missing, the agent refuses to start and says which.
+"""
+import os
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)  # frozen: the agent can use these, but never change them
+class Settings:
+    tms_key: str = field(repr=False)  # left out whenever the settings are printed
+    test_door_open: bool
+
+
+def read_settings(env=os.environ):
+    key = env.get("TMS_API_KEY", "").strip()
+    if not key:
+        raise SystemExit("The TMS key is missing. Add TMS_API_KEY to the settings file.")
+    switch = env.get("TEST_DOOR", "").strip().lower()
+    if switch not in ("on", "off"):
+        raise SystemExit("TEST_DOOR must be on or off. Fix it in the settings file.")
+    return Settings(tms_key=key, test_door_open=switch == "on")

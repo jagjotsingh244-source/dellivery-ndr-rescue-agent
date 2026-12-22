@@ -1,6 +1,9 @@
 """Connects the boxes. No rules live here."""
 from fastapi import FastAPI
 
+from app.foundation.keys_and_switches import read_settings
+
+settings = read_settings()  # stops here if a key is missing
 app = FastAPI(title="Dellivery NDR Rescue", docs_url=None, redoc_url=None, openapi_url=None)
 
 

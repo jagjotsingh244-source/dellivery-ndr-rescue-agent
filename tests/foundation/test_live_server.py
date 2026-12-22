@@ -1,5 +1,6 @@
 """Live server: always on, comes back by itself, and an update never wipes keys or records."""
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -20,7 +21,8 @@ def test_the_app_answers_a_health_check():
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     server = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port), "--log-level", "error"], cwd=ROOT)
+        [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port), "--log-level", "error"],
+        cwd=ROOT, env={**os.environ, "TMS_API_KEY": "test-key", "TEST_DOOR": "off"})
     try:
         for _ in range(50):
             try:
