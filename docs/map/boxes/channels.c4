@@ -23,8 +23,25 @@ model {
       '''
     }
     test_door = mechanic "Judges' test door" {
-      #step1
+      #step1 #explained #built
       summary "The two endpoints their script calls, in the exact format they asked for."
+      description '''
+        **What does it do?**
+
+        It lets the judge's script act as a customer. It uses the judge-provided TMS key for the judge chat.
+
+        **Why this way?**
+
+        If the formats are different, things will break in our agent, and we will score less on evaluation.
+
+        **How can it fail?**
+
+        If the formats are different, things will break in our agent. Only after the confirmation from the TMS can we reply that it's booked.
+
+        **What does it need and give?**
+
+        It needs the shipment and the judge-provided TMS key for the judge chat. Only after the confirmation from the TMS can we reply that it's booked.
+      '''
     }
     one_at_a_time = mechanic "One message at a time" {
       #step4
