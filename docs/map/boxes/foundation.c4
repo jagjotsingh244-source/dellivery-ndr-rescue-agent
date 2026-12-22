@@ -6,7 +6,7 @@ model {
       summary "The exact fields each box passes on. A wrong or missing field is stopped at once."
     }
     india_clock = mechanic "India clock" {
-      #step1 #explained
+      #step1 #explained #built
       summary "One clock for every box. On a server set to UTC, 'tomorrow' is wrong until 5:30 AM."
       description '''
         **What does it do?**
