@@ -6,6 +6,10 @@ This project is a chat agent that contacts the customer soon after a failed deli
 
 **Status:** being built, one step at a time. Each commit is one finished step.
 
+## Try it
+
+Open [ndr-rescue-agent.vercel.app](https://ndr-rescue-agent.vercel.app), start a test chat and reply "yes". It books a real slot in the TMS sandbox. For now it only understands the word "yes".
+
 ## How it fits together
 
 ```mermaid
