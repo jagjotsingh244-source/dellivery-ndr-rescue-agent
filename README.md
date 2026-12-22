@@ -9,7 +9,7 @@ This project is a chat agent that contacts the customer soon after a failed deli
 ## How it fits together
 
 ```mermaid
-flowchart LR
+flowchart TB
   customer([Customer]) -->|chats| channels
   judges([Judges' test script]) -->|plays customers| channels
   desk([Dellivery desk]) -->|watches, steps in| console
@@ -17,21 +17,20 @@ flowchart LR
   subgraph agent [Our agent]
     channels[Channels] -->|message in, reply out| conversation
     intake[Intake] -->|new case| conversation[Conversation]
+    console[Ops console] -->|take over, hand back| conversation
     conversation -->|what did they say?| understand[Understand]
     conversation -->|what should we do?| decide[Decide]
     conversation -->|do this, once| writeback[Write-back]
     conversation -->|every step| timeline[(Timeline)]
-    console[Ops console] -->|take over, hand back| conversation
-    console -->|show me the chats| timeline
     decide -->|is this pincode served?| client[TMS client]
-    writeback -->|save the ticket first| timeline
     writeback -->|booking + ticket number| client
-    intake -->|any new failed deliveries?| client
   end
 
   understand -->|personal data hidden| ai([AI model])
   client --> tms([TMS])
 ```
+
+This is the short version. A few smaller arrows are only on the full map.
 
 **Conversation** is the manager. It asks **Understand** what the customer said, asks **Decide** what the rules allow, and tells **Write-back** to do it once. The AI only reads messages. Our own code makes every decision.
 
