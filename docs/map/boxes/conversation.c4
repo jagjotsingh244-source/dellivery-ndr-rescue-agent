@@ -6,12 +6,46 @@ model {
       summary "A different first message for each of the five failure reasons. Each one ends with 'Send STOP to stop these messages'."
     }
     stages = mechanic "Chat stages" {
-      #step1
+      #step1 #explained
       summary "Always knows which question it is on, even after a restart."
+      description '''
+        **What does it do?**
+
+        The agent must remember the previously sent messages even after the reset, so it knows what "yes" means.
+
+        **Why this way?**
+
+        The customer can just answer with a yes, so the agent must remember the previously sent messages.
+
+        **How can it fail?**
+
+        If the agent doesn't remember the previously sent messages after the reset, it doesn't know what "yes" means.
+
+        **What does it need and give?**
+
+        It needs the previously sent messages, even after the reset, so it knows what "yes" means and can answer the customer.
+      '''
     }
     suggest_answer = mechanic "Suggest an answer" {
-      #step1
+      #step1 #explained #built
       summary "Every question offers an answer that a plain 'yes' accepts."
+      description '''
+        **What does it do?**
+
+        It's better to ask "Shall we come tomorrow morning?", because the customer can just answer with a yes.
+
+        **Why this way?**
+
+        The customer can just answer with a yes, so it's better to us.
+
+        **How can it fail?**
+
+        It must first check the policies and rules and when delivery can happen before committing anything to the customer.
+
+        **What does it need and give?**
+
+        It must check the policies and rules and when delivery can happen. The customer can just answer with a yes.
+      '''
     }
     two_requests = mechanic "Two requests in one message" {
       #step4
