@@ -15,6 +15,7 @@ ExecStart=/opt/ndr-rescue/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 
 Restart=always
 RestartSec=2
 # The records. The only folder the agent may write to.
+Environment=RECORDS_FILE=/var/lib/ndr-rescue/records.db
 ReadWritePaths=/var/lib/ndr-rescue
 ProtectSystem=strict
 ProtectHome=true

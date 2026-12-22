@@ -10,8 +10,25 @@ model {
       summary "Each event has its box, what happened and why. Nothing is changed or deleted."
     }
     one_file = mechanic "One database file" {
-      #step1
+      #step1 #explained #built
       summary "Cases, chats and events in a single SQLite file that survives restarts."
+      description '''
+        **What does it do?**
+
+        It saves all the information in one file, so even after a reset, it will stay.
+
+        **Why this way?**
+
+        Everything is on one server, and it will contain only the logs of a rescue agent. If it becomes too big, we can create it for every company which we are offering service for.
+
+        **How can it fail?**
+
+        If the disk breaks, we can lose access to all our logs, so we need to create a system that prevents it.
+
+        **What does it need and give?**
+
+        It needs a folder on the virtual computer, and it gives information to the desk.
+      '''
     }
     numbers = mechanic "The desk's numbers" {
       #step5

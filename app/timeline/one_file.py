@@ -1,0 +1,31 @@
+"""One database file: cases, chats and events in a single SQLite file that survives restarts."""
+import os
+import sqlite3
+from contextlib import contextmanager
+
+TABLES = """
+CREATE TABLE IF NOT EXISTS cases (
+    id TEXT PRIMARY KEY, awb TEXT NOT NULL, brand TEXT NOT NULL, reason TEXT NOT NULL,
+    language TEXT NOT NULL, stage TEXT NOT NULL, opened_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases (id),
+    who TEXT NOT NULL CHECK (who IN ('customer', 'agent')), text TEXT NOT NULL, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY, awb TEXT NOT NULL, box TEXT NOT NULL,
+    what TEXT NOT NULL, why TEXT NOT NULL, at TEXT NOT NULL);
+"""
+
+
+@contextmanager
+def open_file(path=None):
+    """Use as `with open_file() as db:`. Saves everything at the end, or nothing if it breaks."""
+    # timeout: if another chat is saving, wait up to 10 seconds for our turn.
+    db = sqlite3.connect(path or os.environ.get("RECORDS_FILE", "records.db"), timeout=10)
+    try:
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys = ON")  # a message must belong to a case
+        db.executescript(TABLES)
+        with db:
+            yield db
+    finally:
+        db.close()
