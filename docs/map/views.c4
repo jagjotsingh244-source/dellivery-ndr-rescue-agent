@@ -1,0 +1,16 @@
+views {
+  view index {
+    title "1. The whole journey"
+    description """
+      Each blue box is one part of the agent. An arrow means the first box hands something to the second and gets an answer back.
+
+      Click a box to see what goes in, what comes out, its main rule and how it can fail.
+    """
+    include
+      customer, judges, desk, ai, tms,
+      rescue, rescue.*
+    // A small extra: the Ops console can also ask for a new test shipment. It's shown inside that box.
+    exclude rescue.ops_console -> rescue.tms_client
+    autoLayout LeftRight 60 30
+  }
+}

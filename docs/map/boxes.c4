@@ -1,0 +1,212 @@
+// The high-level map: who is outside, which boxes we have, and what they hand to each other.
+model {
+  customer = person "Customer" "Waiting for a parcel that didn't arrive"
+  desk = person "Dellivery desk" "40 people who call customers today"
+  judges = outside "Judges' test script" "Plays customers, then checks the TMS"
+  ai = outside "AI model" "Small and cheap. Never sees personal data"
+  tms = outside "TMS" "Dellivery's own record of every shipment"
+
+  rescue = system "Dellivery NDR Rescue" {
+
+    channels = box "Channels" "The front door for every message" {
+      description """
+        **Goes in:** a customer's message, or a test from the judges.
+
+        **Comes out:** the agent's reply.
+
+        **Main rule:** one message at a time. The reply goes out only when the work is finished.
+
+        **Can fail:** the same message arrives twice, or two arrive together.
+
+        **Proof:** send the same "yes" twice, and only one booking is made.
+      """
+    }
+
+    intake = box "Intake" "Finds failed deliveries and opens a case" {
+      description """
+        **Goes in:** the TMS's list of open failed deliveries.
+
+        **Comes out:** a case with the shipment, the failure reason, the brand and the language.
+
+        **Main rule:** one case per failed delivery, and the chat starts within 30 minutes.
+
+        **Can fail:** the webhook drops an event, or the pages shift while we read them.
+
+        **Proof:** read a list that keeps shifting, and every shipment still gets exactly one case.
+      """
+    }
+
+    conversation = box "Conversation" "The manager. Asks the other boxes for help" {
+      description """
+        **Goes in:** a new case, or the customer's next message.
+
+        **Comes out:** a reply, and a decision once the customer has confirmed it.
+
+        **Main rule:** nothing is written to the TMS until the customer says yes to it.
+
+        **Can fail:** the customer changes their mind, asks for two things at once, or never replies.
+
+        **Proof:** replay the sample chats and the tricky ones, and compare how each one ends.
+      """
+    }
+
+    understand = box "Understand" "Turns a message into facts" {
+      description """
+        **Goes in:** the customer's message and the question we last asked.
+
+        **Comes out:** facts: what they want, the day, the slot, the address parts and the language.
+
+        **Main rule:** the AI never sees a phone number, a name or an address.
+
+        **Can fail:** the AI is slow, down or wrong.
+
+        **Proof:** search everything we sent to the AI for personal data, and find none.
+      """
+    }
+
+    decide = box "Decide" "Checks the rules and picks the reply" {
+      description """
+        **Goes in:** the facts and the case.
+
+        **Comes out:** the next step, and an approved reply in the customer's language.
+
+        **Main rule:** our code decides, never the AI.
+
+        **Can fail:** the TMS accepts something wrong, such as this morning's slot in the afternoon.
+
+        **Proof:** try every reason, date and slot, and nothing outside the rules gets through.
+      """
+    }
+
+    write_back = box "Write-back" "Books each decision once, never twice" {
+      description """
+        **Goes in:** one confirmed decision.
+
+        **Comes out:** done, or "needs a person" with the reason.
+
+        **Main rule:** one ticket number per decision. Every retry reuses it.
+
+        **Can fail:** the TMS makes the booking but its answer gets lost, or our server restarts halfway.
+
+        **Proof:** 200 bookings through a fake TMS that loses answers. Exactly 200 are booked.
+      """
+    }
+
+    tms_client = box "TMS client" "The only door to the TMS" {
+      description """
+        **Goes in:** a request from another box.
+
+        **Comes out:** the TMS's answer, or a clear reason why it said no.
+
+        **Main rule:** at most 30 calls a minute with one key.
+
+        **Can fail:** errors, slow answers, or too many calls.
+
+        **Proof:** the fake TMS throws errors, and every request still finishes inside the limit.
+      """
+    }
+
+    timeline = box "Timeline" "The memory. Saves every step" {
+      description """
+        **Goes in:** an event from any box: which box, what happened and why.
+
+        **Comes out:** one shipment's story, the desk's numbers and the STOP list.
+
+        **Main rule:** events are added, never changed or deleted.
+
+        **Can fail:** personal data gets saved by mistake, or an event is missing its reason.
+
+        **Proof:** pick any shipment and explain what happened using only its timeline.
+      """
+    }
+
+    ops_console = box "Ops console" "The desk's screen, with a way to step in" {
+      description """
+        **Goes in:** cases, chats and numbers from Timeline.
+
+        **Comes out:** take over, a person's reply, or hand back.
+
+        **Main rule:** the desk can see every chat and take over any of them.
+
+        **Can fail:** the agent and a person answer the same customer at once.
+
+        **Proof:** a friend finds a stuck chat, takes it over and fixes it without your help.
+      """
+    }
+
+    foundation = support "Foundation" "Settings, clock, shared shapes, server" {
+      description """
+        **What it is:** the things that must be the same everywhere.
+
+        **Main rule:** each of them exists once. No box keeps its own clock, settings or keys.
+
+        **Can fail:** two boxes use different dates, or pass each other different fields.
+
+        **Proof:** a wrong or missing field is stopped at the box that receives it.
+      """
+    }
+
+    proof = support "Proof" "Shows that everything works" {
+      description """
+        **What it is:** everything that checks the other boxes.
+
+        **Main rule:** a box isn't finished until its proof passes.
+
+        **Can fail:** the tests only cover easy chats, so the score looks better than it is.
+
+        **Proof:** half of the tricky chats are written by other people and never used for tuning.
+      """
+    }
+
+    // Who hands what to whom. The first box always starts it, and gets an answer back.
+    channels -[handover]-> conversation "message in, reply out" {
+      description "Gives: chat id and text. Gets: the replies to show."
+    }
+    channels -[handover]-> intake "open a test case" {
+      description "Gives: the shipment number and the key that came with the test. Gets: a case."
+    }
+    intake -[handover]-> tms_client "any new failed deliveries?" {
+      description "Gives: open or closed. Gets: a list of failed deliveries."
+    }
+    intake -[handover]-> conversation "new case" {
+      description "Gives: shipment, failure reason, brand and opening language. Gets: the opening message."
+    }
+    conversation -[handover]-> understand "what did they say?" {
+      description "Gives: the text and the question we last asked. Gets: what they want, day, slot, address parts and language."
+    }
+    conversation -[handover]-> decide "what should we do?" {
+      description "Gives: the facts and the case. Gets: the next step and an approved reply."
+    }
+    conversation -[handover]-> write_back "do this, once" {
+      description "Gives: one confirmed decision. Gets: done, or needs a person with the reason."
+    }
+    decide -[handover]-> tms_client "is this pincode served?" {
+      description "Gives: a pincode. Gets: served, not served or not a real pincode."
+    }
+    write_back -[handover]-> tms_client "booking + ticket number" {
+      description "Gives: the write and its ticket number. Gets: what the TMS saved, or a clear reason for no."
+    }
+    conversation -[handover]-> timeline "every step, from every box" {
+      description "Gives: box name, what happened, why, and the shipment. Every box does this, not only Conversation."
+    }
+    ops_console -[handover]-> timeline "show me the chats" {
+      description "Gives: filters. Gets: cases, chats, steps and numbers."
+    }
+    ops_console -[handover]-> conversation "take over, hand back" {
+      description "Gives: who took the chat and what they wrote. Gets: the updated chat."
+    }
+    ops_console -[handover]-> tms_client "new test shipment" {
+      description "Gives: a failure reason and a language. Gets: a fresh failed delivery in the sandbox."
+    }
+  }
+
+  customer -[handover]-> rescue.channels "chats"
+  judges -[handover]-> rescue.channels "plays customers"
+  desk -[handover]-> rescue.ops_console "watches, steps in"
+  rescue.understand -[handover]-> ai "text with personal data hidden" {
+    description "Gives: the message with phone, name and address removed. Gets: what they want, which day, which slot."
+  }
+  rescue.tms_client -[handover]-> tms "reads and writes" {
+    description "At most 30 calls a minute with one key. The TMS is slow and sometimes fails."
+  }
+}

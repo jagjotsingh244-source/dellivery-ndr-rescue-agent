@@ -1,0 +1,49 @@
+// How things look on the map, and what the colours mean.
+specification {
+  element person {
+    notation "A person"
+    style {
+      shape person
+      color muted
+      size small
+      textSize large
+      padding small
+    }
+  }
+  element outside {
+    notation "Someone else's system"
+    style {
+      color muted
+      size small
+      textSize large
+      padding small
+    }
+  }
+  element system {
+    notation "Our agent"
+  }
+  element box {
+    notation "One part of our agent. Each box is one code folder"
+    style {
+      color primary
+      size small
+      textSize large
+      padding small
+    }
+  }
+  element support {
+    notation "Used by every box"
+    style {
+      color slate
+      size small
+      textSize large
+      padding small
+    }
+  }
+
+  // Something is handed from one box to another.
+  relationship handover {
+    line solid
+    color gray
+  }
+}
