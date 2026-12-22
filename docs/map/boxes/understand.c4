@@ -3,7 +3,7 @@ model {
   extend rescue.understand {
     stop_check = mechanic "STOP check" {
       #step3
-      summary "Runs first, before any AI. Knows STOP in all four languages, and that 'Bus Stop' is a landmark."
+      summary "Runs first. Only a message that is exactly 'stop', in any of the four languages, counts here. The AI reads the rest."
     }
     read_address = mechanic "Read the address ourselves" {
       #step3
@@ -19,7 +19,7 @@ model {
     }
     ask_ai = mechanic "Ask the AI" {
       #step3
-      summary "Gets three things only: what they want, which day, which slot."
+      summary "Gets three things only: what they want, which day, which slot. 'Stop messaging me' is one of the wants."
     }
     check_ai = mechanic "Check the AI's answer" {
       #step3

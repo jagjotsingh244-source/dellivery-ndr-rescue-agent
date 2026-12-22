@@ -28,7 +28,7 @@ Every line of the brief, and the mechanic that handles it. The number is the ste
 | Contacted, resolved, rescued % and time to resolve | Timeline: The desk's numbers (5) |
 | Personal data hidden from the AI and from logs | Understand: Hide personal data (3)<br>Timeline: Mask before saving (3)<br>Proof: Leak test (3) |
 | Never promise refunds or discounts | Decide: Never promise money (4)<br>Decide: Approved replies (4) |
-| STOP opts the customer out | Understand: STOP check (3)<br>Timeline: STOP list (3)<br>Write-back: Right order (2) |
+| STOP opts the customer out | Understand: STOP check (3)<br>Understand: Ask the AI (3)<br>Timeline: STOP list (3)<br>Write-back: Right order (2) |
 
 ## Good to have
 

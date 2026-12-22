@@ -3,8 +3,9 @@
 model {
 
   // STOP
-  rescue.understand.stop_check -[fits]-> rescue.timeline.opt_out_list "a STOP puts the customer on the list"
-  rescue.write_back.right_order -[fits]-> rescue.understand.stop_check "'come tomorrow, then stop messaging me': book first, then opt out"
+  rescue.understand.stop_check -[fits]-> rescue.timeline.opt_out_list "an exact STOP puts the customer on the list"
+  rescue.understand.ask_ai -[fits]-> rescue.timeline.opt_out_list "so does a STOP in any other wording"
+  rescue.write_back.right_order -[fits]-> rescue.understand.ask_ai "'come tomorrow, then stop messaging me': book first, then opt out"
   rescue.intake.skip_known -[fits]-> rescue.timeline.opt_out_list "never opens a new case for them"
   rescue.conversation.one_reminder -[fits]-> rescue.timeline.opt_out_list "no reminder after STOP"
   rescue.channels.voice_call -[fits]-> rescue.timeline.opt_out_list "no call after STOP"
