@@ -10,8 +10,25 @@ model {
       summary "No second case for a shipment already seen, closed or on the STOP list."
     }
     open_case = mechanic "Open a case" {
-      #step1
+      #step1 #explained #built
       summary "Saves the shipment, failure reason, brand and opening language."
+      description '''
+        **What does it do?**
+
+        It can save an open case about a shipment, so the chat can start for that customer.
+
+        **Why this way?**
+
+        It should not create any facts about that shipment from its memory just to answer it, because it doesn't exist on our system.
+
+        **How can it fail?**
+
+        The shipment doesn't exist on our system. Then it should not create any facts about that shipment.
+
+        **What does it need and give?**
+
+        It needs the shipment. It can save an open case, so the chat can start for that customer.
+      '''
     }
     start_in_time = mechanic "Start within 30 minutes" {
       #step2
