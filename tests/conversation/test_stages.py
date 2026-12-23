@@ -5,7 +5,7 @@ import pytest
 
 from app.conversation import stages
 from app.foundation import india_clock
-from app.foundation.handover_shapes import Booking
+from app.foundation.handover_shapes import Booking, Result
 from app.foundation.india_clock import INDIA
 from app.timeline.event_log import steps
 from app.timeline.one_file import open_file
@@ -23,7 +23,11 @@ def chat(tmp_path, monkeypatch):
                    "VALUES ('c1', 'DLV1', 'Plum', 'CUSTOMER_NOT_REACHABLE', 'en', 'new', 'now')")
     first = stages.start("c1")
     booked = []
-    return first, booked, lambda text: stages.reply("c1", text, lambda case_id, b: booked.append((case_id, b)))
+
+    def do(case_id, jobs):
+        booked.extend((case_id, job) for job in jobs)
+        return Result(done=True)
+    return first, booked, lambda text: stages.reply("c1", text, do)
 
 
 def at(monkeypatch, day, hour):
@@ -65,10 +69,10 @@ def test_a_late_yes_never_books_a_slot_that_has_passed(chat, monkeypatch):
 
 
 def test_a_failed_booking_is_never_called_booked(chat):
-    def broken(case_id, booking):
-        raise TimeoutError("no answer")
-    with pytest.raises(TimeoutError):
-        stages.reply("c1", "yes", broken)
+    def gave_up(case_id, jobs):
+        return Result(done=False, reason="no_answer")
+    answer = stages.reply("c1", "yes", gave_up)[0]
+    assert "couldn't confirm" in answer and "booked" not in answer
     _, booked, say = chat
     say("yes")  # still on the same question, so yes still works
     assert booked == [("c1", TOMORROW)]

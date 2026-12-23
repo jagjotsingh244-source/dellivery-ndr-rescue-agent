@@ -52,8 +52,6 @@ def message(conversation_id: str, message: Message):
         return {"messages": _texts(stages.reply(conversation_id, message.text))}
     except LookupError:
         raise HTTPException(404, "No such conversation.") from None
-    except (TmsSaidNo, OSError):
-        raise NO_ANSWER from None
 
 
 def _texts(replies):

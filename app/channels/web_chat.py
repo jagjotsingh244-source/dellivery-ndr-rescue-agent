@@ -11,7 +11,6 @@ from pydantic import BaseModel, StringConstraints
 
 from app.conversation import stages
 from app.timeline.one_file import open_file
-from app.tms_client.right_key import TmsSaidNo
 
 PAGE = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
 router = APIRouter()
@@ -38,10 +37,7 @@ def messages(case_id: str):
 def send(case_id: str, message: Message):
     """Answers only when the work is finished, so "booked" is never said too early."""
     _check(case_id)
-    try:
-        return {"messages": [{"text": text} for text in stages.reply(case_id, message.text)]}
-    except (TmsSaidNo, OSError):  # OSError covers no answer and a lost connection
-        raise HTTPException(503, "That didn't go through. Please send it again.") from None
+    return {"messages": [{"text": text} for text in stages.reply(case_id, message.text)]}
 
 
 def _check(case_id):

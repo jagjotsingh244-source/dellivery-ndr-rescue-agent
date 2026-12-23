@@ -10,7 +10,7 @@ from app.timeline.one_file import open_file
 from app.tms_client import speed_limit
 from app.tms_client.retry import call
 from app.tms_client.right_key import TmsSaidNo
-from app.write_back import one_ticket
+from app.write_back import right_order
 
 
 @pytest.fixture
@@ -27,19 +27,14 @@ def shipments(pretend_tms, monkeypatch, tmp_path):
     return awbs
 
 
-def until_it_works(send):
-    while True:  # after we give up, the customer says yes again
-        try:
-            return send()
-        except (TmsSaidNo, OSError):
-            pass
-
-
 def test_200_decisions_are_exactly_200_bookings(shipments, pretend_tms):
     day, slot = suggest(india_clock.now())
+
+    def book(awb):
+        while not right_order.do(awb, [Booking(awb=awb, day=day, slot=slot)]).done:
+            pass  # we gave up, so the customer says yes again
     with ThreadPoolExecutor(8) as pool:
-        list(pool.map(lambda awb: until_it_works(
-            lambda: one_ticket.book(awb, Booking(awb=awb, day=day, slot=slot))), shipments))
+        list(pool.map(book, shipments))
     assert sorted(awb for awb, _, _ in pretend_tms.bookings) == sorted(shipments)
 
 
@@ -47,6 +42,10 @@ def test_without_tickets_the_same_tms_would_book_twice(shipments, pretend_tms):
     """Proves the test above is a real one: this TMS does punish a retry without a ticket."""
     day, slot = suggest(india_clock.now())
     for awb in shipments:
-        until_it_works(lambda: call("k", "POST", f"/v1/shipments/{awb}/reattempt",
-                                    {"date": day.isoformat(), "slot": slot}))
+        while True:
+            try:
+                call("k", "POST", f"/v1/shipments/{awb}/reattempt", {"date": day.isoformat(), "slot": slot})
+                break
+            except (TmsSaidNo, OSError):
+                pass  # sent again, with nothing to show it is the same request
     assert len(pretend_tms.bookings) > 200

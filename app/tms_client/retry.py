@@ -14,9 +14,9 @@ GIVE_UP_AFTER = {"live": 25, "background": 90}  # a customer is waiting, a backg
 ONE_CALL = 10  # the longest we wait for one answer
 
 
-def call(key, method, path, body=None, ticket=None, live=True):
+def call(key, method, path, body=None, ticket=None, live=True, give_up_at=None):
     """The TMS's answer. After the set time, raises the last problem: TmsSaidNo or OSError."""
-    give_up_at = time.monotonic() + GIVE_UP_AFTER["live" if live else "background"]
+    give_up_at = give_up_at or time.monotonic() + GIVE_UP_AFTER["live" if live else "background"]
     wait = FIRST_WAIT
     while True:
         wait_for_turn(key, give_up_at, live)  # a retry counts as a call too

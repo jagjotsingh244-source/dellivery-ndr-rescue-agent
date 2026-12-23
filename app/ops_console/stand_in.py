@@ -10,6 +10,7 @@ from app.intake.open_case import open_case
 from app.timeline.one_file import open_file
 from app.tms_client.retry import call
 from app.tms_client.right_key import TmsSaidNo
+from app.write_back.give_up import needs_a_person
 
 router = APIRouter()
 
@@ -17,7 +18,10 @@ router = APIRouter()
 @router.get("/", response_class=HTMLResponse)
 def home():
     with open_file() as db:
-        rows = db.execute("SELECT awb, brand, reason, stage FROM cases ORDER BY rowid DESC LIMIT 50").fetchall()
+        stuck = needs_a_person(db)
+        rows = [(c["awb"], c["brand"], c["reason"],
+                 f"needs a person: {stuck[c['id']]}" if c["id"] in stuck else c["stage"])
+                for c in db.execute("SELECT * FROM cases ORDER BY rowid DESC LIMIT 50")]
     lines = "".join("<tr>" + "".join(f"<td>{escape(cell)}</td>" for cell in row) + "</tr>" for row in rows)
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Dellivery NDR Rescue</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">

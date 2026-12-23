@@ -43,6 +43,26 @@ class Booking(Shape):
     slot: Slot
 
 
+class Address(Shape):
+    """Conversation to Write-back: a corrected address the customer has confirmed."""
+    awb: Text
+    line1: Text
+    landmark: Text
+    city: Text
+    pincode: Text
+
+
+class Stop(Shape):
+    """Conversation to Write-back: the customer wants no more messages."""
+    awb: Text
+
+
+class Result(Shape):
+    """Write-back to Conversation: done, or the reason a person has to look at it."""
+    done: bool
+    reason: Text | None = None
+
+
 class Event(Shape):
     """Every box to Timeline: one step."""
     awb: Text

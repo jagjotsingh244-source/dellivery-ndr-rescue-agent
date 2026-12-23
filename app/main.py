@@ -1,14 +1,28 @@
 """Connects the boxes. No rules live here."""
+import threading
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.channels import test_door, web_chat
+from app.conversation import stages
 from app.foundation.keys_and_switches import read_settings
 from app.ops_console import stand_in as ops_console
+from app.write_back.save_first import unfinished
 
 read_settings()  # stops here if a key is missing
-app = FastAPI(title="Dellivery NDR Rescue", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@asynccontextmanager
+async def finish_old_work(app):
+    """Before the first visitor, note what a restart interrupted. Then finish it on the side."""
+    threading.Thread(target=stages.after_restart, args=[unfinished()], daemon=True).start()
+    yield
+
+
+app = FastAPI(title="Dellivery NDR Rescue", lifespan=finish_old_work, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(ops_console.router)
 app.include_router(web_chat.router)
 app.include_router(test_door.router)

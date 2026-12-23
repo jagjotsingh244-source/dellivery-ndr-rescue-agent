@@ -14,15 +14,26 @@ CREATE TABLE IF NOT EXISTS messages (
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY, awb TEXT NOT NULL, box TEXT NOT NULL,
     what TEXT NOT NULL, why TEXT NOT NULL, at TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS tickets (
+CREATE TABLE IF NOT EXISTS writes (
     id INTEGER PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases (id),
-    day TEXT NOT NULL, slot TEXT NOT NULL, ticket TEXT NOT NULL UNIQUE, at TEXT NOT NULL);
+    action TEXT NOT NULL, body TEXT, ticket TEXT NOT NULL UNIQUE,
+    state TEXT NOT NULL CHECK (state IN ('waiting', 'done', 'gave_up')), reason TEXT, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS judge_keys (
     case_id TEXT PRIMARY KEY REFERENCES cases (id), tms_key TEXT NOT NULL);
 CREATE TRIGGER IF NOT EXISTS no_changes BEFORE UPDATE ON events
     BEGIN SELECT RAISE(ABORT, 'old steps are never changed'); END;
 CREATE TRIGGER IF NOT EXISTS no_deletes BEFORE DELETE ON events
     BEGIN SELECT RAISE(ABORT, 'old steps are never changed or deleted'); END;
+"""
+
+
+# Step 1 kept its tickets in another table. Move them over once, so an old chat keeps its ticket.
+MOVE_OLD_TICKETS = """
+INSERT OR IGNORE INTO writes (case_id, action, body, ticket, state, reason, at)
+    SELECT case_id, 'reattempt', '{"date": "' || day || '", "slot": "' || slot || '"}', ticket,
+           CASE stage WHEN 'booked' THEN 'done' ELSE 'gave_up' END,
+           CASE stage WHEN 'booked' THEN NULL ELSE 'no_answer' END, at
+    FROM tickets JOIN cases ON cases.id = case_id ORDER BY tickets.id
 """
 
 
@@ -36,6 +47,12 @@ def open_file(path=None):
         db.execute("PRAGMA foreign_keys = ON")  # a message must belong to a case
         db.execute("PRAGMA recursive_triggers = ON")  # so REPLACE counts as a delete too
         db.executescript(TABLES)
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'tickets'").fetchone():
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'tickets'").fetchone():
+                    db.execute(MOVE_OLD_TICKETS)
+                    db.execute("DROP TABLE tickets")
         with db:
             yield db
     finally:

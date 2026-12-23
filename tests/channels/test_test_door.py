@@ -23,7 +23,7 @@ def test_it_never_says_booked_before_the_tms_has(site, pretend_tms):
     chat = json.loads(site(DOOR, START)[1])["conversation_id"]
     pretend_tms.down = True
     status, answer, _ = site(f"{DOOR}/{chat}/messages", {"text": "yes"})
-    assert status == 503 and "booked" not in answer
+    assert status == 200 and "couldn't confirm" in answer and "booked" not in answer
 
 
 @pytest.mark.parametrize("path, body, status", [

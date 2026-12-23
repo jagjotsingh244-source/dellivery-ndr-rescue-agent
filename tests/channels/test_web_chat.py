@@ -37,10 +37,12 @@ def test_tapping_send_twice_books_once(site, chat, pretend_tms):
 def test_when_the_tms_is_down_it_never_says_booked_and_yes_still_works_later(site, chat, pretend_tms):
     pretend_tms.down = True
     status, answer, _ = site(chat + "/messages", {"text": "yes"})
-    assert status == 503 and "booked" not in answer and "key" not in answer
+    assert status == 200 and "couldn't confirm" in answer and "booked" not in answer and "key" not in answer
+    assert "needs a person: no_answer" in site("/")[1]
     pretend_tms.down = False
     assert site(chat + "/messages", {"text": "yes"})[0] == 200
     assert len(pretend_tms.bookings) == 1
+    assert "needs a person" not in site("/")[1]
 
 
 @pytest.mark.parametrize("path", ["/c/nobody", "/c/nobody/messages"])
