@@ -2,8 +2,25 @@
 model {
   extend rescue.decide {
     allowed_actions = mechanic "What's allowed" {
-      #step4
+      #step4 #explained
       summary "Each failure reason and each brand has its own list of allowed actions."
+      description '''
+        **What does it do?**
+
+        If Riya's address is wrong, we can ask for another new address, then choose the slot, and we will ask Arjun to pay online and then book a new slot.
+
+        **Why this way?**
+
+        Both will get different choices. Allowed actions can be a little bit different between the brands, but the rules will remain the same.
+
+        **How can it fail?**
+
+        The AI can sometimes miss it, and the TMS will always accept that, so our code should prevent it from happening.
+
+        **What does it need and give?**
+
+        It needs the reason behind the failed delivery. These default choices will work with every brand by default.
+      '''
     }
     dates_slots = mechanic "Dates and slots" {
       #step1 #explained #built
@@ -33,18 +50,61 @@ model {
     returns = mechanic "Returns" {
       #step4
       summary "If they don't want it, ask once, then mark it as a return. Nothing can be booked after that."
+      description '''
+        **What does it do?**
+
+        We will not mark it return straight away. We will again confirm it.
+
+        **Why this way?**
+
+        If the customer said "no, my brother ordered it", then we can just ask for the new slot.
+      '''
     }
     slot_after_fix = mechanic "A fix still needs a slot" {
       #step4
       summary "A new address or a switch to prepaid leaves no delivery date, so ask for one. Prepaid also sends the payment link."
     }
     no_promises = mechanic "Never promise money" {
-      #step4
+      #step4 #explained #built
       summary "No refunds, discounts or free delivery, whatever the customer writes."
+      description '''
+        **What does it do?**
+
+        We will not give any discount to Arjun. Instead of that, we can just give him the option to pay online.
+
+        **Why this way?**
+
+        If we let AI write replies, it can just fake promise it, and just say like "yes, we can give you discount".
+
+        **How can it fail?**
+
+        If we use just sentence checking or keyword check, we can miss it if the customer writes different words.
+
+        **What does it need and give?**
+
+        AI can't give it because code will prevent it. We can just give him the option to pay online.
+      '''
     }
     replies = mechanic "Approved replies" {
-      #step4
+      #step4 #explained #built
       summary "Every message comes from a checked list, in four languages and the brand's tone."
+      description '''
+        **What does it do?**
+
+        I think ready-made sentences can be a better approach. We should answer in Riya's own language.
+
+        **Why this way?**
+
+        If we let AI write replies, it can just fake promise it, and just say like "yes, we can give you discount".
+
+        **How can it fail?**
+
+        If we use just sentence checking or keyword check, we can miss it if the customer writes different words. The possible combinations can be a lot.
+
+        **What does it need and give?**
+
+        We should answer in her own language. Tone, language and allowed actions can be a little bit different between the brands, but the rules will remain the same.
+      '''
     }
 
     allowed_actions -[next]-> dates_slots "new slot"

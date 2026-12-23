@@ -44,8 +44,25 @@ model {
       '''
     }
     brand_settings = mechanic "Brand settings" {
-      #step4
+      #step4 #explained
       summary "Each brand's tone, allowed actions and languages."
+      description '''
+        **What does it do?**
+
+        Tone, language, and allowed actions can be a little bit different between the brands.
+
+        **Why this way?**
+
+        The rules will remain the same, and I think these default choices will work with every brand by default.
+
+        **How can it fail?**
+
+        I think these default choices will work with every brand by default.
+
+        **What does it need and give?**
+
+        It gives the tone, language, and allowed actions, which can be a little bit different between the brands.
+      '''
     }
     keys_and_switches = mechanic "Keys and switches" {
       #step1 #explained #built

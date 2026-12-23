@@ -2,6 +2,7 @@
 from datetime import timedelta
 
 from app.decide.dates_slots import STARTS, why_not
+from app.decide.replies import DAYS, SLOTS
 
 
 def suggest(now):
@@ -13,7 +14,7 @@ def suggest(now):
                 return day, slot
 
 
-def in_words(day, slot, now):
-    if day == now.date() + timedelta(days=1):
-        return f"tomorrow {slot}"
-    return f"on {day:%A} {slot}"
+def in_words(day, slot, now, language):
+    """The day and slot as the customer would say it: "tomorrow morning", "kal subah"."""
+    name = {0: "today", 1: "tomorrow"}.get((day - now.date()).days, day.weekday())
+    return f"{DAYS[language][name]} {SLOTS[language][slot]}"

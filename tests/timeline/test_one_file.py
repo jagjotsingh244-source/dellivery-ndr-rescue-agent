@@ -50,3 +50,20 @@ def test_a_message_must_belong_to_a_case(path):
     with pytest.raises(sqlite3.IntegrityError):
         with open_file(path) as db:
             db.execute(MESSAGE.replace("'c1'", "'nobody'"), ["hello"])
+
+
+def test_a_file_from_before_step_4_gets_the_new_column_and_keeps_its_chats(tmp_path):
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE cases (id TEXT PRIMARY KEY, awb TEXT NOT NULL, brand TEXT NOT NULL, reason TEXT NOT NULL, "
+                   "language TEXT NOT NULL, stage TEXT NOT NULL, opened_at TEXT NOT NULL, offer_day TEXT, offer_slot TEXT, "
+                   "ndr_id TEXT, failed_at TEXT, started_at TEXT)")
+        db.execute("INSERT INTO cases VALUES ('c1', 'DLV1', 'Plum', 'COD_NOT_READY', 'en', 'offered', 'now', "
+                   "'2026-12-24', 'morning', 'N1', 'then', 'now')")
+    db.close()
+
+    def look(_):
+        with open_file(path) as db:
+            return tuple(db.execute("SELECT stage, offer_day, started_at, question FROM cases").fetchone())
+    with ThreadPoolExecutor(8) as pool:  # many visitors at once, right after the release
+        assert set(pool.map(look, range(20))) == {("offered", "2026-12-24", "now", None)}

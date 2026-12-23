@@ -2,8 +2,25 @@
 model {
   extend rescue.conversation {
     opening = mechanic "Opening message" {
-      #step4
+      #step4 #explained #built
       summary "A different first message for each of the five failure reasons. Each one ends with 'Send STOP to stop these messages'."
+      description '''
+        **What does it do?**
+
+        Both Riya and Arjun should get different messages. We can just give Arjun the option to pay online, and we can ask Riya about her new address.
+
+        **Why this way?**
+
+        When we are messaging the customer, with the first message, there can be two possible outcomes: "yes" or "stop".
+
+        **How can it fail?**
+
+        We don't know if the address was wrong, so we must confirm it.
+
+        **What does it need and give?**
+
+        It needs the reason behind the failed delivery. It gives a message like that: "Send STOP to stop these messages."
+      '''
     }
     stages = mechanic "Chat stages" {
       #step1 #explained #built
@@ -66,6 +83,15 @@ model {
     stay_polite = mechanic "Stay on track, or close politely" {
       #step4
       summary "Off-topic: back to the delivery. Abuse: no argument, share the desk contact, write nothing."
+      description '''
+        **What does it do?**
+
+        We can ignore the rest of the messages, and then ask that customer again politely.
+
+        **Why this way?**
+
+        "Bring it tomorrow evening" is really a booking, so we must not ignore it.
+      '''
     }
     hand_over = mechanic "Hand over to a person" {
       #step4

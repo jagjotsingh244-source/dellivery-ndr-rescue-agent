@@ -1,13 +1,16 @@
 """Chat stages: which question the chat is on, and which slot we offered.
 
-Both are saved in the file, so after a restart a "yes" still means the slot we asked about.
-The stages: new -> offered -> booked. After a STOP: stopped, and we never write again.
+Both are saved in the file, so after a restart a "yes" still means the question we asked.
+The stages: new -> asked -> offered (a slot) -> booked. After a STOP: stopped, and we never write again.
 """
 import logging
 from datetime import date
 
+from app.conversation import opening
 from app.conversation.suggest_answer import in_words, suggest
+from app.decide import no_promises
 from app.decide.dates_slots import why_not
+from app.decide.replies import for_no, say
 from app.foundation import india_clock
 from app.foundation.handover_shapes import Booking, Event, Result, Stop
 from app.timeline import event_log, mask_saved, opt_out_list
@@ -16,6 +19,10 @@ from app.understand import ask_ai as understand
 from app.understand.language import spot
 from app.understand.stop_check import is_stop
 from app.write_back import right_order, save_first
+
+# The answers that settle a question, so we go on to the slot. A "new_slot" names a time, so they want the parcel.
+SETTLES = {"address": {"yes", "no", "new_address", "new_slot"}, "pay_online": {"yes", "no", "prepaid", "new_slot"},
+           "want_it": {"yes", "still_wants", "new_slot"}}
 
 
 def start(case_id):
@@ -29,7 +36,8 @@ def start(case_id):
         if opt_out_list.stopped(db, case_id):
             return _stay_silent(db, case)
         db.execute("UPDATE cases SET started_at = ? WHERE id = ?", [india_clock.now().isoformat(), case_id])
-        return _offer(db, case, f"Hi! We couldn't deliver your {case['brand']} order. ", "first message")
+        question = _open_question(db, case, opening.first_question(case["reason"]), "first message")
+        return _answer(db, case_id, opening.message(case["reason"], case["language"], case["brand"], question))
 
 
 def reply(case_id, text, do=right_order.do):
@@ -46,10 +54,9 @@ def reply(case_id, text, do=right_order.do):
         if language != case["language"]:
             db.execute("UPDATE cases SET language = ? WHERE id = ?", [language, case_id])
             _step(db, case, "understand", f"language is now {language}", f"it was {case['language']}")
-        asked = db.execute("SELECT text FROM messages WHERE case_id = ? AND who = 'agent' ORDER BY id DESC LIMIT 1",
-                           [case_id]).fetchone()
     # The AI takes a second or two. Our file is closed meanwhile, so other chats don't have to wait.
-    facts, how = understand.read(case_id, text, asked["text"] if asked else "")
+    asked = _last_said(case, "en")
+    facts, how = understand.read(case_id, text, asked)
     with open_file() as db:
         case = _find(db, case_id)
         if opt_out_list.stopped(db, case_id):  # they said STOP while the AI was reading
@@ -63,15 +70,16 @@ def reply(case_id, text, do=right_order.do):
             _never_again(db, case)
             jobs = [booking, Stop(awb=case["awb"])] if booking else [Stop(awb=case["awb"])]
         elif case["stage"] == "booked":
-            return _answer(db, case_id, f"Your delivery is already booked for {case['offer_day']}, {case['offer_slot']}.")
-        elif not _agreed(case, facts):
-            return _offer(db, case, "Sorry, I didn't get that. ", "answer not clear")
+            no_money, _ = no_promises.answer(facts.wants, case["language"])
+            return _answer(db, case_id, no_money, _last_said(case, case["language"]))
+        elif not _agreed(case, facts) or asked != _last_said(case, "en"):  # or a second tap, meant for the question before
+            return _go_on(db, case, facts)
         else:
             booking = _offered(case)
             problem = why_not(booking.day, booking.slot, india_clock.now())
             if problem:
                 _step(db, case, "decide", "slot refused", problem)
-                return _offer(db, case, "Sorry, that time is no longer available. ", problem)
+                return _answer(db, case_id, say("slot_gone", case["language"]), _open_question(db, case, "slot", problem))
             _step(db, case, "decide", "slot allowed", "within 3 days, not a Sunday, not passed")
             jobs = [booking]
     result = do(case_id, jobs)
@@ -82,9 +90,38 @@ def _offered(case):
     return Booking(awb=case["awb"], day=date.fromisoformat(case["offer_day"]), slot=case["offer_slot"])
 
 
+def _question(case):
+    """The question that is open. Chats from before step 4 have none saved, and they were all asked about a slot."""
+    return case["question"] or "slot"
+
+
+def _last_said(case, language):
+    """What a "yes" would answer. For the AI in English, and without the STOP line, so it can't mix those two up."""
+    if case["stage"] != "booked" and _question(case) != "slot":
+        return say("ask_" + _question(case), language)
+    if not case["offer_day"]:
+        return ""
+    when = in_words(date.fromisoformat(case["offer_day"]), case["offer_slot"], india_clock.now(), language)
+    return say("already_booked" if case["stage"] == "booked" else "ask_slot", language, when=when)
+
+
+def _go_on(db, case, facts):
+    """Not a yes to our slot. Either it settles another question, and we go on to the slot, or we ask the same again."""
+    no_money, wants = no_promises.answer(facts.wants, case["language"])
+    question = _question(case)
+    if question != "slot" and wants & SETTLES[question]:
+        # TO CONNECT, nothing is sent to the TMS yet: a new address -> decide.pincode_first,
+        # paying online -> decide.slot_after_fix. Until then we say neither is done.
+        before, why = no_money or say("thanks", case["language"]), f"the {question} question is answered"
+        question = "slot"
+    else:
+        before, why = no_money or say("not_understood", case["language"]), "no clear answer to our question"
+    return _answer(db, case["id"], before, _open_question(db, case, question, why))
+
+
 def _agreed(case, facts):
-    """A yes to exactly our slot. "Yes, but come on Friday" is not."""
-    return (facts.wants == ("yes",) and facts.slot in (None, case["offer_slot"])
+    """A yes to exactly our slot. "Yes, but come on Friday" is not, and neither is a yes to another question."""
+    return (_question(case) == "slot" and facts.wants == ("yes",) and facts.slot in (None, case["offer_slot"])
             and (facts.day is None or facts.day.isoformat() == case["offer_day"]))
 
 
@@ -147,25 +184,31 @@ def after_restart(unfinished, do=right_order.do):
 
 def _tell(case, booking, result):
     with open_file() as db:
-        if opt_out_list.stopped(db, case["id"]):  # they said STOP while we were booking
+        if result.reason == "opted_out":  # the TMS knows of a STOP that we don't
+            _never_again(db, case)
+        if opt_out_list.stopped(db, case["id"]):  # also when they said STOP while we were booking
             return _stay_silent(db, case)
         if not result.done:  # the stage has not moved, so another "yes" tries again with the same ticket
             _step(db, case, "conversation", "told the customer it is not confirmed", result.reason)
-            return _answer(db, case["id"], "Sorry, I couldn't confirm your delivery slot. "
-                                           "I've asked our team to check it for you.")
+            return _answer(db, case["id"], say(for_no(result.reason), case["language"]))
         db.execute("UPDATE cases SET stage = 'booked' WHERE id = ?", [case["id"]])
         _step(db, case, "conversation", "told the customer it is booked", "the TMS has the booking")
-        when = in_words(booking.day, booking.slot, india_clock.now())
-        return _answer(db, case["id"], f"Done! Your delivery is booked for {when}.")
+        when = in_words(booking.day, booking.slot, india_clock.now(), case["language"])
+        return _answer(db, case["id"], say("booked", case["language"], when=when))
 
 
-def _offer(db, case, opening, why):
+def _open_question(db, case, question, why):
+    """Saves which question is open now, so a "yes" can only answer that one. Gives back the words to ask it."""
+    if question != "slot":
+        db.execute("UPDATE cases SET stage = 'asked', question = ? WHERE id = ?", [question, case["id"]])
+        _step(db, case, "conversation", f"asked the {question} question", why)
+        return say("ask_" + question, case["language"])
     now = india_clock.now()
     day, slot = suggest(now)
-    db.execute("UPDATE cases SET stage = 'offered', offer_day = ?, offer_slot = ? WHERE id = ?",
+    db.execute("UPDATE cases SET stage = 'offered', question = 'slot', offer_day = ?, offer_slot = ? WHERE id = ?",
                [day.isoformat(), slot, case["id"]])
     _step(db, case, "conversation", f"offered {day} {slot}", why)
-    return _answer(db, case["id"], f"{opening}Shall we come {in_words(day, slot, now)}? Reply yes to confirm.")
+    return say("ask_slot", case["language"], when=in_words(day, slot, now, case["language"]))
 
 
 def _find(db, case_id):
@@ -175,7 +218,8 @@ def _find(db, case_id):
     return case
 
 
-def _answer(db, case_id, text):
+def _answer(db, case_id, *parts):
+    text = " ".join(filter(None, parts))
     _say(db, case_id, "agent", text)
     return [text]
 

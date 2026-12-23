@@ -1,0 +1,143 @@
+"""Approved replies: every sentence the agent can say is in this table. The AI never writes to a customer.
+
+Code picks a sentence by its name and the customer's language. Only the brand and the delivery time are filled in,
+so a private detail or a promise can't slip in. A new sentence is added here, in all four languages.
+"""
+SENTENCES = {
+    # The first message: what the courier told us. It could be wrong, so we never say it as a fact.
+    "courier_ADDRESS_ISSUE": {
+        "en": "Hi! We couldn't deliver your {brand} order. The courier says there was a problem with the address.",
+        "hinglish": "Namaste! Aapka {brand} order deliver nahi ho paya. Courier ke mutabik address mein kuch dikkat thi.",
+        "hi": "नमस्ते! आपका {brand} ऑर्डर डिलीवर नहीं हो पाया। कूरियर के अनुसार पते में कुछ दिक्कत थी।",
+        "ta": "வணக்கம்! உங்கள் {brand} ஆர்டரை டெலிவரி செய்ய முடியவில்லை. முகவரியில் ஏதோ பிரச்சனை இருந்ததாக கூரியர் சொல்கிறார்."},
+    "courier_CUSTOMER_NOT_REACHABLE": {
+        "en": "Hi! We couldn't deliver your {brand} order. The courier says they couldn't reach you.",
+        "hinglish": "Namaste! Aapka {brand} order deliver nahi ho paya. Courier ke mutabik aapse contact nahi ho paya.",
+        "hi": "नमस्ते! आपका {brand} ऑर्डर डिलीवर नहीं हो पाया। कूरियर के अनुसार आपसे संपर्क नहीं हो पाया।",
+        "ta": "வணக்கம்! உங்கள் {brand} ஆர்டரை டெலிவரி செய்ய முடியவில்லை. உங்களைத் தொடர்பு கொள்ள முடியவில்லை என்று கூரியர் சொல்கிறார்."},
+    "courier_CUSTOMER_REFUSED": {
+        "en": "Hi! We couldn't deliver your {brand} order. The courier says you didn't want to take it.",
+        "hinglish": "Namaste! Aapka {brand} order deliver nahi ho paya. Courier ke mutabik aap parcel lena nahi chahte the.",
+        "hi": "नमस्ते! आपका {brand} ऑर्डर डिलीवर नहीं हो पाया। कूरियर के अनुसार आप पार्सल लेना नहीं चाहते थे।",
+        "ta": "வணக்கம்! உங்கள் {brand} ஆர்டரை டெலிவரி செய்ய முடியவில்லை. நீங்கள் பார்சலை வாங்க விரும்பவில்லை என்று கூரியர் சொல்கிறார்."},
+    "courier_FUTURE_DELIVERY_REQUESTED": {
+        "en": "Hi! We couldn't deliver your {brand} order. The courier says you asked for a later delivery.",
+        "hinglish": "Namaste! Aapka {brand} order deliver nahi ho paya. Courier ke mutabik aapne delivery baad mein maangi thi.",
+        "hi": "नमस्ते! आपका {brand} ऑर्डर डिलीवर नहीं हो पाया। कूरियर के अनुसार आपने डिलीवरी बाद में माँगी थी।",
+        "ta": "வணக்கம்! உங்கள் {brand} ஆர்டரை டெலிவரி செய்ய முடியவில்லை. நீங்கள் டெலிவரியைப் பிறகு கேட்டதாக கூரியர் சொல்கிறார்."},
+    "courier_COD_NOT_READY": {
+        "en": "Hi! We couldn't deliver your {brand} order. The courier says the cash wasn't ready.",
+        "hinglish": "Namaste! Aapka {brand} order deliver nahi ho paya. Courier ke mutabik cash ready nahi tha.",
+        "hi": "नमस्ते! आपका {brand} ऑर्डर डिलीवर नहीं हो पाया। कूरियर के अनुसार नकद पैसे तैयार नहीं थे।",
+        "ta": "வணக்கம்! உங்கள் {brand} ஆர்டரை டெலிவரி செய்ய முடியவில்லை. பணம் தயாராக இல்லை என்று கூரியர் சொல்கிறார்."},
+    "send_stop": {
+        "en": "Send STOP to stop these messages.",
+        "hinglish": "Ye messages band karne ke liye STOP bhejein.",
+        "hi": "ये संदेश बंद करने के लिए STOP या रोको भेजें।",
+        "ta": "இந்தச் செய்திகளை நிறுத்த STOP அல்லது நிறுத்து என்று அனுப்புங்கள்."},
+
+    # The questions. A plain "yes" answers each of them.
+    "ask_slot": {
+        "en": "Shall we come {when}? Reply yes to confirm.",
+        "hinglish": "Kya hum {when} aayein? Confirm karne ke liye haan likhein.",
+        "hi": "क्या हम {when} आएँ? पक्का करने के लिए हाँ लिखें।",
+        "ta": "நாங்கள் {when} வரலாமா? உறுதி செய்ய ஆம் என்று அனுப்புங்கள்."},
+    "ask_address": {
+        "en": "Is something missing or wrong in your address? If yes, please send the house number, a landmark and the pincode.",
+        "hinglish": "Kya aapke address mein kuch galat ya adhoora hai? Agar haan, toh house number, landmark aur pincode bhejein.",
+        "hi": "क्या आपके पते में कुछ गलत या अधूरा है? अगर हाँ, तो मकान नंबर, लैंडमार्क और पिनकोड भेजें।",
+        "ta": "உங்கள் முகவரியில் ஏதாவது தவறாகவோ விடுபட்டோ உள்ளதா? ஆம் என்றால், வீட்டு எண், லேண்ட்மார்க், பின்கோடு ஆகியவற்றை அனுப்புங்கள்."},
+    "ask_pay_online": {
+        "en": "Would you like to pay online instead of cash?",
+        "hinglish": "Kya aap cash ki jagah online payment karna chahenge?",
+        "hi": "क्या आप नकद की जगह ऑनलाइन भुगतान करना चाहेंगे?",
+        "ta": "பணமாகக் கொடுப்பதற்குப் பதிலாக ஆன்லைனில் செலுத்த விரும்புகிறீர்களா?"},
+    "ask_want_it": {
+        "en": "Do you still want the parcel?",
+        "hinglish": "Kya aapko parcel abhi bhi chahiye?",
+        "hi": "क्या आपको पार्सल अब भी चाहिए?",
+        "ta": "உங்களுக்குப் பார்சல் இன்னும் வேண்டுமா?"},
+
+    # What we say before a question.
+    "thanks": {"en": "Thank you.", "hinglish": "Shukriya.", "hi": "धन्यवाद।", "ta": "நன்றி."},
+    "not_understood": {
+        "en": "Sorry, I didn't get that.",
+        "hinglish": "Maaf kijiye, yeh samajh nahi aaya.",
+        "hi": "माफ़ कीजिए, यह समझ नहीं आया।",
+        "ta": "மன்னிக்கவும், அது புரியவில்லை."},
+    "no_promise": {
+        "en": "Sorry, we can't promise a discount, a refund or free delivery.",
+        "hinglish": "Maaf kijiye, hum discount, refund ya free delivery ka vaada nahi kar sakte.",
+        "hi": "माफ़ कीजिए, हम छूट, रिफंड या मुफ़्त डिलीवरी का वादा नहीं कर सकते।",
+        "ta": "மன்னிக்கவும், தள்ளுபடி, ரீஃபண்ட் அல்லது இலவச டெலிவரிக்கு எங்களால் உறுதியளிக்க முடியாது."},
+    "slot_gone": {
+        "en": "Sorry, that time is no longer available.",
+        "hinglish": "Maaf kijiye, woh time ab available nahi hai.",
+        "hi": "माफ़ कीजिए, वह समय अब उपलब्ध नहीं है।",
+        "ta": "மன்னிக்கவும், அந்த நேரம் இப்போது இல்லை."},
+
+    # How it ended.
+    "booked": {
+        "en": "Done! Your delivery is booked for {when}.",
+        "hinglish": "Ho gaya! Aapki delivery {when} ke liye book ho gayi hai.",
+        "hi": "हो गया! आपकी डिलीवरी {when} के लिए बुक हो गई है।",
+        "ta": "முடிந்தது! உங்கள் டெலிவரி {when} நேரத்திற்குப் பதிவு செய்யப்பட்டுள்ளது."},
+    "already_booked": {
+        "en": "Your delivery is already booked for {when}.",
+        "hinglish": "Aapki delivery pehle se {when} ke liye book hai.",
+        "hi": "आपकी डिलीवरी पहले से {when} के लिए बुक है।",
+        "ta": "உங்கள் டெலிவரி ஏற்கனவே {when} நேரத்திற்குப் பதிவு செய்யப்பட்டுள்ளது."},
+    "not_confirmed": {
+        "en": "Sorry, I couldn't confirm your delivery slot. I've asked our team to check it for you.",
+        "hinglish": "Maaf kijiye, aapka delivery slot confirm nahi ho paya. Humne apni team ko ise check karne ke liye kaha hai.",
+        "hi": "माफ़ कीजिए, आपका डिलीवरी का समय पक्का नहीं हो पाया। हमने अपनी टीम को इसे देखने के लिए कहा है।",
+        "ta": "மன்னிக்கவும், உங்கள் டெலிவரி நேரத்தை உறுதி செய்ய முடியவில்லை. இதைச் சரிபார்க்க எங்கள் குழுவிடம் சொல்லியுள்ளோம்."},
+
+    # The TMS said no, and the customer can do something about it.
+    "slot_refused": {
+        "en": "Sorry, the courier can't come at that time. I've asked our team to find another one for you.",
+        "hinglish": "Maaf kijiye, courier us time par nahi aa sakta. Humne apni team ko doosra time dekhne ke liye kaha hai.",
+        "hi": "माफ़ कीजिए, कूरियर उस समय नहीं आ सकता। हमने अपनी टीम को दूसरा समय देखने के लिए कहा है।",
+        "ta": "மன்னிக்கவும், அந்த நேரத்தில் கூரியர் வர முடியாது. வேறு நேரம் பார்க்க எங்கள் குழுவிடம் சொல்லியுள்ளோம்."},
+    "pincode_not_served": {
+        "en": "Sorry, we don't deliver to that pincode. Please check it and send it again.",
+        "hinglish": "Maaf kijiye, hum us pincode par delivery nahi karte. Please check karke dobara bhejein.",
+        "hi": "माफ़ कीजिए, हम उस पिनकोड पर डिलीवरी नहीं करते। कृपया जाँचकर दोबारा भेजें।",
+        "ta": "மன்னிக்கவும், அந்தப் பின்கோடுக்கு நாங்கள் டெலிவரி செய்வதில்லை. சரிபார்த்து மீண்டும் அனுப்புங்கள்."},
+    "pincode_wrong": {
+        "en": "Sorry, that pincode doesn't look right. Please send the 6-digit pincode.",
+        "hinglish": "Maaf kijiye, woh pincode sahi nahi lag raha. Please 6 digit ka pincode bhejein.",
+        "hi": "माफ़ कीजिए, वह पिनकोड सही नहीं लग रहा। कृपया 6 अंकों का पिनकोड भेजें।",
+        "ta": "மன்னிக்கவும், அந்தப் பின்கோடு சரியாகத் தெரியவில்லை. 6 இலக்கப் பின்கோடை அனுப்புங்கள்."},
+    "address_incomplete": {
+        "en": "Sorry, that address is not complete. Please send the house number, a landmark and the pincode.",
+        "hinglish": "Maaf kijiye, address adhoora hai. Please house number, landmark aur pincode bhejein.",
+        "hi": "माफ़ कीजिए, पता अधूरा है। कृपया मकान नंबर, लैंडमार्क और पिनकोड भेजें।",
+        "ta": "மன்னிக்கவும், முகவரி முழுமையாக இல்லை. வீட்டு எண், லேண்ட்மார்க், பின்கோடு ஆகியவற்றை அனுப்புங்கள்."},
+}
+# The reasons a customer can do something about. For any other reason we only say that our team will look.
+FOR_NO = {"slot_not_allowed": "slot_refused", "pincode_not_served": "pincode_not_served",
+          "pincode_wrong": "pincode_wrong", "address_incomplete": "address_incomplete"}
+
+
+def _days(today, tomorrow, week):
+    return {"today": today, "tomorrow": tomorrow, **dict(enumerate(week.split()))}  # 0 is Monday
+
+
+DAYS = {"en": _days("today", "tomorrow", "Monday Tuesday Wednesday Thursday Friday Saturday Sunday"),
+        "hinglish": _days("aaj", "kal", "Monday Tuesday Wednesday Thursday Friday Saturday Sunday"),
+        "hi": _days("आज", "कल", "सोमवार मंगलवार बुधवार गुरुवार शुक्रवार शनिवार रविवार"),
+        "ta": _days("இன்று", "நாளை", "திங்கட்கிழமை செவ்வாய்க்கிழமை புதன்கிழமை வியாழக்கிழமை வெள்ளிக்கிழமை சனிக்கிழமை ஞாயிற்றுக்கிழமை")}
+SLOTS = {"en": {"morning": "morning", "afternoon": "afternoon", "evening": "evening"},
+         "hinglish": {"morning": "subah", "afternoon": "dopahar", "evening": "shaam"},
+         "hi": {"morning": "सुबह", "afternoon": "दोपहर", "evening": "शाम"},
+         "ta": {"morning": "காலை", "afternoon": "மதியம்", "evening": "மாலை"}}
+
+
+def say(name, language, **blanks):
+    return SENTENCES[name][language].format(**blanks)
+
+
+def for_no(reason):
+    """The name of the sentence for a reason from clear_errors or Write-back."""
+    return FOR_NO.get(reason, "not_confirmed")

@@ -7,7 +7,7 @@ TABLES = """
 CREATE TABLE IF NOT EXISTS cases (
     id TEXT PRIMARY KEY, awb TEXT NOT NULL, brand TEXT NOT NULL, reason TEXT NOT NULL,
     language TEXT NOT NULL, stage TEXT NOT NULL, opened_at TEXT NOT NULL,
-    offer_day TEXT, offer_slot TEXT, ndr_id TEXT, failed_at TEXT, started_at TEXT);
+    offer_day TEXT, offer_slot TEXT, ndr_id TEXT, failed_at TEXT, started_at TEXT, question TEXT);
 CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases (id),
     who TEXT NOT NULL CHECK (who IN ('customer', 'agent')), text TEXT NOT NULL, at TEXT NOT NULL);
@@ -33,8 +33,9 @@ CREATE TRIGGER IF NOT EXISTS no_deletes BEFORE DELETE ON events
 """
 
 
-# A file from step 1 has its tickets in another table, and fewer columns for a case.
-# It is changed once, so an old chat keeps its ticket.
+# A file from an earlier step has fewer columns for a case, and one from step 1 has its tickets in another table.
+# It is changed once, so an old chat keeps what it had.
+NEW_COLUMNS = ("ndr_id", "failed_at", "started_at", "question")
 MOVE_OLD_TICKETS = """
 INSERT OR IGNORE INTO writes (case_id, action, body, ticket, state, reason, at)
     SELECT case_id, 'reattempt', '{"date": "' || day || '", "slot": "' || slot || '"}', ticket,
@@ -55,18 +56,23 @@ def open_file(path=None):
         db.execute("PRAGMA recursive_triggers = ON")  # so REPLACE counts as a delete too
         db.execute("PRAGMA secure_delete = ON")  # wiped means overwritten, so an old address can't be dug out of the file
         db.executescript(TABLES)
-        if _from_step_1(db):
+        if _missing_columns(db):
             with db:
                 db.execute("BEGIN IMMEDIATE")
-                if _from_step_1(db):  # still, now that it's our turn
-                    for column in ("ndr_id", "failed_at", "started_at"):
-                        db.execute(f"ALTER TABLE cases ADD COLUMN {column} TEXT")
+                for column in _missing_columns(db):  # asked again, now that it's our turn
+                    db.execute(f"ALTER TABLE cases ADD COLUMN {column} TEXT")
+                if _from_step_1(db):
                     db.execute(MOVE_OLD_TICKETS)
                     db.execute("DROP TABLE tickets")
         with db:
             yield db
     finally:
         db.close()
+
+
+def _missing_columns(db):
+    there = {column["name"] for column in db.execute("PRAGMA table_info(cases)")}
+    return [name for name in NEW_COLUMNS if name not in there]
 
 
 def _from_step_1(db):
