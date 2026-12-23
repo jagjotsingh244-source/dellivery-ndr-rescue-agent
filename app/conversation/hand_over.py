@@ -67,24 +67,22 @@ def needs_a_person(db, case_id, why):
 
 
 def in_circles(db, case):
-    """True when we have just asked the same question for the third time, and they had answered it twice.
+    """True when we have just asked the same question for the third time, and they wrote something in between each time.
     The agent goes on, because the next answer may be the right one. The desk only gets to know about it."""
     if case["needs_person"]:
         return False
-    asked, answers = None, 0
+    asked, times, answered = None, 0, True
     for step in reversed(event_log.steps(db, case["awb"])):
         what = step["what"]
         if what.startswith(("asked the ", "offered ")):
-            if asked not in (None, what):
-                break
-            if answers == 2:
-                return True
-            asked = what
+            asked = asked or what  # the one we have just asked
+            if what == asked and answered:
+                times, answered = times + 1, False
         elif what.startswith("read as "):
-            answers += 1
-        elif what.endswith(GAVE_BACK) or what == "case opened":
+            answered = True
+        elif what.endswith((GAVE_BACK, " is done")) or what == "case opened":
             break
-    return False
+    return times >= 3
 
 
 def close(db, case, why, question):

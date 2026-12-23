@@ -92,6 +92,8 @@ def test_what_they_say_about_the_parcel_is_not_part_of_the_landmark(text, landma
 @pytest.mark.parametrize("text", [
     "Flat 12, Rose Apartments, landmark City Mall hai aur pincode 400013 hai.",
     "Flat 12, Rose Apartments, City Mall லேண்ட்மார்க், பின்கோடு 400013. இன்னைக்கு மதியம் கொண்டு வந்து கொடுங்க.",
+    "Flat 12, Rose Apartments, லேண்ட்மார்க்: City Mall, பின்கோடு: 400013.",
+    "Flat 12, Rose Apartments, லேண்ட்மார்க் City Mall, 400013",
     "Flat 12, Rose Apartments, City Mall, 400013",  # nobody writes "landmark", but a mall is one
     "Flat 12, Rose Apartments, near City Mall, 400013, come friday evening",
 ])

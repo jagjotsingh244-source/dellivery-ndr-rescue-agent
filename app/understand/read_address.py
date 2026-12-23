@@ -33,7 +33,7 @@ HOUSE = re.compile(r"(?:\b(?:flat|house|h\.? ?no|door|plot|room|shop|makan|ghar|
 ONLY_A_NUMBER = re.compile(r"(?:[A-Z]{1,2}[-/ ]?)?\d{1,4}[A-Z]?(?:[/-]\w+)*(?!\w)(?!\s*(?:am|pm|baje|bje|din|days?|min|%))")
 
 LANDMARK_AFTER = re.compile(r"(?:\b(?:landmark|near(?: to| by)?|opposite|opp|behind|beside|next to|in front of)\b|लैंडमार्क)"
-                            r"[\s:.-]*(?:is |the )*(?P<name>.+)", re.I)
+                            r"[\s:.-]*(?:is |the )*(?P<name>.+)|லேண்ட் ?மார்க்[\s:.-]+(?P<tamil>.+)", re.I)
 LANDMARK_BEFORE = re.compile(r"(?P<name>.+?)\s+(?:ke (?:paas|pas|saamne|samne|peeche)\b|के (?:पास|सामने|पीछे)"
                              r"|அருகில்|எதிரில்|பின்னால்)", re.I)
 # "City Bank is the landmark", also with Tamil words around it.
@@ -67,7 +67,8 @@ def read(text, so_far=Found(), asked=None):
             if start and not house:
                 in_house, piece = True, piece[start.start():]
             if piece and (start or not NOT_A_PLACE.search(LAST_WORDS.sub("", piece))):
-                (house if in_house else other).append(LAST_WORDS.sub("", piece))
+                (house if in_house else other).append(LAST_WORDS.sub("", " " + piece).strip())
+    house, other = list(filter(None, house)), list(filter(None, other))
     if not landmark and len(house) > 1 and A_PLACE.search(house[-1]):
         landmark = house.pop()
     if asked == "house" and not house:
@@ -100,7 +101,7 @@ def _take_out_numbers(text):
 def _landmark(piece):
     """(the landmark, what is left of the piece)"""
     after, before = LANDMARK_AFTER.search(piece), LANDMARK_WORD_LAST.match(piece) or LANDMARK_BEFORE.search(piece)
-    name = after and LAST_WORDS.sub("", " " + after["name"]).strip(" -:.")
+    name = after and LAST_WORDS.sub("", " " + (after["name"] or after["tamil"])).strip(" -:.")
     if name:
         return name, piece[:after.start()].strip(" -:.")
     if before and not PEOPLE.search(before["name"]):

@@ -185,6 +185,23 @@ def test_a_new_answer_each_time_is_not_a_circle(customer):
     assert not circles(riya)
 
 
+def test_going_back_and_forth_between_two_questions_is_a_circle_too(customer):
+    riya = customer("ADDRESS_ISSUE")
+    for _ in range(3):
+        riya.say("Flat 12, Test Towers, 560034", "new_address")  # we ask for the landmark
+        riya.say("City Bank", "new_address")                     # we show the address, and they say it is wrong
+    assert "Is this your new address" in riya.saved()[-1] and circles(riya)
+
+
+def test_after_a_booking_we_count_from_zero(customer):
+    riya = customer()
+    riya.say("hm", "unclear")
+    riya.say("yes", "yes")
+    riya.say("friday evening instead", "new_slot", day=date(2026, 12, 25), slot="evening")
+    riya.say("hm", "unclear")
+    assert desk() == {}
+
+
 def test_the_reminder_does_not_count_because_they_had_not_answered(customer, clock):
     riya = customer()
     clock.later(hours=1)

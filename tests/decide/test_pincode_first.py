@@ -133,7 +133,8 @@ def test_after_a_city_we_do_not_know_a_yes_books_nothing_at_the_old_address(cust
 
 
 @pytest.mark.parametrize("text", ["Flat 12, Test Towers, near City Bank, Bengaluru 560034", "Flat 12, Test Towers, bangalore, near City Bank, 560034",
-                                  "Flat 12, Test Towers, near City Bank in Bengaluru, 560034", "Flat 12, Test Towers, बेंगलुरु, near City Bank, 560034"])
+                                  "Flat 12, Test Towers, near City Bank in Bengaluru, 560034", "Flat 12, Test Towers, बेंगलुरु, near City Bank, 560034",
+                                  "Flat 12, Test Towers, landmark City Bank Bengaluru, 560034", "Flat 12, Test Towers, city Bengaluru, and landmark City Bank, 560034"])
 def test_the_city_stands_in_the_address_only_once(customer, text):
     riya = customer("ADDRESS_ISSUE")
     assert "Is this your new address: Flat 12, Test Towers, City Bank, Bengaluru 560034?" in riya.say(text, "new_address")
@@ -142,6 +143,11 @@ def test_the_city_stands_in_the_address_only_once(customer, text):
 def test_a_landmark_given_twice_stands_there_once(customer):
     riya = customer("ADDRESS_ISSUE")
     assert ": Flat 12, Test Towers, City Bank, Bengaluru 560034?" in riya.say("Flat 12, Test Towers, City Bank, landmark City Bank, 560034", "new_address")
+
+
+def test_a_landmark_with_a_city_in_its_name_stays(customer):
+    riya = customer("ADDRESS_ISSUE")
+    assert "Hotel Bangalore, Bengaluru 560034" in riya.say("Flat 12, Test Towers, near Hotel Bangalore, 560034", "new_address")
 
 
 def test_a_street_with_a_city_in_its_name_stays(customer):

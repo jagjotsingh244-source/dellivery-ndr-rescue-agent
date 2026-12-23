@@ -88,9 +88,11 @@ def _once(found):
     city = found.pincode and city_of(found.pincode)
     if not (city and found.house):
         return found
-    landmark = found.landmark and (re.sub(rf"\s+in\s+(?:{WRITTEN[city]})$", "", found.landmark, flags=re.I))
+    landmark, without = found.landmark, re.sub(rf"\s+(?:{WRITTEN[city]})$", "", found.landmark or "", flags=re.I)
+    if re.search(r"\sin$", without, re.I) or read_address.A_PLACE.search(without):  # "Hotel Bangalore" is a name, so it stays
+        landmark = re.sub(r"\s+in$", "", without, flags=re.I)
     parts = found.house.split(", ")
-    rest = [part for part in parts if not re.fullmatch(WRITTEN[city], part, re.I) and part.lower() != (landmark or "").lower()]
+    rest = [part for part in parts if not re.fullmatch(rf"(?:city )?(?:{WRITTEN[city]})", part, re.I) and part.lower() != (landmark or "").lower()]
     return replace(found, house=", ".join(rest) or found.house, landmark=landmark)
 
 
