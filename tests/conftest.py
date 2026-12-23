@@ -18,9 +18,11 @@ FAILED = {"awb": "DLV1", "brand": "Plum", "reason_code": "CUSTOMER_NOT_REACHABLE
 
 
 @pytest.fixture(autouse=True)
-def fresh(monkeypatch):
-    """No calls counted yet, so tests don't slow each other down."""
-    from app.tms_client import speed_limit
+def quick_and_fresh(monkeypatch):
+    """Short waits, and no calls counted yet, so tests don't slow each other down."""
+    from app.tms_client import retry, speed_limit
+    monkeypatch.setattr(retry, "FIRST_WAIT", 0.01)
+    monkeypatch.setattr(retry, "GIVE_UP_AFTER", {"live": 0.5, "background": 1})
     speed_limit._sent.clear()
 
 

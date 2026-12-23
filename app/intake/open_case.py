@@ -8,7 +8,8 @@ from urllib.parse import quote
 from app.foundation import india_clock
 from app.foundation.handover_shapes import Case, Event
 from app.timeline import event_log
-from app.tms_client.right_key import call, save_judge_key
+from app.tms_client.retry import call
+from app.tms_client.right_key import save_judge_key
 
 
 class NoSuchShipment(Exception):

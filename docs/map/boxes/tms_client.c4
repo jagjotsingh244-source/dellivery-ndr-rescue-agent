@@ -48,8 +48,25 @@ model {
       '''
     }
     retry = mechanic "Try again, slower each time" {
-      #step2
+      #step2 #explained #built
       summary "For errors, no answer, and 'too many calls'. Gives up after a set time."
+      description '''
+        **What does it do?**
+
+        If the server is not working, we retry to check if it's working again. With every call, our wait time becomes longer.
+
+        **Why this way?**
+
+        Waiting longer prevents putting more stress on the server. We can still check it without putting much pressure on it.
+
+        **How can it fail?**
+
+        If there is no answer, we can retry with the same ticket number. If it's too many calls, we can try after a minute, when we get permission to call more.
+
+        **What does it need and give?**
+
+        It needs the same ticket number for every retry, and permission to call. It gives us the answer once the server is working again.
+      '''
     }
     clear_errors = mechanic "Clear errors" {
       #step2

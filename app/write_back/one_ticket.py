@@ -10,7 +10,8 @@ from app.foundation.handover_shapes import Event
 from app.foundation.keys_and_switches import read_settings
 from app.timeline import event_log
 from app.timeline.one_file import open_file
-from app.tms_client.right_key import call, key_for
+from app.tms_client.retry import call
+from app.tms_client.right_key import key_for
 
 
 def book(case_id, booking):

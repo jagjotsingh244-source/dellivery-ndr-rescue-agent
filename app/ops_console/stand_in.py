@@ -8,7 +8,8 @@ from app.conversation import stages
 from app.foundation.keys_and_switches import read_settings
 from app.intake.open_case import open_case
 from app.timeline.one_file import open_file
-from app.tms_client.right_key import TmsSaidNo, call
+from app.tms_client.retry import call
+from app.tms_client.right_key import TmsSaidNo
 
 router = APIRouter()
 
