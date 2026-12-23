@@ -34,7 +34,7 @@ ONLY_A_NUMBER = re.compile(r"(?:[A-Z]{1,2}[-/ ]?)?\d{1,4}[A-Z]?(?:[/-]\w+)*(?!\w
 
 LANDMARK_AFTER = re.compile(r"(?:\b(?:landmark|near(?: to| by)?|opposite|opp|behind|beside|next to|in front of|(?<!ke )(?<!mere )pa+s me(?:in)?)\b|लैंडमार्क|(?<!के )(?<!मेरे )पास में)"
                             r"[\s:.-]*(?:is |the )*(?P<name>.+)|லேண்ட் ?மார்க்[\s:.-]+(?P<tamil>.+)", re.I)
-LANDMARK_BEFORE = re.compile(r"(?P<name>.+?)\s+(?:ke (?:paas|pas|saamne|samne|peeche)\b|के (?:पास|सामने|पीछे)"
+LANDMARK_BEFORE = re.compile(r"(?P<name>.+?)\s+(?:ke (?:paas|pas|saamne|samne|peeche)\b|(?:kitta[iy]?|kitte|pakkathula?|pakkathil)\b|के (?:पास|सामने|पीछे)"
                              r"|அருகில்|எதிரில்|பின்னால்)", re.I)
 # "City Bank is the landmark", also with Tamil words around it.
 LANDMARK_WORD_LAST = re.compile(r"(?P<name>.+?)\s*(?:\bis (?:the|my|a)\b|தான்)?\s*(?:\blandmark\b|लैंडमार्क|லேண்ட் ?மார்க்)", re.I)
@@ -45,8 +45,8 @@ A_PLACE = re.compile(r"(?:temple|mandir|masjid|church|gurudwara|school|college|b
 NOT_A_PLACE = re.compile(r"\b(?:parcel|deliver\w*|(?:today|tomorrow|morning|afternoon|evening|(?:mon|tues|wednes|thurs|fri|satur)day)(?= *$| (?:at|by|in|ku|only|morning|afternoon|evening)\b)"
                          r"|(?:subah|dopahar|shaam) ?(?:ko|tak|$)|bhej\w*|naalaikku|innaikku|varanum|vaanga(?= *$)|anuppunga|sonnen|told you|already)\b"
                          r"|पार्सल|डिलीवरी|भेज|सुबह|दोपहर|शाम को|பார்சல்|டெலிவரி|காலை|மதிய|மாலை|கொடுங்க|வாங்க|சொன்னே", re.I)
-LAST_WORDS = re.compile(r"(?:\s+(?:hai|hain|aur|and|nu|la|sonnen|sonna|dhaan|only|please|है|हैं|और)|(?<=[a-z])\s*[\u0B80-\u0BFF]{1,5})+$", re.I)
-BEFORE_THE_NUMBER = re.compile(r".*\b(?:its|it's|it is|naam|नाम)\s+(?=(?:[A-Z]{1,2}[-/ ]?)?\d)", re.I)
+LAST_WORDS = re.compile(r"(?:\s+(?:hai|hain|aur|and|nu|la|da|sonnen|sonnenla|sonna|dhaan|only|please|है|हैं|और)|(?<=[a-z])\s*[\u0B80-\u0BFF]{1,5})+$", re.I)
+BEFORE_THE_NUMBER = re.compile(r".*\b(?:its|it's|it is|naam|नाम|(?:number|no\.?) (?:aur|and) (?:street|road|gali)(?: is)?)\s+(?=(?:[A-Z]{1,2}[-/ ]?)?\d)", re.I)
 TOLD_YOU = re.compile(r"\b(?:told|already|pehle|bataya|batayi|(?:bola|kaha) (?:tha|na))\b|बताया|पहले|சொன்னே", re.I)  # "landmark toh pehle hi bataya tha"
 PEOPLE = re.compile(r"(?:^|\s)(?:aap|un|unke|us|is|kis|आप|उन|उस|इस|किस)$", re.I)  # "aap ke paas" means "do you have"
 
@@ -56,6 +56,7 @@ def read(text, so_far=Found(), asked=None):
     text, numbers, said_pincode = _take_out_numbers(text)
     if missing(so_far) is None and numbers and _starts_a_house(text):
         so_far = Found()    # they saw a whole address and send a whole new one, so nothing of the old one stays
+    again = missing(so_far) is None and _house_and_street(text)
     house, landmark, other = [], None, []
     for sentence in SENTENCE_END.split(text):
         in_house = False
@@ -64,7 +65,7 @@ def read(text, so_far=Found(), asked=None):
                 piece = BEFORE_THE_NUMBER.sub("", piece)
             name, piece = _landmark(piece)
             landmark = name or landmark
-            start = HOUSE.search(piece) or ((numbers or landmark or asked or _landmark_in(text)) and _starts_with_number(piece))
+            start = HOUSE.search(piece) or ((numbers or landmark or asked or _landmark_in(text) or again) and _starts_with_number(piece))
             if start and not house:
                 in_house, piece = True, piece[start.start():]
             if piece and (start or not NOT_A_PLACE.search(LAST_WORDS.sub("", piece))):
@@ -114,6 +115,14 @@ def _landmark(piece):
 
 def _starts_a_house(text):
     return HOUSE.search(text) or any(_starts_with_number(piece.strip()) for piece in re.split(r"[,;\n]", text))
+
+
+def _house_and_street(text):
+    """"B-204, Example Residency, Lake Road": a number alone, then two more pieces that are not about a time."""
+    pieces = [piece.strip(" -:.") for piece in re.split(r"[,;\n]", text)]
+    if pieces[0].lower() in ("no", "nahi", "nahin", "illa", "नहीं", "இல்லை"):
+        pieces = pieces[1:]
+    return len(pieces) > 2 and ONLY_A_NUMBER.fullmatch(pieces[0]) and not any(NOT_A_PLACE.search(piece) for piece in pieces)
 
 
 def _landmark_in(text):

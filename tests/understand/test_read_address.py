@@ -86,6 +86,9 @@ WHOLE = Found(house="Flat 12, Rose Apartments", landmark="City Mall", pincode="4
     ("Hill School, please deliver on Friday evening", "Hill School"),
     ("Landmark toh pehle hi bataya tha, Hill School hai.", "Hill School"),
     ("I told you the landmark already, it is Hill School", "Hill School"),
+    ("Hill School kittai", "Hill School"),          # kittai and pakkathula: near
+    ("Hill School pakkathula", "Hill School"),
+    ("Hill School da sonnenla", "Hill School"),
 ])
 def test_what_they_say_about_the_parcel_is_not_part_of_the_landmark(text, landmark):
     assert read(text, Found(house="Flat 12", pincode="400013"), asked="landmark").landmark == landmark
@@ -107,7 +110,8 @@ def test_a_full_address_without_the_words_around_it(text):
     assert read(text) == WHOLE
 
 
-@pytest.mark.parametrize("text", ["i already gave it its B-204, Lake Road", "मेरा मकान नंबर और सड़क का नाम B-204, Lake Road है"])
+@pytest.mark.parametrize("text", ["i already gave it its B-204, Lake Road", "मेरा मकान नंबर और सड़क का नाम B-204, Lake Road है",
+                                  "Mera house number aur street B-204, Lake Road hai.", "house no and road is B-204, Lake Road"])
 def test_the_words_before_the_house_number_are_left_out(text):
     assert read(text, asked="house").house == "B-204, Lake Road"
 
@@ -123,13 +127,23 @@ def test_a_whole_new_address_replaces_the_old_one():
     assert read("no, it is Flat 9, Rose Apartments, 400013", wrong).landmark is None  # so we ask, and don't show the old one
 
 
+def test_a_new_house_and_street_replace_only_those(text="No, B-204, Example Residency, Lake Road"):
+    for said in (text.removeprefix("No, "), text):
+        assert read(said, WHOLE) == Found("B-204, Example Residency, Lake Road", "City Mall", "400013")
+
+
+@pytest.mark.parametrize("text", ["5, tomorrow evening, please", "ok, 2, friday morning only", "yes, 26, saturday", "no, 5 pm, tomorrow"])
+def test_a_number_with_a_time_is_not_a_new_house(text):
+    assert read(text, WHOLE) == WHOLE
+
+
 def test_a_house_after_the_landmark_still_keeps_the_landmark():
     found = read("landmark Bus Stop")
     assert read("Flat 12, Rose Apartments, 400013", found) == Found("Flat 12, Rose Apartments", "Bus Stop", "400013")
 
 
 @pytest.mark.parametrize("street", ["Shaniwar Peth", "Morning Glory Apartments", "Evening Star Building", "Friday Market Road", "Shaam Nagar",
-                                    "शाम नगर", "Vaanga Street", "Bank Road", "Old School Lane", "Lake Road, Model Colony", "Today Heights"])
+                                    "शाम नगर", "Vaanga Street", "Bank Road", "Old School Lane", "Kittappa Road", "Pakkam Street", "Lake Road, Model Colony", "Today Heights"])
 def test_a_street_that_sounds_like_a_time_or_a_landmark_stays(street):
     found = read(f"Flat 3, {street}, near City Mall, 411030")
     assert found == Found(f"Flat 3, {street}", "City Mall", "411030")
