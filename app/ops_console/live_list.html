@@ -230,8 +230,7 @@ function add(parent, tag, text, look) {         // text only, so nothing from ou
 
 function showNumbers(name, n) {
   const group = add($("numbers"), "div", "", "group"), title = add(group, "h3", name);
-  const percent = (part, all) => all ? Math.round(100 * part / all) + "%" : "–";
-  add(title, "strong", n.replied ? `${percent(n.rescued, n.replied)} of those who replied` : "Nobody has replied yet");
+  add(title, "strong", n.replied ? `${n.rescued} of the ${n.replied} who replied` : "Nobody has replied yet");
   const bars = add(group, "div", "", "bars");
   for (const step of ["Contacted", "Replied", "Resolved", "Rescued"]) {
     const count = n[step.toLowerCase()];
@@ -240,7 +239,7 @@ function showNumbers(name, n) {
     add(bars, "b", count.toLocaleString("en-IN"));
   }
   const minutes = n.minutes_to_resolve, facts = [];
-  if (n.rescued_percent !== null) facts.push(`${n.rescued_percent}% of everyone contacted was rescued.`);
+  if (n.rescued_percent !== null) facts.push(`${n.rescued && !n.rescued_percent ? "Under 1" : n.rescued_percent}% of everyone contacted was rescued.`);
   if (minutes !== null) facts.push(minutes < 1 ? "Half were resolved in under a minute." : `Half were resolved within ${minutes < 120 ? minutes + " min" : Math.round(minutes / 60) + " h"}.`);
   if (n.rupees_per_rescue !== null) facts.push(`The AI cost ₹${n.rupees_per_rescue.toFixed(2)} for each rescue.`);
   add(group, "p", facts.join(" "), "quiet");
