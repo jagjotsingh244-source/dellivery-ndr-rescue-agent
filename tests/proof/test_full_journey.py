@@ -74,6 +74,30 @@ def test_the_runner_never_calls_the_real_ai_past_its_money_limit(monkeypatch):
     assert len(calls) == 1 and played.rupees == 0.025
 
 
+def test_the_runner_pays_once_for_the_same_question_and_counts_who_was_rescued():
+    from tests.proof import full_journey
+    calls = []
+
+    def paid(model, body):
+        calls.append(model)
+        return {"candidates": [{"content": {"parts": [{"text": '{"wants": ["yes"]}'}]}, "finishReason": "STOP"}],
+                "usageMetadata": {"promptTokenCount": 1000}}  # 0.025 rupees
+    good = full_journey.End(slot=(1, "morning"))
+    once = full_journey.Once(paid)
+    played = full_journey.play_all([full_journey.Journey("a", [("yes, do come then", ())], good)] * 4, once)
+    assert played.problems == [[]] * 4 and played.rescued == 4
+    assert len(calls) == 1 and once.rupees == 0.025 and played.rupees == 0.1  # what 4 real customers would cost
+
+
+def test_the_runner_stops_paying_at_the_limit():
+    import pytest  # here, because the live server doesn't have it
+    from tests.proof import full_journey
+    once = full_journey.Once(lambda model, body: {"usageMetadata": {"promptTokenCount": 1000}}, limit=0.02)
+    once("gemini-3.1-flash-lite", {"text": "a"})
+    with pytest.raises(SystemExit):
+        once("gemini-3.1-flash-lite", {"text": "b"})
+
+
 def live(base):
     """The same chat through the real website, domain provider, server and TMS."""
     from app.foundation.keys_and_switches import read_settings

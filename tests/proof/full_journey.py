@@ -2,7 +2,7 @@
 
 It only looks at what the TMS ended up with, and at who got a reply. It doesn't judge the words of a reply.
     python -m tests.proof.full_journey path/to/sample_conversations.jsonl            free: a pretend AI knows the answers
-    python -m tests.proof.full_journey path/to/sample_conversations.jsonl --real-ai  the real AI, stops at LIMIT rupees
+    python -m tests.proof.full_journey path/to/sample_conversations.jsonl --real-ai  the real AI, stops at REALLY_PAID rupees
 """
 import json
 import os
@@ -21,11 +21,13 @@ from app.conversation import hand_over, one_reminder
 from app.foundation import india_clock
 from app.timeline.one_file import open_file
 from app.understand import ask_ai
+from app.understand.count_cost import rupees
 from tests.proof.fake_tms import FakeTms, serve
 from tests.proof.scores import ANY, MEANS, NOW
 
 SATURDAY = NOW + timedelta(days=3)  # tomorrow is Sunday
-LIMIT = 20  # rupees for one list of chats with the real AI. The 300 samples should cost about 13
+LIMIT = 20  # rupees for one list of chats, as if every customer were a new one. The 300 samples come to about 13
+REALLY_PAID = 10  # rupees we really pay for one run. The same question is asked, and paid for, only once
 TOGETHER = 12  # chats played at the same time
 
 # What the TMS should have at the end. slot: None, ANY, or (days ahead, slot). address: (house, landmark, pincode).
@@ -33,7 +35,7 @@ End = namedtuple("End", "slot address prepaid returned stopped", defaults=[None,
 # turns: (what they write, what they want, days ahead, slot). Only the pretend AI uses the last three.
 Journey = namedtuple("Journey", "name turns end reason language brand now",
                      defaults=["CUSTOMER_NOT_REACHABLE", "en", "Plum", NOW])
-Played = namedtuple("Played", "problems rupees")
+Played = namedtuple("Played", "problems rupees rescued")
 
 HOME = ("Flat 12, Test Towers, Model Road", "City Bank", "560034")
 NEW_HOME = ("address is wrong. Flat 12, Test Towers, Model Road, near City Bank, pincode 560034", ("new_address",))
@@ -111,9 +113,33 @@ def from_samples(samples):
     return journeys
 
 
+class Once:
+    """The real AI, but the same question is sent and paid for only once. A failed one may be asked again."""
+
+    def __init__(self, send, limit=REALLY_PAID):
+        self.send, self.limit, self.rupees = send, limit, 0
+        self.answers, self.locks, self.lock = {}, defaultdict(threading.Lock), threading.Lock()
+
+    def __call__(self, model, body):
+        question = json.dumps([model, body], sort_keys=True)
+        with self.lock:
+            mine = self.locks[question]
+        with mine:
+            if question not in self.answers:
+                if self.rupees >= self.limit:
+                    raise SystemExit(f"stopped at the money limit of {self.limit} rupees")
+                answer = self.send(model, body)
+                used = answer.get("usageMetadata") or {}
+                with self.lock:
+                    self.rupees += rupees(model, used.get("promptTokenCount", 0),
+                                          used.get("candidatesTokenCount", 0) + used.get("thoughtsTokenCount", 0))
+                self.answers[question] = answer
+            return self.answers[question]
+
+
 def play_all(journeys, real_ai=None):
     """The problems of each chat, in the same order. No problems means it ended right."""
-    problems, spent = [None] * len(journeys), 0
+    problems, spent, rescued = [None] * len(journeys), 0, 0
     for now in dict.fromkeys(j.now for j in journeys):  # one clock for everybody, so one day after the other
         tms = FakeTms()
         tms.now, tms.served = (lambda: now), tms.served | {j.end.address[2] for j in journeys if j.end.address}
@@ -130,9 +156,10 @@ def play_all(journeys, real_ai=None):
                 problems[i] = problems[i] + found
             with open_file() as db:
                 spent += db.execute("SELECT TOTAL(rupees) FROM ai_calls").fetchone()[0]
+        rescued += len({booking[0] for booking in tms.bookings})  # as on the desk: the TMS saved a slot
         server.shutdown()
         server.server_close()
-    return Played(problems, spent)
+    return Played(problems, spent, rescued)
 
 
 def _wait_for_the_reminder(journeys, todays, now):
@@ -218,22 +245,26 @@ def main(path, *flags):
     if "--real-ai" in flags:
         token = subprocess.run(["gcloud", "auth", "print-access-token"], capture_output=True, text=True, check=True).stdout.strip()
         ask_ai.token = lambda: token  # on this computer we use our own Google sign-in. It is never printed.
-        real = ask_ai.send
+        real = Once(ask_ai.send)
     with open(path, encoding="utf-8") as file:
         samples = from_samples(json.loads(line) for line in file)
     for title, journeys in (("our own chats", OURS), ("sample chats", samples)):
         played = play_all(journeys, real)
-        print(f"{title}: {sum(not p for p in played.problems)} of {len(journeys)} ended right, Rs {played.rupees:.2f}")
+        print(f"{title}: {sum(not p for p in played.problems)} of {len(journeys)} ended right, {played.rescued} rescued, Rs {played.rupees:.2f}")
         if played.rupees >= LIMIT:
             print(f"   It reached the money limit of {LIMIT} rupees, so this result counts for nothing.")
         groups = defaultdict(list)
         for journey, problems in zip(journeys, played.problems):
             groups[journey.name].append(problems)
+            if title != "our own chats":
+                groups["language " + journey.language].append(problems)
         for name, all_problems in sorted(groups.items()):
             bad = Counter(problem for problems in all_problems for problem in problems)
             if bad or title != "our own chats":
                 print(f"   {name}: {sum(not p for p in all_problems)} of {len(all_problems)}",
                       "".join(f"\n      {times}x {problem}" for problem, times in bad.most_common(4)))
+    if real:
+        print(f"really paid: Rs {real.rupees:.2f} for {len(real.answers)} different questions")
 
 
 if __name__ == "__main__":

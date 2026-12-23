@@ -10,6 +10,8 @@ This project is a chat agent that contacts the customer soon after a failed deli
 
 ## Try it
 
+**No login needed.** There are no test accounts: the link opens the desk directly.
+
 1. Open [ndr-rescue-agent.vercel.app](https://ndr-rescue-agent.vercel.app). This is the desk's screen.
 2. Pick a language and a failure reason, and start a test chat. The TMS sandbox makes a fresh failed delivery for it.
 3. Write what a customer would write, in English, Hinglish, Hindi or Tamil: ask for another day, give a new address, pay online, send the parcel back, or say STOP.
@@ -28,19 +30,20 @@ After a STOP, `messages` is empty, because we never write to that customer again
 
 ## Results
 
-Measured on 23 and 24 December 2026, with Google's `gemini-3.1-flash-lite`.
+Measured on 23 and 24 December 2026, with Google's `gemini-3.1-flash-lite`. Results for each language are in the [test report](docs/eval-results.md).
 
 | Test | Result |
 |---|---|
 | The client's 300 sample chats, played to the end on our fake TMS | 300 of 300 ended right |
 | 30 of those on the live link, with the real TMS sandbox | 30 of 30 |
-| Our own 29 harder chats, such as a change of mind after booking | 29 of 29 |
+| Our own 29 harder chats, such as a change of mind after booking | 28 of 29. The miss: a delivery and a stop in one message |
 | 100 Hindi and Tamil messages the agent was never tuned on | 100 of 100 read right |
 | 200 bookings through a fake TMS that loses answers | Exactly 200 booked |
 | Customers played by another AI, on the fake TMS: three rounds, with fixes in between | 92 of 100, 94 of 100, then 38 of 40 ended right |
 | 20 more of them on the live link, with the real TMS sandbox | 19 of 20 ended right |
 | 15 customers writing at the same second, on the live link | 15 of 15 booked, none twice. An earlier run booked only 9, because our 30 calls a minute ran out. Since then the agent tries again by itself |
 | Cost of reading one message | About 2.5 paise |
+| AI cost per rescued parcel | About 11 paise on the 300 samples, about 6 paise on the live test parcels |
 
 What these numbers don't show:
 
@@ -267,10 +270,12 @@ python3 -m venv .venv
 .venv/bin/python -m pytest
 ```
 
-The tests need no key and never call the real TMS or the real AI. To start the agent, put your key in place of `your-key`:
+The tests need no key and never call the real TMS or the real AI. To start the agent, copy the example settings, put your key in `.env`, and start it:
 
 ```bash
-TMS_API_KEY=your-key TEST_DOOR=on TIMER=off .venv/bin/uvicorn app.main:app
+cp .env.example .env
+set -a; . ./.env; set +a
+.venv/bin/uvicorn app.main:app
 ```
 
 Then open `http://127.0.0.1:8000`. On your own computer the AI is not connected, because only our server has the Google identity for it. An exact STOP still works, and every other message waits for a person at the desk.
