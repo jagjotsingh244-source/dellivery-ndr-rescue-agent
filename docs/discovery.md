@@ -22,7 +22,7 @@ So **87%** of the failures have a reason that a chat could fix.
 - **The NDR desk** is 40 people in Gurugram, led by Fatima. They need to spend their time on the difficult cases, not the simple ones.
 - **Ritu, the head of operations,** needs fewer returns, at a cost below ₹10 for each rescued parcel.
 - **The brands** lose the sale when a parcel comes back. Each has its own tone and its own rules.
-- **Legal** needs phone numbers and addresses kept away from the AI, and every STOP respected.
+- **Legal** needs phone numbers and addresses kept away from the AI.
 
 ## What happens today
 
