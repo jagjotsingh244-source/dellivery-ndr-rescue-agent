@@ -123,6 +123,8 @@ def test_a_stop_in_other_words_stays_readable_even_then(text):
     "ஆமா, இதுதான் சரியான முகவரி. வெள்ளிக்கிழமை மாலை வாங்க",
     "nahi, address galat hai, shanivaar subah aana",
     "illa, address thappu. Friday evening vaanga",
+    "aama romba sariya iruku, idhe address thaan, naalaiku morning kondu vaanga",
+    "aama correct dhan, innaiku evening",
 ])
 def test_a_yes_or_a_no_to_the_address_and_the_day_stay_readable(text):
     """The day got covered as if it were a street, so the AI had to guess it, and guessed a wrong one."""

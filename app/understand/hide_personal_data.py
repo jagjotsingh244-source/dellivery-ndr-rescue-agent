@@ -33,7 +33,8 @@ EVERYDAY = STAYS | set("""a an the i me my we us you your he she it they this th
     somvar somwar somvaar mangalvar mangalwar mangalvaar budhvar budhwar budhvaar guruvar guruwar guruvaar shukravar shukrawar shukravaar
     shanivar shaniwar shanivaar ravivar raviwar ravivaar itvar itwar itvaar yahi yehi pakka aaiye aaiyega bhejiye
     सोमवार मंगलवार बुधवार गुरुवार शुक्रवार शनिवार रविवार इतवार यही भेजिए भेजिये आइए आइये आना आओ
-    idhu ithu idhuthaan idhudhaan dhaan thaan thappu naalai naalaikku kaalai kaalaila maalai maalaila madhiyam saayangalam vaanga
+    idhu ithu idhe idhuthaan idhudhaan dhaan thaan dhan thappu romba sariya iruku irukku kondu
+    naalai naalaikku naalaiku nalaikku nalaiku innaikku innaiku kaalai kaalaila maalai maalaila madhiyam saayangalam vaanga
     anuppunga pannunga kandipa kandippa venum vendam illa aamaa thingatkizhamai sevvaikizhamai budhankizhamai viyazhakizhamai
     vellikizhamai sanikizhamai
     இதுதான் தான் சரியான ஆமா வாங்க வாருங்கள் அனுப்புங்க தப்பு தவறான சாயங்காலம் காலையில் மாலையில் திங்கட்கிழமை செவ்வாய்க்கிழமை புதன்கிழமை
