@@ -20,12 +20,12 @@ SENTENCES = {
         "en": "Hi! We couldn't deliver your {brand} order. The courier says you didn't want to take it.",
         "hinglish": "Namaste! Aapka {brand} order deliver nahi ho paya. Courier ke mutabik aap parcel lena nahi chahte the.",
         "hi": "नमस्ते! आपका {brand} ऑर्डर डिलीवर नहीं हो पाया। कूरियर के अनुसार आप पार्सल लेना नहीं चाहते थे।",
-        "ta": "வணக்கம்! உங்கள் {brand} ஆர்டரை டெலிவரி செய்ய முடியவில்லை. நீங்கள் பார்சலை வாங்க விரும்பவில்லை என்று கூரியர் சொல்கிறார்."},
+        "ta": "வணக்கம்! உங்கள் {brand} ஆர்டரை டெலிவரி செய்ய முடியவில்லை. நீங்கள் பார்சலை வாங்கிக்கொள்ள விரும்பவில்லை என்று கூரியர் சொல்கிறார்."},
     "courier_FUTURE_DELIVERY_REQUESTED": {
         "en": "Hi! We couldn't deliver your {brand} order. The courier says you asked for a later delivery.",
         "hinglish": "Namaste! Aapka {brand} order deliver nahi ho paya. Courier ke mutabik aapne delivery baad mein maangi thi.",
         "hi": "नमस्ते! आपका {brand} ऑर्डर डिलीवर नहीं हो पाया। कूरियर के अनुसार आपने डिलीवरी बाद में माँगी थी।",
-        "ta": "வணக்கம்! உங்கள் {brand} ஆர்டரை டெலிவரி செய்ய முடியவில்லை. நீங்கள் டெலிவரியைப் பிறகு கேட்டதாக கூரியர் சொல்கிறார்."},
+        "ta": "வணக்கம்! உங்கள் {brand} ஆர்டரை டெலிவரி செய்ய முடியவில்லை. டெலிவரியைப் பிறகு செய்யும்படி நீங்கள் கேட்டதாக கூரியர் சொல்கிறார்."},
     "courier_COD_NOT_READY": {
         "en": "Hi! We couldn't deliver your {brand} order. The courier says the cash wasn't ready.",
         "hinglish": "Namaste! Aapka {brand} order deliver nahi ho paya. Courier ke mutabik cash ready nahi tha.",
@@ -125,12 +125,12 @@ SENTENCES = {
         "en": "Sorry, we can't promise a discount, a refund or free delivery.",
         "hinglish": "Maaf kijiye, hum discount, refund ya free delivery ka vaada nahi kar sakte.",
         "hi": "माफ़ कीजिए, हम छूट, रिफंड या मुफ़्त डिलीवरी का वादा नहीं कर सकते।",
-        "ta": "மன்னிக்கவும், தள்ளுபடி, ரீஃபண்ட் அல்லது இலவச டெலிவரிக்கு எங்களால் உறுதியளிக்க முடியாது."},
+        "ta": "மன்னிக்கவும், தள்ளுபடி, ரீஃபண்ட் அல்லது இலவச டெலிவரி தருவதாக எங்களால் உறுதியளிக்க முடியாது."},
     "not_possible": {
         "en": "Sorry, that isn't possible for this order.",
         "hinglish": "Maaf kijiye, is order ke liye yeh possible nahi hai.",
         "hi": "माफ़ कीजिए, इस ऑर्डर के लिए यह संभव नहीं है।",
-        "ta": "மன்னிக்கவும், இந்த ஆர்டருக்கு அது முடியாது."},
+        "ta": "மன்னிக்கவும், இந்த ஆர்டருக்கு அதைச் செய்ய முடியாது."},
     "other_time": {"en": "No problem.", "hinglish": "Koi baat nahi.", "hi": "कोई बात नहीं।", "ta": "பரவாயில்லை."},
     "off_topic": {
         "en": "Good question, but we can only help with your delivery here.",
@@ -139,19 +139,19 @@ SENTENCES = {
         "ta": "நல்ல கேள்வி, ஆனால் இங்கே உங்கள் டெலிவரிக்கு மட்டுமே எங்களால் உதவ முடியும்."},
     "upset": {
         "en": "We're sorry for the trouble. If you like, a person from our team can help you.",
-        "hinglish": "Takleef ke liye maaf kijiye. Aap chahein toh hamari team ka koi vyakti aapki madad kar sakta hai.",
+        "hinglish": "Takleef ke liye maaf kijiye. Aap chahein toh hamari team se koi aapki madad kar sakta hai.",
         "hi": "परेशानी के लिए माफ़ कीजिए। आप चाहें तो हमारी टीम का कोई व्यक्ति आपकी मदद कर सकता है।",
-        "ta": "சிரமத்திற்கு மன்னிக்கவும். நீங்கள் விரும்பினால், எங்கள் குழுவில் ஒருவர் உங்களுக்கு உதவுவார்."},
+        "ta": "சிரமத்திற்கு மன்னிக்கவும். நீங்கள் விரும்பினால், எங்கள் குழுவைச் சேர்ந்த ஒருவர் உங்களுக்கு உதவ முடியும்."},
     "already_prepaid": {
         "en": "We've already sent you the link to pay online.",
         "hinglish": "Online payment ka link hum pehle hi bhej chuke hain.",
         "hi": "ऑनलाइन भुगतान का लिंक हम पहले ही भेज चुके हैं।",
-        "ta": "ஆன்லைனில் செலுத்தும் இணைப்பை ஏற்கனவே அனுப்பிவிட்டோம்."},
+        "ta": "ஆன்லைனில் பணம் செலுத்துவதற்கான இணைப்பை ஏற்கனவே அனுப்பிவிட்டோம்."},
     "pay_link": {
         "en": "You can pay online here: {link}",
         "hinglish": "Aap yahan online payment kar sakte hain: {link}",
         "hi": "आप यहाँ ऑनलाइन भुगतान कर सकते हैं: {link}",
-        "ta": "நீங்கள் இங்கே ஆன்லைனில் செலுத்தலாம்: {link}"},
+        "ta": "நீங்கள் இங்கே ஆன்லைனில் பணம் செலுத்தலாம்: {link}"},
     "slot_sunday": {
         "en": "Sorry, we don't deliver on Sundays.",
         "hinglish": "Maaf kijiye, hum Sunday ko delivery nahi karte.",
@@ -166,7 +166,7 @@ SENTENCES = {
         "en": "Sorry, that time is no longer available.",
         "hinglish": "Maaf kijiye, woh time ab available nahi hai.",
         "hi": "माफ़ कीजिए, वह समय अब उपलब्ध नहीं है।",
-        "ta": "மன்னிக்கவும், அந்த நேரம் இப்போது இல்லை."},
+        "ta": "மன்னிக்கவும், அந்த நேரத்திற்கு இனி பதிவு செய்ய முடியாது."},
 
     # How it ended.
     "address_saved": {
@@ -206,20 +206,20 @@ SENTENCES = {
         "ta": "மீண்டும் மன்னிக்கவும். இனி நாங்கள் கேட்க மாட்டோம். பார்சல் வேண்டும் என்றால், இங்கேயே எழுதுங்கள்."},
     "not_done": {
         "en": "Sorry, I couldn't do that just now. I've asked our team to check it for you.",
-        "hinglish": "Maaf kijiye, yeh abhi nahi ho paya. Humne apni team ko ise check karne ke liye kaha hai.",
-        "hi": "माफ़ कीजिए, यह अभी नहीं हो पाया। हमने अपनी टीम को इसे देखने के लिए कहा है।",
+        "hinglish": "Maaf kijiye, yeh abhi nahi ho paya. Humne apni team se ise check karne ko kaha hai.",
+        "hi": "माफ़ कीजिए, यह अभी नहीं हो पाया। हमने अपनी टीम से इसे देखने को कहा है।",
         "ta": "மன்னிக்கவும், அதை இப்போது செய்ய முடியவில்லை. இதைச் சரிபார்க்க எங்கள் குழுவிடம் சொல்லியுள்ளோம்."},
     "not_confirmed": {
         "en": "Sorry, I couldn't confirm your delivery slot. I've asked our team to check it for you.",
-        "hinglish": "Maaf kijiye, aapka delivery slot confirm nahi ho paya. Humne apni team ko ise check karne ke liye kaha hai.",
-        "hi": "माफ़ कीजिए, आपका डिलीवरी का समय पक्का नहीं हो पाया। हमने अपनी टीम को इसे देखने के लिए कहा है।",
+        "hinglish": "Maaf kijiye, aapka delivery slot confirm nahi ho paya. Humne apni team se ise check karne ko kaha hai.",
+        "hi": "माफ़ कीजिए, आपकी डिलीवरी का समय पक्का नहीं हो पाया। हमने अपनी टीम से इसे देखने को कहा है।",
         "ta": "மன்னிக்கவும், உங்கள் டெலிவரி நேரத்தை உறுதி செய்ய முடியவில்லை. இதைச் சரிபார்க்க எங்கள் குழுவிடம் சொல்லியுள்ளோம்."},
 
     # The TMS said no, and the customer can do something about it.
     "slot_refused": {
         "en": "Sorry, the courier can't come at that time. I've asked our team to find another one for you.",
-        "hinglish": "Maaf kijiye, courier us time par nahi aa sakta. Humne apni team ko doosra time dekhne ke liye kaha hai.",
-        "hi": "माफ़ कीजिए, कूरियर उस समय नहीं आ सकता। हमने अपनी टीम को दूसरा समय देखने के लिए कहा है।",
+        "hinglish": "Maaf kijiye, courier us time par nahi aa sakta. Humne apni team se doosra time dekhne ko kaha hai.",
+        "hi": "माफ़ कीजिए, कूरियर उस समय नहीं आ सकता। हमने अपनी टीम से दूसरा समय देखने को कहा है।",
         "ta": "மன்னிக்கவும், அந்த நேரத்தில் கூரியர் வர முடியாது. வேறு நேரம் பார்க்க எங்கள் குழுவிடம் சொல்லியுள்ளோம்."},
     "pincode_not_served": {
         "en": "Sorry, we can't deliver to that pincode. We need one that we can deliver to.",
