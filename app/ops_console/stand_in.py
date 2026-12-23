@@ -35,6 +35,6 @@ def test_chat():
     except (TmsSaidNo, OSError):
         raise HTTPException(503, "The TMS did not answer. Please try again.") from None
     with open_file() as db:
-        case = open_case.open_case(db, failed)
+        case = open_case.open_case(db, failed, test=True)
     stages.start(case.id)
     return RedirectResponse(f"/c/{case.id}", status_code=303)

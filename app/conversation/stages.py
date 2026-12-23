@@ -1,7 +1,7 @@
 """Chat stages: which question the chat is on, and which slot we offered.
 
 Both are saved in the file, so after a restart a "yes" still means the slot we asked about.
-The stages: new -> offered -> booked
+The stages: new -> offered -> booked. After a STOP: stopped, and we never write again.
 """
 import logging
 from datetime import date
@@ -9,10 +9,11 @@ from datetime import date
 from app.conversation.suggest_answer import in_words, suggest
 from app.decide.dates_slots import why_not
 from app.foundation import india_clock
-from app.foundation.handover_shapes import Booking, Event, Result
-from app.timeline import event_log
+from app.foundation.handover_shapes import Booking, Event, Result, Stop
+from app.timeline import event_log, opt_out_list
 from app.timeline.one_file import open_file
 from app.understand import stand_in as understand
+from app.understand.stop_check import is_stop
 from app.write_back import right_order, save_first
 
 
@@ -24,16 +25,22 @@ def start(case_id):
         if case["stage"] != "new":
             return [m["text"] for m in db.execute("SELECT text FROM messages WHERE case_id = ? ORDER BY id LIMIT 1",
                                                   [case_id])]
+        if opt_out_list.stopped(db, case_id):
+            return _stay_silent(db, case)
         db.execute("UPDATE cases SET started_at = ? WHERE id = ?", [india_clock.now().isoformat(), case_id])
         return _offer(db, case, f"Hi! We couldn't deliver your {case['brand']} order. ", "first message")
 
 
 def reply(case_id, text, do=right_order.do):
     """One message in, the replies out. `do` is Write-back: it returns when the TMS has it, or it has given up."""
+    if is_stop(text):  # before anything else, so it works even when the AI is down
+        return _stop(case_id, text, do)
     now = india_clock.now()
     with open_file() as db:
         case = _find(db, case_id)
         _say(db, case_id, "customer", text)
+        if opt_out_list.stopped(db, case_id):
+            return _stay_silent(db, case)
         facts = understand.read(text)
         _step(db, case, "understand", f"read as {facts.want}", "stand-in: knows only the word yes")
         if case["stage"] == "booked":
@@ -48,6 +55,26 @@ def reply(case_id, text, do=right_order.do):
         _step(db, case, "decide", "slot allowed", "within 3 days, not a Sunday, not passed")
 
     return _tell(case, booking, do(case_id, [booking]))
+
+
+def _stop(case_id, text, do):
+    """First our own list, so we are silent from now on. Then the TMS."""
+    with open_file() as db:
+        case = _find(db, case_id)
+        _say(db, case_id, "customer", text)
+        if opt_out_list.stopped(db, case_id):
+            return _stay_silent(db, case)
+        opt_out_list.add(db, case_id)
+        db.execute("UPDATE cases SET stage = 'stopped' WHERE id = ?", [case_id])
+        _step(db, case, "understand", "read as stop", "the whole message is a stop word")
+    do(case_id, [Stop(awb=case["awb"])])
+    return []
+
+
+def _stay_silent(db, case):
+    db.execute("UPDATE cases SET stage = 'stopped' WHERE id = ?", [case["id"]])
+    _step(db, case, "conversation", "sent nothing", "the customer said STOP")
+    return []
 
 
 def after_restart(unfinished, do=right_order.do):
@@ -72,6 +99,8 @@ def after_restart(unfinished, do=right_order.do):
 
 def _tell(case, booking, result):
     with open_file() as db:
+        if opt_out_list.stopped(db, case["id"]):  # they said STOP while we were booking
+            return _stay_silent(db, case)
         if not result.done:  # the stage has not moved, so another "yes" tries again with the same ticket
             _step(db, case, "conversation", "told the customer it is not confirmed", result.reason)
             return _answer(db, case["id"], "Sorry, I couldn't confirm your delivery slot. "

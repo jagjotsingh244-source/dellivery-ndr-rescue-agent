@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS writes (
     state TEXT NOT NULL CHECK (state IN ('waiting', 'done', 'gave_up')), reason TEXT, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS judge_keys (
     case_id TEXT PRIMARY KEY REFERENCES cases (id), tms_key TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS stop_labels (
+    case_id TEXT PRIMARY KEY REFERENCES cases (id), label TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS stop_list (label TEXT PRIMARY KEY);
 CREATE TRIGGER IF NOT EXISTS no_changes BEFORE UPDATE ON events
     BEGIN SELECT RAISE(ABORT, 'old steps are never changed'); END;
 CREATE TRIGGER IF NOT EXISTS no_deletes BEFORE DELETE ON events

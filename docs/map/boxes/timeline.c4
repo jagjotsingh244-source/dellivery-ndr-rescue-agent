@@ -52,8 +52,25 @@ model {
       summary "Contacted, resolved, rescued %, time to resolve and rupees per rescue, all counted from events."
     }
     opt_out_list = mechanic "STOP list" {
-      #step3
+      #step3 #explained #built
       summary "Checked before every message and call. Blocks the phone number, or only the shipment in the judges' tests."
+      description '''
+        **What does it do?**
+
+        STOP is for all the messages from the company, so after it, we will not send any kind of message or any kind of reply.
+
+        **Why this way?**
+
+        We will save the phone number for real customers because it will remain the same for every shipment. For just a test, we will save a shipment number.
+
+        **How can it fail?**
+
+        If we stop that number in a test, no conversation can be started even by the judge.
+
+        **What does it need and give?**
+
+        We need to save a phone number, and it will tell us to never message that customer again.
+      '''
     }
 
     mask_saved -[next]-> event_log "safe to save"

@@ -1,6 +1,7 @@
 """Open a case: save what the chat needs to start. The facts come from the TMS, never from us.
 
-The customer's name, phone and address stay in the TMS. We don't save them.
+The customer's name, phone and address stay in the TMS. We save only a scrambled label of the phone,
+so a STOP also counts for their next parcel.
 """
 import secrets
 from datetime import datetime
@@ -8,7 +9,7 @@ from urllib.parse import quote
 
 from app.foundation import india_clock
 from app.foundation.handover_shapes import Case, Event
-from app.timeline import event_log
+from app.timeline import event_log, opt_out_list
 from app.tms_client.retry import call
 from app.tms_client.right_key import save_judge_key
 
@@ -26,7 +27,7 @@ def read_failed_delivery(awb, key):
     raise NoSuchShipment("no failed delivery with this shipment number")
 
 
-def open_case(db, failed, judge_key=None):
+def open_case(db, failed, judge_key=None, test=False):
     case = Case(id=secrets.token_urlsafe(16),  # the chat's private link, too long to guess
                 awb=failed["awb"], brand=failed["brand"], reason=failed["reason_code"],
                 language=failed["customer"].get("preferred_language") or "en")
@@ -35,6 +36,7 @@ def open_case(db, failed, judge_key=None):
                "VALUES (?, ?, ?, ?, ?, 'new', ?, ?, ?)",
                [case.id, case.awb, case.brand, case.reason, case.language, india_clock.now().isoformat(),
                 failed["ndr_id"], failed_at])
+    opt_out_list.remember(db, case.id, opt_out_list.label(failed, judge_key, test))
     if judge_key:
         save_judge_key(db, case.id, judge_key)
     event_log.save(db, Event(awb=case.awb, box="intake", what="case opened", why=case.reason))
