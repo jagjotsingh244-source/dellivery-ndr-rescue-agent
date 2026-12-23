@@ -21,13 +21,14 @@
 </head>
 <body>
 <div class="wrap">
-  <a href="/">Back to the list</a>
+  <a id="case">Back to the case</a>
   <h1 id="title">The path of one case</h1>
   <p id="note">Green boxes did something for this case. Dashed boxes did not.</p>
   <ol id="boxes"></ol>
 </div>
 <script>
 const $ = id => document.getElementById(id);
+$("case").href = location.pathname.replace(/\/path$/, "");
 function add(parent, tag, text) {               // text only, so nothing from outside can run as code
   const item = parent.appendChild(document.createElement(tag));
   item.textContent = text;

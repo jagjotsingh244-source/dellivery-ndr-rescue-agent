@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>One case: the desk</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f8; color: #14202b; font: 16px/1.45 system-ui, "Noto Sans Devanagari", "Noto Sans Tamil", sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  a { color: #0b5c53; }
+  h1 { font-size: 22px; margin: 12px 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  #status { margin: 0 0 14px; }
+  #status.stuck { color: #9a3f00; font-weight: 600; }
+  .bar, #write { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  input, button { font: inherit; padding: 8px 14px; border: 1px solid #b9c4ce; border-radius: 8px; background: #fff; color: inherit; }
+  button { background: #0b5c53; border-color: #0b5c53; color: #fff; }
+  button:disabled { opacity: .5; }
+  #write { margin: 12px 0 0; }
+  #write input { flex: 1; min-width: 160px; }
+  #problem { color: #a4262c; min-height: 1.45em; margin: 0 0 8px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: start; }
+  section { background: #fff; border: 1px solid #dde3e8; border-radius: 10px; padding: 16px; min-width: 0; }
+  #messages { display: flex; flex-direction: column; gap: 8px; }
+  .m { max-width: 85%; padding: 8px 12px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; background: #eef1f4; align-self: flex-start; }
+  .m.customer { background: #d9f3dd; align-self: flex-end; }
+  small { display: block; color: #4a5a68; font-size: 14px; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { padding: 8px 0; border-top: 1px solid #e8ecf0; overflow-wrap: anywhere; }
+  li:first-child { border-top: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/">Back to the list</a>
+  <h1 id="title">One case</h1>
+  <p id="status" role="status"></p>
+  <div class="bar">
+    <label>Your name <input id="who" maxlength="30" autocomplete="off"></label>
+    <button id="take">Take over</button>
+    <button id="back" hidden>Give it back to the agent</button>
+    <a id="path">See its path</a>
+  </div>
+  <p id="problem" role="alert"></p>
+  <div class="two">
+    <section><h2>The chat</h2><div id="messages"></div>
+      <form id="write" hidden><input id="text" aria-label="Your message" placeholder="Write to the customer" maxlength="1000" autocomplete="off" required><button>Send</button></form>
+    </section>
+    <section><h2>What the agent did, and why</h2><ol id="steps"></ol></section>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id), here = location.pathname.replace(/\/$/, "");
+const BOXES = { intake: "Intake", channels: "Channels", conversation: "Conversation", understand: "Understand", decide: "Decide",
+                write_back: "Write-back", tms_client: "TMS client", timeline: "Timeline", ops_console: "Ops console" };
+$("path").href = here + "/path";
+try { $("who").value = sessionStorage.getItem("who") || ""; } catch {}
+
+function add(parent, tag, text) {               // text only, so a message can never run as code
+  const item = parent.appendChild(document.createElement(tag));
+  item.textContent = text;
+  return item;
+}
+
+let shown = "";
+async function load() {
+  const r = await fetch(here + "/chat", { cache: "no-store" });
+  if (!r.ok) throw new Error();
+  const text = await r.text(), c = JSON.parse(text), mine = c.with_person !== null && c.with_person === $("who").value.trim();
+  $("take").hidden = c.with_person !== null;
+  $("back").hidden = !mine;
+  $("write").hidden = !mine || c.stopped;
+  if (text === shown) return;                   // nothing new, so don't move the page
+  shown = text;
+  $("title").textContent = `${c.awb} (${c.brand})`;
+  $("status").textContent = c.status + (c.stopped ? ". The customer said STOP, so nobody can write to them." : "");
+  $("status").className = c.needs_person ? "stuck" : "";
+  $("messages").replaceChildren();
+  for (const m of c.messages) {
+    const bubble = add($("messages"), "div", m.text);
+    bubble.className = "m " + m.who;
+    add(bubble, "small", m.at.slice(11, 16));
+  }
+  $("steps").replaceChildren();
+  for (const s of c.steps) {
+    const item = add($("steps"), "li", s.what);
+    add(item, "small", `${s.at.slice(11, 19)} · ${BOXES[s.box] || s.box} · ${s.why}`);
+  }
+}
+
+async function send(what, body) {
+  $("problem").textContent = "";
+  try { sessionStorage.setItem("who", $("who").value.trim()); } catch {}
+  try {
+    const r = await fetch(here + what, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ who: $("who").value.trim(), ...body }) });
+    if (r.status === 422) $("problem").textContent = "Please type your name first, without numbers.";
+    else if (!r.ok) $("problem").textContent = (await r.json()).detail;
+    await load();
+    return r.ok;
+  } catch {
+    $("problem").textContent = "That didn't go through. Please try again.";
+  }
+}
+$("take").onclick = () => send("/take");
+$("back").onclick = () => send("/back");
+$("who").oninput = () => load().catch(() => {});
+$("write").onsubmit = async e => {
+  e.preventDefault();
+  if (await send("/write", { text: $("text").value })) $("text").value = "";
+};
+const refresh = () => load().catch(() => { $("problem").textContent = "No connection. This page may be old."; });
+setInterval(() => document.hidden || refresh(), 5000);
+refresh();
+</script>
+</body>
+</html>

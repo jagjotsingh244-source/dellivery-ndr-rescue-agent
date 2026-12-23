@@ -26,6 +26,7 @@
   td:nth-child(2) { white-space: normal; min-width: 220px; }
   tr.stuck td { background: #fff5e6; }
   tr.stuck td:first-child { box-shadow: inset 4px 0 #c2570c; }
+  td a { color: #0b5c53; }
   .note { color: #4a5a68; font-size: 14px; }
   #problem { color: #a4262c; min-height: 1.45em; margin: 6px 0; }
 </style>
@@ -53,7 +54,7 @@
   </form>
   <div id="problem" role="alert"></div>
   <div class="scroll"><table>
-    <thead><tr><th>Shipment</th><th>Status</th><th>Stuck for</th><th>Reason</th><th>Brand</th><th>Language</th><th>Last message</th><th>Path</th></tr></thead>
+    <thead><tr><th>Shipment</th><th>Status</th><th>Stuck for</th><th>Reason</th><th>Brand</th><th>Language</th><th>Last message</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
 </div>
@@ -91,9 +92,9 @@ function showRow(c) {
   const row = document.createElement("tr");
   row.className = c.needs_person ? "stuck" : "";
   const late = c.late ? " (started late)" : "";
-  for (const text of [c.awb, c.status + late, c.waiting_since ? ago(c.waiting_since) : "", REASONS[c.reason] || c.reason,
+  add(row.appendChild(document.createElement("td")), "a", c.awb).href = `/desk/${c.number}`;
+  for (const text of [c.status + late, c.waiting_since ? ago(c.waiting_since) : "", REASONS[c.reason] || c.reason,
                       c.brand, LANGUAGES[c.language] || c.language, ago(c.last) + " ago"]) add(row, "td", text);
-  add(row.appendChild(document.createElement("td")), "a", "See path").href = `/desk/${c.number}/path`;
   return row;
 }
 

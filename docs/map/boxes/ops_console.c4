@@ -23,7 +23,7 @@ model {
       '''
     }
     chat_and_timeline = mechanic "Chat and timeline" {
-      #step5
+      #step5 #explained #built
       summary "The conversation next to every step the agent took, with take over and reply."
       description '''
         **What does it do?**
@@ -32,7 +32,7 @@ model {
 
         **Why this way?**
 
-        Each step is saved with a box, so in terms of failure, we can know which step had the fault.
+        Ritu should see the agent steps because it will help to understand what the agent did previously and find that agent failure reason for it.
 
         **How can it fail?**
 
