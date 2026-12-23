@@ -23,8 +23,25 @@ model {
       '''
     }
     read_address = mechanic "Read the address ourselves" {
-      #step3
+      #step3 #explained #built
       summary "Our own code finds the house number, landmark and pincode. If it can't, it asks for one piece at a time."
+      description '''
+        **What does it do?**
+
+        One can be a landmark, and one can be a house number and apartment name or colony. Ask for missing things at a time.
+
+        **Why this way?**
+
+        We need to remove those things from the address before sending to AI. It can violate the policy.
+
+        **How can it fail?**
+
+        Things can be missing from the address. Ask for missing things at a time.
+
+        **What does it need and give?**
+
+        It needs the address. It gives a landmark, and a house number and apartment name or colony.
+      '''
     }
     hide_personal_data = mechanic "Hide personal data" {
       #step3
