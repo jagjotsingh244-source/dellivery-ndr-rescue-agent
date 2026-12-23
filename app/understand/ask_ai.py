@@ -14,7 +14,7 @@ from app.foundation import india_clock
 from app.foundation.handover_shapes import Slot, Want
 from app.foundation.keys_and_switches import read_settings
 from app.timeline.one_file import open_file
-from app.understand.check_ai import NotUsable, checked
+from app.understand.check_ai import Busy, NotUsable, checked
 from app.understand.count_cost import PRICES, add, limit_reached
 
 URL = "https://aiplatform.googleapis.com/v1/projects/ndr-rescue/locations/global/publishers/google/models/{}:generateContent"
@@ -107,4 +107,5 @@ def _read(request, wait):
         with urllib.request.urlopen(request, timeout=wait) as answer:
             return json.load(answer)
     except (OSError, ValueError) as problem:  # only the kind of problem: its text could hold the message or the pass
-        raise NotUsable(f"Google did not answer: {type(problem).__name__} {getattr(problem, 'code', '')}") from None
+        kind = Busy if getattr(problem, "code", None) == 429 else NotUsable
+        raise kind(f"Google did not answer: {type(problem).__name__} {getattr(problem, 'code', '')}") from None

@@ -4,7 +4,8 @@ from datetime import date
 
 import pytest
 
-from app.understand.check_ai import NotUsable, checked
+from app.understand import check_ai
+from app.understand.check_ai import Busy, NotUsable, checked
 
 TODAY = date(2026, 12, 23)
 GOOD = {"wants": ["new_slot", "discount"], "day": "2026-12-24", "slot": "evening"}
@@ -60,3 +61,23 @@ def test_a_mistake_in_our_own_code_is_not_hidden():
 def test_what_the_ai_said_never_reaches_the_logs(caplog):
     checked(ai("Riya wants it", {**GOOD, "slot": "Riya"}), TODAY)
     assert "Riya" not in caplog.text and "ValidationError" in caplog.text
+
+
+def test_when_google_is_busy_we_wait_longer_each_time_and_try_again(monkeypatch):
+    """Asking again at once is refused again. That happened when we played three tests at the same time."""
+    waits = []
+    monkeypatch.setattr(check_ai, "sleep", waits.append)
+    assert checked(ai(Busy(), Busy(), Busy(), GOOD), TODAY).slot == "evening"
+    assert waits == [1, 2, 4]
+
+
+def test_google_stays_busy_so_a_person_takes_over(monkeypatch):
+    waits = []
+    monkeypatch.setattr(check_ai, "sleep", waits.append)
+    assert checked(ai(*[Busy()] * 4), TODAY) is None
+    assert ai.asked == 4 and sum(waits) < 10  # a customer is waiting
+
+
+def test_busy_does_not_use_up_the_second_try_for_a_bad_answer(monkeypatch):
+    monkeypatch.setattr(check_ai, "sleep", lambda _: None)
+    assert checked(ai(Busy(), "Sure!", GOOD), TODAY).slot == "evening"

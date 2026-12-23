@@ -13,7 +13,7 @@ from app.foundation.keys_and_switches import read_settings
 from app.timeline.one_file import open_file
 from app.understand import ask_ai
 from app.understand.ask_ai import send as real_send  # the tests replace the one in the file
-from app.understand.check_ai import NotUsable, checked
+from app.understand.check_ai import Busy, NotUsable, checked
 from app.understand.count_cost import chat_total, rupees
 
 NOW = datetime(2026, 12, 23, 14, 5, tzinfo=INDIA)  # a Wednesday
@@ -104,6 +104,7 @@ def test_when_google_is_down_or_slow_our_checker_hears_it(monkeypatch, problem):
     with pytest.raises(NotUsable) as seen:
         real_send(MODEL, {})
     assert "private words" not in str(seen.value) and "secret-pass" not in str(seen.value)
+    assert isinstance(seen.value, Busy) == (getattr(problem, "code", None) == 429)  # only this one is worth a wait
 
 
 def test_the_call_goes_to_our_own_project_with_our_pass(monkeypatch):
