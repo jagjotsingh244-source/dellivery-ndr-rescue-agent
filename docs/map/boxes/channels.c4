@@ -65,8 +65,25 @@ model {
       '''
     }
     voice_call = mechanic "Voice call" {
-      #step5
+      #step5 #explained #built
       summary "Calls customers who ignored the reminder. Bonus."
+      description '''
+        **What does it do?**
+
+        I think a call can be a reminder. We should only call if the customer didn't reply.
+
+        **Why this way?**
+
+        What if it's not viewing the messages? That's why we will call it.
+
+        **How can it fail?**
+
+        If the calls mistakenly have morning instead of evening, it will get fixed because we will ask again to the customer, like, so you want to get a delivery in the morning? And if the customer said stop, we should not call it.
+
+        **What does it need and give?**
+
+        On the call, we will also confirm before booking. We should only call if the customer didn't reply.
+      '''
     }
 
     web_chat -[next]-> one_at_a_time "every message"

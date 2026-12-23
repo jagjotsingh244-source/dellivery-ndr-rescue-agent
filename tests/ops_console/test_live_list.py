@@ -1,0 +1,104 @@
+"""Live list: who needs a person comes first, and of those the one who has waited longest."""
+import json
+
+import pytest
+
+from app.conversation import hand_over
+from app.ops_console import live_list
+from app.timeline.one_file import open_file
+
+
+def rows(**filters):
+    with open_file() as db:
+        return live_list.cases(db, **filters)["cases"]
+
+
+def order(**filters):
+    return [row["awb"] for row in rows(**filters)]
+
+
+def test_ravi_comes_before_asha_although_she_has_been_here_for_two_days(customer, clock, tms):
+    asha = customer(awb="ASHA")
+    clock.later(days=2)
+    ravi = customer(awb="RAVI")
+    tms.down = True
+    ravi.say("yes", "yes")
+    tms.down = False
+    clock.later(minutes=20)
+    asha.say("when do you come?", "off_topic")  # the agent is helping her right now
+    assert order() == ["RAVI", "ASHA"]
+    assert (rows()[0]["status"], rows()[0]["needs_person"]) == ("The TMS did not answer", True)
+
+
+def test_of_two_stuck_chats_the_longest_stuck_is_first_not_the_oldest_case(customer, clock, tms):
+    old, new = customer(awb="OLD"), customer(awb="NEW")
+    tms.down = True
+    new.say("yes", "yes")
+    clock.later(minutes=10)
+    old.say("yes", "yes")
+    assert order() == ["NEW", "OLD"]
+    clock.later(minutes=10)
+    new.say("yes", "yes")  # tried again and failed again: they still wait since the first time
+    assert order() == ["NEW", "OLD"]
+
+
+def test_a_chat_that_somebody_has_taken_comes_after_the_ones_nobody_looks_at(customer, clock, tms):
+    first, second = customer(awb="FIRST"), customer(awb="SECOND")
+    tms.down = True
+    first.say("yes", "yes")
+    clock.later(minutes=5)
+    second.say("yes", "yes")
+    hand_over.take(first.id, "Ritu")
+    assert order() == ["SECOND", "FIRST"] and rows()[1]["status"] == "With Ritu"
+
+
+def test_the_rest_is_sorted_by_the_newest_message(customer, clock):
+    a = customer(awb="A")
+    clock.later(minutes=1)
+    customer(awb="B")
+    clock.later(minutes=1)
+    a.say("hello", "off_topic")
+    assert order() == ["A", "B"]
+
+
+def test_filters(customer, tms):
+    customer("ADDRESS_ISSUE", awb="A", brand="Plum")
+    b = customer("COD_NOT_READY", awb="B", brand="Boat")
+    b.say("...")  # the AI is down
+    assert order(brand="Boat") == ["B"] and order(reason="ADDRESS_ISSUE") == ["A"] and order(needs_person=True) == ["B"]
+    assert order(brand="Boat", reason="ADDRESS_ISSUE") == []
+
+
+def test_every_way_a_chat_can_end_has_plain_words(customer):
+    booked, back, stop = (customer(awb=awb) for awb in ("BOOKED", "BACK", "STOP"))
+    booked.say("yes", "yes")
+    back.say("send it back", "return")
+    back.say("yes", "yes")
+    stop.say("STOP")
+    customer(awb="OPEN")
+    assert {row["awb"]: row["status"] for row in rows()} == {
+        "BOOKED": "Booked for 24 Dec, morning", "BACK": "Going back to the seller", "STOP": "Said STOP", "OPEN": "Waiting for the customer"}
+
+
+def test_a_long_list_is_cut_but_the_total_is_true_and_nobody_stuck_is_hidden(customer, tms, monkeypatch):
+    monkeypatch.setattr(live_list, "AT_MOST", 2)
+    chats = [customer(awb=f"C{n}") for n in range(4)]
+    chats[0].say("...")
+    with open_file() as db:
+        found = live_list.cases(db)
+    assert found["total"] == 4 and [row["awb"] for row in found["cases"]][0] == "C0" and len(found["cases"]) == 2
+
+
+def test_the_page_and_its_numbers_load_and_no_private_link_is_in_them(site):
+    link = site("/test-chat", {})[2]
+    status, page, _ = site("/")
+    assert status == 200 and "<table" in page
+    status, answer, _ = site("/desk/cases")
+    found = json.loads(answer)
+    assert status == 200 and found["numbers"]["contacted"] == 1 and found["cases"][0]["awb"].startswith("DLVF")
+    assert link.split("/")[2] not in answer + page
+
+
+@pytest.mark.parametrize("query", ["?needs_person=maybe", "?reason=" + "x" * 200])
+def test_a_strange_filter_is_refused(site, query):
+    assert site("/desk/cases" + query)[0] == 422

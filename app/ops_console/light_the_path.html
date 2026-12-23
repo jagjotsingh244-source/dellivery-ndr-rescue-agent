@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The path of one case</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f8; color: #14202b; font: 16px/1.45 system-ui, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  a { color: #0b5c53; }
+  h1 { font-size: 22px; margin: 12px 0 4px; }
+  p { margin: 0 0 20px; color: #4a5a68; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  li { background: #fff; border: 2px dashed #c4cdd5; border-radius: 12px; padding: 14px; color: #5b6b78; overflow-wrap: anywhere; }
+  li.lit { border: 2px solid #16803c; background: #eaf7ee; color: #14202b; }
+  li b { display: block; font-size: 18px; }
+  li small { display: block; font-size: 14px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/">Back to the list</a>
+  <h1 id="title">The path of one case</h1>
+  <p id="note">Green boxes did something for this case. Dashed boxes did not.</p>
+  <ol id="boxes"></ol>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+function add(parent, tag, text) {               // text only, so nothing from outside can run as code
+  const item = parent.appendChild(document.createElement(tag));
+  item.textContent = text;
+  return item;
+}
+fetch(location.pathname + "/boxes", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(found => {
+  $("title").textContent = `The path of ${found.awb} (${found.brand})`;
+  for (const box of found.boxes) {
+    const item = $("boxes").appendChild(document.createElement("li"));
+    item.className = box.steps ? "lit" : "";
+    add(item, "b", box.title);
+    add(item, "small", box.steps === 0 ? "not used" : box.steps === 1 ? "1 step" : box.steps + " steps");
+    if (box.last) add(item, "small", "Last: " + box.last);
+  }
+}).catch(() => { $("note").textContent = "This path could not be loaded. Please try again."; });
+</script>
+</body>
+</html>

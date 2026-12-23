@@ -17,8 +17,20 @@ def give_up(db, awb, ticket, words, reason):
 def needs_a_person(db):
     """{case id: reason}. A case is off the list once a newer try of the same kind has worked, or a
     person has looked."""
-    return dict(db.execute("""SELECT case_id, reason FROM writes AS w WHERE state = 'gave_up' AND reason NOT LIKE ? AND id =
-        (SELECT MAX(id) FROM writes WHERE case_id = w.case_id AND action = w.action)""", [CHECKED + "%"]).fetchall())
+    return {row["case_id"]: row["reason"] for row in _open(db)}
+
+
+def waiting_since(db):
+    """{case id: when we first sent what failed}, for the desk's waiting time."""
+    first = {}
+    for row in _open(db):
+        first[row["case_id"]] = min(row["at"], first.get(row["case_id"], row["at"]))
+    return first
+
+
+def _open(db):
+    return db.execute("""SELECT case_id, reason, at FROM writes AS w WHERE state = 'gave_up' AND reason NOT LIKE ? AND id =
+        (SELECT MAX(id) FROM writes WHERE case_id = w.case_id AND action = w.action)""", [CHECKED + "%"]).fetchall()
 
 
 def checked(db, case_id):

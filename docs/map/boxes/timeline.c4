@@ -65,8 +65,25 @@ model {
       '''
     }
     numbers = mechanic "The desk's numbers" {
-      #step5
-      summary "Contacted, resolved, rescued %, time to resolve and rupees per rescue, all counted from events."
+      #step5 #explained #built
+      summary "Contacted, resolved, rescued %, time to resolve and rupees per rescue, all counted from what is saved. Rescued needs the TMS's yes."
+      description '''
+        **What does it do?**
+
+        Rescue means the customers agree for the new slot. After the TMS has accepted it, we must only then say it's rescued.
+
+        **Why this way?**
+
+        After the TMS has accepted it, we must only then say it's rescued.
+
+        **How can it fail?**
+
+        It will not be a rescue until it picks the delivery date, and then the output goes to the TMS, and then it confirms it.
+
+        **What does it need and give?**
+
+        It needs the TMS to confirm it. We will try to prove that number to the judge in a desk console.
+      '''
     }
     opt_out_list = mechanic "STOP list" {
       #step3 #explained #built

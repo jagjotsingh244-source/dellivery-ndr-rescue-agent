@@ -1,0 +1,74 @@
+"""Live list: every case on one screen. The ones that need a person come first, and the longest waiting is on top.
+
+Waiting starts when the agent can't go on by itself. A chat that the agent is still helping can be days old, and is
+not urgent. The page shows no private chat link and nothing about the customer.
+"""
+from datetime import date
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import APIRouter, Query
+from fastapi.responses import HTMLResponse
+
+from app.conversation import hand_over
+from app.intake.start_in_time import is_late
+from app.timeline import numbers
+from app.timeline.one_file import open_file
+
+PAGE = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+AT_MOST = 200  # rows on the page. The stuck ones are first, so they are never cut off before the others
+Filter = Annotated[str, Query(max_length=60)]
+router = APIRouter()
+
+# The reasons from Write-back and the TMS, in plain words. Hand over's own reasons are plain already.
+WHY = {"no_answer": "The TMS did not answer", "tms_did_something_else": "The TMS saved something else",
+       "slot_not_allowed": "The TMS refused the slot", "already_passed": "The slot passed while we were offline",
+       "going_back": "Booking stopped, the parcel is going back", "opted_out": "The TMS says they opted out",
+       "pincode_not_served": "The TMS doesn't deliver to the pincode", "pincode_wrong": "The TMS says the pincode is wrong",
+       "address_incomplete": "The TMS says the address is incomplete", "no_such_shipment": "The TMS doesn't know the shipment",
+       "key_not_working": "Our TMS key does not work", "unknown": "The TMS refused, reason unknown"}
+STAGES = {"new": "Not started yet", "returned": "Going back to the seller", "stopped": "Said STOP", "closed": "Closed politely"}
+
+
+@router.get("/", response_class=HTMLResponse)
+def page():
+    return PAGE
+
+
+@router.get("/desk/cases")
+def answer(brand: Filter = "", reason: Filter = "", needs_person: bool = False):
+    with open_file() as db:
+        return {"numbers": numbers.count(db), **cases(db, brand, reason, needs_person)}
+
+
+def cases(db, brand="", reason="", needs_person=False):
+    why, since = hand_over.waiting(db), hand_over.waiting_since(db)
+    every = db.execute("SELECT rowid AS number, *, (SELECT MAX(at) FROM messages WHERE case_id = cases.id) AS last "
+                       "FROM cases ORDER BY COALESCE(last, opened_at) DESC, rowid DESC").fetchall()
+    found = [case for case in every if brand in ("", case["brand"]) and reason in ("", case["reason"])
+             and (case["id"] in why or not needs_person)]
+
+    def urgent(case):
+        """Stuck and nobody looks at it, then stuck with a person, then all others with the newest message first."""
+        return (case["id"] not in why, case["with_person"] is not None if case["id"] in why else False, since.get(case["id"], ""))
+    found.sort(key=urgent)  # equal ones keep their order
+    return {"total": len(found), "brands": sorted({case["brand"] for case in every}),
+            "cases": [_row(case, why.get(case["id"]), since.get(case["id"])) for case in found[:AT_MOST]]}
+
+
+def _row(case, why, since):
+    return {"number": case["number"], "awb": case["awb"], "brand": case["brand"], "reason": case["reason"],
+            "language": case["language"], "status": status(case, why), "needs_person": why is not None,
+            "waiting_since": since, "last": case["last"] or case["opened_at"], "late": is_late(case)}
+
+
+def status(case, why):
+    if case["with_person"]:
+        return f"With {case['with_person']}"
+    if why:
+        return WHY.get(why, why[0].upper() + why[1:])
+    if case["stage"] in STAGES:
+        return STAGES[case["stage"]]
+    if case["booked_day"]:
+        return f"Booked for {date.fromisoformat(case['booked_day']):%-d %b}, {case['booked_slot']}"
+    return "Waiting for the customer"

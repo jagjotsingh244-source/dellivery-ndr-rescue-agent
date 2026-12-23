@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dellivery NDR Rescue: the desk</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f8; color: #14202b; font: 16px/1.45 system-ui, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  h1 { font-size: 22px; margin: 0; }
+  button, select { font: inherit; padding: 8px 14px; border: 1px solid #b9c4ce; border-radius: 8px; background: #fff; color: inherit; }
+  button.main { background: #0b5c53; border-color: #0b5c53; color: #fff; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+  dl div { background: #fff; border: 1px solid #dde3e8; border-radius: 10px; padding: 12px 14px; }
+  dt { font-size: 14px; color: #4a5a68; }
+  dd { margin: 2px 0 0; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  form.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .scroll { overflow-x: auto; background: #fff; border: 1px solid #dde3e8; border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; white-space: nowrap; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #e8ecf0; }
+  th { font-size: 14px; color: #4a5a68; font-weight: 500; }
+  tr:last-child td { border-bottom: 0; }
+  td:nth-child(2) { white-space: normal; min-width: 220px; }
+  tr.stuck td { background: #fff5e6; }
+  tr.stuck td:first-child { box-shadow: inset 4px 0 #c2570c; }
+  .note { color: #4a5a68; font-size: 14px; }
+  #problem { color: #a4262c; min-height: 1.45em; margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Dellivery NDR Rescue: the desk</h1>
+    <form method="post" action="/test-chat"><button class="main">Start a test chat</button></form>
+  </header>
+  <dl id="numbers"></dl>
+  <p class="note">Rescued means the customer agreed to a new slot and the TMS accepted it.</p>
+  <form class="filters" id="filters">
+    <label><input type="checkbox" name="needs_person" value="true"> Needs a person</label>
+    <select name="brand" aria-label="Brand"><option value="">All brands</option></select>
+    <select name="reason" aria-label="Failure reason">
+      <option value="">All reasons</option>
+      <option value="ADDRESS_ISSUE">Address problem</option>
+      <option value="CUSTOMER_NOT_REACHABLE">Not reachable</option>
+      <option value="CUSTOMER_REFUSED">Refused</option>
+      <option value="FUTURE_DELIVERY_REQUESTED">Asked for later</option>
+      <option value="COD_NOT_READY">Cash not ready</option>
+    </select>
+    <span class="note" id="total" role="status"></span>
+  </form>
+  <div id="problem" role="alert"></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Shipment</th><th>Status</th><th>Stuck for</th><th>Reason</th><th>Brand</th><th>Language</th><th>Last message</th><th>Path</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</div>
+<script>
+const $ = id => document.getElementById(id), filters = $("filters");
+const LANGUAGES = { en: "English", hinglish: "Hinglish", hi: "Hindi", ta: "Tamil" };
+const REASONS = Object.fromEntries([...filters.reason.options].map(o => [o.value, o.text]));
+
+function ago(at) {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(at)) / 60000));
+  return minutes < 60 ? minutes + " min" : minutes < 2880 ? Math.round(minutes / 60) + " h" : Math.round(minutes / 1440) + " days";
+}
+
+function add(parent, tag, text) {               // text only, so nothing from outside can run as code
+  const item = parent.appendChild(document.createElement(tag));
+  item.textContent = text;
+  return item;
+}
+
+function showNumbers(n) {
+  const minutes = n.minutes_to_resolve, none = "–";
+  $("numbers").replaceChildren();
+  for (const [name, value] of [
+    ["Contacted", n.contacted], ["Resolved", n.resolved], ["Rescued", n.rescued],
+    ["Rescued %", n.rescued_percent === null ? none : n.rescued_percent + "%"],
+    ["Time to resolve (middle)", minutes === null ? none : minutes < 120 ? minutes + " min" : Math.round(minutes / 60) + " h"],
+    ["AI cost per rescue", n.rupees_per_rescue === null ? none : "₹" + n.rupees_per_rescue.toFixed(2)]]) {
+    const box = $("numbers").appendChild(document.createElement("div"));
+    add(box, "dt", name);
+    add(box, "dd", value);
+  }
+}
+
+function showRow(c) {
+  const row = document.createElement("tr");
+  row.className = c.needs_person ? "stuck" : "";
+  const late = c.late ? " (started late)" : "";
+  for (const text of [c.awb, c.status + late, c.waiting_since ? ago(c.waiting_since) : "", REASONS[c.reason] || c.reason,
+                      c.brand, LANGUAGES[c.language] || c.language, ago(c.last) + " ago"]) add(row, "td", text);
+  add(row.appendChild(document.createElement("td")), "a", "See path").href = `/desk/${c.number}/path`;
+  return row;
+}
+
+let newest = 0;
+async function load() {
+  const mine = ++newest;
+  try {
+    const r = await fetch("/desk/cases?" + new URLSearchParams(new FormData(filters)), { cache: "no-store" });
+    if (!r.ok) throw new Error();
+    const found = await r.json();
+    if (mine !== newest) return;                // a newer filter was chosen meanwhile
+    showNumbers(found.numbers);
+    const brand = filters.brand.value;
+    filters.brand.replaceChildren(new Option("All brands", ""), ...found.brands.map(b => new Option(b, b)));
+    filters.brand.value = brand;
+    $("rows").replaceChildren(...found.cases.map(showRow));
+    $("total").textContent = found.total > found.cases.length ? `${found.cases.length} of ${found.total} cases` : `${found.total} cases`;
+    $("problem").textContent = "";
+  } catch {
+    $("problem").textContent = "No connection. This list may be old.";
+  }
+}
+filters.onchange = load;
+filters.onsubmit = e => e.preventDefault();
+setInterval(() => document.hidden || load(), 10000);
+load();
+</script>
+</body>
+</html>

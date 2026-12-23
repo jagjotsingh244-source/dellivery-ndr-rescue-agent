@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Dellivery call</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+         padding: 24px 16px; background: #0b3b36; color: #fff; text-align: center;
+         font: 18px/1.5 system-ui, "Noto Sans Devanagari", "Noto Sans Tamil", sans-serif; }
+  h1 { font-size: 24px; margin: 0; }
+  p { margin: 0; max-width: 520px; overflow-wrap: anywhere; }
+  #state { opacity: .85; }
+  #said { min-height: 5em; }
+  .small { font-size: 14px; opacity: .85; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  button, a.button { font: inherit; padding: 12px 24px; border: 0; border-radius: 999px; text-decoration: none; color: #fff; background: #16803c; }
+  a.button { background: #a4262c; }
+</style>
+</head>
+<body>
+<h1>Dellivery</h1>
+<p id="state" role="status">Call about your delivery</p>
+<p id="said" aria-live="polite"></p>
+<div class="buttons"><button id="answer">Answer</button><a class="button" id="end">Go to the chat</a></div>
+<p class="small">Your browser turns your voice into text, and may use its maker's servers for that. Please don't say your address here. Type it in the chat.</p>
+<script>
+const $ = id => document.getElementById(id), chat = location.pathname.replace(/\/call$/, "");
+const Listener = window.SpeechRecognition || window.webkitSpeechRecognition;
+let over = false, silent = 0;
+$("end").href = chat;
+
+const state = text => { $("state").textContent = text; };
+function end(text) { over = true; state(text); $("answer").hidden = true; }
+
+function speak(text, voice) {
+  return new Promise(done => {
+    if (!text || !window.speechSynthesis) return done();
+    const words = new SpeechSynthesisUtterance(text);
+    words.lang = voice;
+    words.voice = speechSynthesis.getVoices().find(v => v.lang.replace("_", "-") === voice) || null;
+    // Some browsers never say that they finished, so we also stop waiting after a while.
+    const late = setTimeout(done, 4000 + text.length * 120);
+    words.onend = words.onerror = () => { clearTimeout(late); done(); };
+    speechSynthesis.speak(words);
+  });
+}
+
+function listen(voice) {
+  return new Promise(done => {
+    const ear = new Listener();
+    ear.lang = voice;
+    let heard = "";
+    ear.onresult = e => { heard = e.results[0][0].transcript; };
+    ear.onerror = e => { if (e.error === "not-allowed") end("The microphone is off. Please go on in the chat."); };
+    ear.onend = () => done(heard.trim().slice(0, 1000));
+    ear.start();
+  });
+}
+
+async function ask(text) {
+  const r = await fetch(location.pathname, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(text ? { text } : {}) });
+  if (!r.ok) throw new Error();
+  return r.json();
+}
+
+async function talk() {
+  let turn = await ask();
+  while (!over) {
+    $("said").textContent = turn.say;
+    state("Speaking");
+    await speak(turn.say, turn.voice);
+    if (over) return;
+    if (!turn.listen) return end("Call ended");
+    state("Listening");
+    const heard = await listen(turn.voice);
+    if (over) return;
+    if (!heard) {
+      if (++silent === 2) return end("We didn't hear anything. Please go on in the chat.");
+      continue;                                 // asks the same question once more
+    }
+    silent = 0;
+    $("said").textContent = "You said: " + heard;
+    state("One moment");
+    turn = await ask(heard);
+  }
+}
+
+if (!Listener) end("This browser can't make calls. Please go on in the chat, or use Chrome.");
+$("answer").onclick = () => {                   // the browser only speaks and listens after a tap
+  $("answer").hidden = true;
+  $("end").textContent = "Hang up";
+  talk().catch(() => end("The call was cut off. Please go on in the chat."));
+};
+addEventListener("pagehide", () => { over = true; window.speechSynthesis?.cancel(); });
+</script>
+</body>
+</html>

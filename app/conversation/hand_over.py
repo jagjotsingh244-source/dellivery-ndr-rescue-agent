@@ -5,6 +5,7 @@ An exact STOP still works at once, and after it a person can't write either.
 Here is also the one list of chats that need a person, with the reason.
 """
 from app.conversation.read_back import ask, find, step
+from app.foundation import india_clock
 from app.timeline import mask_saved, opt_out_list
 from app.timeline.one_file import open_file
 from app.write_back import give_up
@@ -45,7 +46,7 @@ def hand_back(case_id):
         case = find(db, case_id)
         if case["with_person"] is None:
             return
-        db.execute("UPDATE cases SET with_person = NULL, needs_person = NULL WHERE id = ?", [case_id])
+        db.execute("UPDATE cases SET with_person = NULL, needs_person = NULL, needs_person_at = NULL WHERE id = ?", [case_id])
         give_up.checked(db, case_id)
         step(db, case, f"{case['with_person']} gave the chat back", "a person has looked at it")
         if case["stage"] in ("asked", "offered", "upset") and not opt_out_list.stopped(db, case_id):
@@ -58,8 +59,9 @@ def a_person_has(db, case_id):
 
 def needs_a_person(db, case_id, why):
     """Puts the chat on the desk's list. An unread message is never replaced: it could be a STOP."""
-    db.execute("UPDATE cases SET needs_person = ? WHERE id = ? AND COALESCE(needs_person, '') NOT LIKE ?",
-               [why, case_id, UNREAD + "%"])
+    db.execute("UPDATE cases SET needs_person = ?, needs_person_at = COALESCE(needs_person_at, ?) "
+               "WHERE id = ? AND COALESCE(needs_person, '') NOT LIKE ?",
+               [why, india_clock.now().isoformat(timespec="seconds"), case_id, UNREAD + "%"])
 
 
 def close(db, case, why, question):
@@ -71,7 +73,7 @@ def close(db, case, why, question):
 
 def solved(db, case_id, only=None):
     """The customer solved it, so nobody has to look any more. An unread message stays, until a person has read it."""
-    db.execute("UPDATE cases SET needs_person = NULL WHERE id = ? AND needs_person NOT LIKE ? "
+    db.execute("UPDATE cases SET needs_person = NULL, needs_person_at = NULL WHERE id = ? AND needs_person NOT LIKE ? "
                "AND needs_person = COALESCE(?, needs_person)", [case_id, UNREAD + "%", only])
 
 
@@ -79,3 +81,13 @@ def waiting(db):
     """{case id: reason}, for the desk. Write-back's own reasons are in it too."""
     ours = db.execute("SELECT id, needs_person FROM cases WHERE needs_person IS NOT NULL AND stage != 'stopped'").fetchall()
     return {**give_up.needs_a_person(db), **dict(ours)}
+
+
+def waiting_since(db):
+    """{case id: when the agent could not go on by itself}. Chats from before step 5 have their last message instead."""
+    ours = db.execute("SELECT id, COALESCE(needs_person_at, (SELECT MAX(at) FROM messages WHERE case_id = cases.id), opened_at) "
+                      "FROM cases WHERE needs_person IS NOT NULL AND stage != 'stopped'").fetchall()
+    since = dict(ours)
+    for case_id, at in give_up.waiting_since(db).items():
+        since[case_id] = min(at, since.get(case_id, at))
+    return since

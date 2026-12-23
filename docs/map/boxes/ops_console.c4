@@ -2,20 +2,71 @@
 model {
   extend rescue.ops_console {
     live_list = mechanic "Live list" {
-      #step5
+      #step5 #explained #built
       summary "Every case, with filters. The ones that need a person come first."
+      description '''
+        **What does it do?**
+
+        Oldest cases should go at the top, because they are waiting for the most. I think Ravi should go first.
+
+        **Why this way?**
+
+        For 2 days our conversation was going, so we will only consider the time from when the agent was not able to message by themselves.
+
+        **How can it fail?**
+
+        If Ravi is stuck, then it should get noticed, and a human from the desk should fix it.
+
+        **What does it need and give?**
+
+        It needs the time from when the agent was not able to message by themselves. A human can take over from the console.
+      '''
     }
     chat_and_timeline = mechanic "Chat and timeline" {
       #step5
       summary "The conversation next to every step the agent took, with take over and reply."
+      description '''
+        **What does it do?**
+
+        We can find the cause, through how it's read, how it's processed, how it's decided, and what the TMS saved.
+
+        **Why this way?**
+
+        Each step is saved with a box, so in terms of failure, we can know which step had the fault.
+
+        **How can it fail?**
+
+        If the agent can reply, it will, but if a human takes over, it will not. So it's not like the agent replies after 10 minutes.
+
+        **What does it need and give?**
+
+        It needs how it's read, how it's decided and what the TMS saved. A human can take over from the console.
+      '''
     }
     new_test_shipment = mechanic "New test shipment" {
       #step5
       summary "One button makes a fresh failed delivery in any language."
     }
     light_the_path = mechanic "Light up the path" {
-      #step5
+      #step5 #explained #built
       summary "Shows which boxes a real case went through, on this map."
+      description '''
+        **What does it do?**
+
+        We can find the cause through how it's read and how it's decided, and the lit path can also help in it.
+
+        **Why this way?**
+
+        Each step is saved with a box, so in terms of failure, we can know which step had the fault.
+
+        **How can it fail?**
+
+        If the old entries can be edited, we cannot know which step had the fault.
+
+        **What does it need and give?**
+
+        It needs each step from every box. It gives information to the desk, so we can know which step had the fault.
+      '''
     }
 
     new_test_shipment -[next]-> live_list "shows up here"

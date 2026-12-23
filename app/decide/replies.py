@@ -215,6 +215,18 @@ SENTENCES = {
         "hi": "माफ़ कीजिए, आपकी डिलीवरी का समय पक्का नहीं हो पाया। हमने अपनी टीम से इसे देखने को कहा है।",
         "ta": "மன்னிக்கவும், உங்கள் டெலிவரி நேரத்தை உறுதி செய்ய முடியவில்லை. இதைச் சரிபார்க்க எங்கள் குழுவிடம் சொல்லியுள்ளோம்."},
 
+    # Only spoken, on the voice call.
+    "call_in_chat": {
+        "en": "Let's go on in the chat. Please look there.",
+        "hinglish": "Aage ki baat chat mein karte hain. Please chat dekhein.",
+        "hi": "आगे की बात चैट में करते हैं। कृपया चैट देखें।",
+        "ta": "மீதியைச் சாட்டில் பேசலாம். தயவுசெய்து சாட்டைப் பாருங்கள்."},
+    "call_link": {
+        "en": "The link to pay online is in the chat.",
+        "hinglish": "Online payment ka link chat mein hai.",
+        "hi": "ऑनलाइन भुगतान का लिंक चैट में है।",
+        "ta": "ஆன்லைனில் செலுத்தும் இணைப்பு சாட்டில் உள்ளது."},
+
     # The TMS said no, and the customer can do something about it.
     "slot_refused": {
         "en": "Sorry, the courier can't come at that time. I've asked our team to find another one for you.",

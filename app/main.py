@@ -6,11 +6,11 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.channels import test_door, web_chat
+from app.channels import test_door, voice_call, web_chat
 from app.conversation import stages
 from app.foundation.keys_and_switches import read_settings
 from app.intake import timer
-from app.ops_console import stand_in as ops_console
+from app.ops_console import light_the_path, live_list, stand_in
 from app.understand.count_cost import PRICES
 from app.write_back.save_first import unfinished
 
@@ -28,8 +28,11 @@ async def finish_old_work(app):
 
 
 app = FastAPI(title="Dellivery NDR Rescue", lifespan=finish_old_work, docs_url=None, redoc_url=None, openapi_url=None)
-app.include_router(ops_console.router)
+app.include_router(live_list.router)
+app.include_router(light_the_path.router)
+app.include_router(stand_in.router)
 app.include_router(web_chat.router)
+app.include_router(voice_call.router)
 app.include_router(test_door.router)
 
 
