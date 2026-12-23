@@ -2,12 +2,13 @@
 
 The TMS can also send an alert, but it drops some. A dropped alert would be a customer nobody
 contacts, so we look ourselves. If one look fails, the next one finds the same cases.
-After each look, the same timer sends the reminders that are due.
+After each look, the same timer sends the reminders that are due. A second one tries again what the TMS did not answer.
 """
 import logging
 import time
 
-from app.conversation import one_reminder
+from app.channels import one_at_a_time
+from app.conversation import one_reminder, stages
 from app.foundation.keys_and_switches import read_settings
 from app.intake.open_case import open_case
 from app.intake.skip_known import only_new
@@ -31,6 +32,22 @@ def look():
             except (KeyError, TypeError, ValueError) as problem:
                 logging.error("a failed delivery could not be opened: %s", type(problem).__name__)
     start_waiting()
+
+
+def try_again():
+    """One round. If the TMS still doesn't answer, the other chats wait for the next round."""
+    for case_id in stages.not_answered():
+        if one_at_a_time.in_line(case_id, lambda: stages.try_again(case_id)) is False:
+            break
+
+
+def keep_trying():
+    while True:
+        time.sleep(MINUTE)  # by then some of our 30 calls are free again
+        try:
+            try_again()
+        except Exception as problem:
+            logging.error("trying again failed: %s", type(problem).__name__)
 
 
 def keep_looking():

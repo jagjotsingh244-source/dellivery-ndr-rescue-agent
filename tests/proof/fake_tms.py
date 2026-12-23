@@ -128,7 +128,9 @@ class FakeTms:
         today = self.now().date()
         first, last = today.isoformat(), (today + timedelta(days=3)).isoformat()
         day = str(body.get("date"))
-        if not first <= day <= last or date.fromisoformat(day).weekday() == 6:
+        if first <= day <= last and date.fromisoformat(day).weekday() == 6:
+            raise No(422, "SUNDAY", "No deliveries on Sunday")
+        if not first <= day <= last:
             raise No(422, "BAD_DATE", f"date must be between {first} and {last}")
         if body.get("slot") not in ("morning", "afternoon", "evening"):
             raise No(422, "BAD_SLOT", "slot must be morning, afternoon or evening")

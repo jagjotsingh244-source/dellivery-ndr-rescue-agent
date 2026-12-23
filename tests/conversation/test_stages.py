@@ -175,7 +175,7 @@ def test_an_unclear_answer_repeats_the_question_that_is_open(chat_about):
 def test_a_yes_and_a_stop_books_nothing_when_we_had_not_asked_about_a_slot(chat_about, monkeypatch):
     _, booked, _ = chat_about("COD_NOT_READY")
     monkeypatch.setattr(stages.understand, "read", lambda *_: (Facts(wants=("yes", "stop")), "read by the AI"))
-    assert stages.reply("c1", "yes, and no more messages", lambda _, jobs: booked.extend(jobs)) == []
+    assert stages.reply("c1", "yes, and no more messages", lambda _, jobs: booked.extend(jobs) or Result(done=True)) == []
     assert [type(job).__name__ for job in booked] == ["Stop"]
 
 

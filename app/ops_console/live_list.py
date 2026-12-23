@@ -36,23 +36,25 @@ def page():
 
 
 @router.get("/desk/cases")
-def answer(brand: Filter = "", reason: Filter = "", needs_person: bool = False):
+def answer(brand: Filter = "", reason: Filter = "", needs_person: bool = False, language: Filter = "", status: Filter = "", find: Filter = ""):
     with open_file() as db:
-        return {"numbers": numbers.count(db), **cases(db, brand, reason, needs_person)}
+        return {"numbers": numbers.count(db), **cases(db, brand, reason, needs_person, language, status, find)}
 
 
-def cases(db, brand="", reason="", needs_person=False):
+def cases(db, brand="", reason="", needs_person=False, language="", status="", find=""):
+    """`status` is a name from group(). `find` is any part of the shipment number."""
     why, since = hand_over.waiting(db), hand_over.waiting_since(db)
     every = db.execute("SELECT rowid AS number, *, (SELECT MAX(at) FROM messages WHERE case_id = cases.id) AS last "
                        "FROM cases ORDER BY COALESCE(last, opened_at) DESC, rowid DESC").fetchall()
     found = [case for case in every if brand in ("", case["brand"]) and reason in ("", case["reason"])
-             and (case["id"] in why or not needs_person)]
+             and language in ("", case["language"]) and status in ("", group(case, why.get(case["id"])))
+             and find.strip().upper() in case["awb"].upper() and (case["id"] in why or not needs_person)]
 
     def urgent(case):
         """Stuck and nobody looks at it, then stuck with a person, then never replied, then the rest, newest message first."""
         reason = why.get(case["id"])
-        group = 3 if reason is None else 2 if reason == hand_over.NO_REPLY else 1 if case["with_person"] else 0
-        return group, since.get(case["id"], "")
+        place = 3 if reason is None else 2 if reason == hand_over.NO_REPLY else 1 if case["with_person"] else 0
+        return place, since.get(case["id"], "")
     found.sort(key=urgent)  # equal ones keep their order
     return {"total": len(found), "brands": sorted({case["brand"] for case in every}),
             "cases": [_row(case, why.get(case["id"]), since.get(case["id"])) for case in found[:AT_MOST]]}
@@ -64,13 +66,23 @@ def _row(case, why, since):
             "waiting_since": since, "last": case["last"] or case["opened_at"], "late": is_late(case), "test": case["test"] is not None}
 
 
-def status(case, why):
+def group(case, why):
+    """What the status filter sorts by: the same order as the words in the status column."""
     if case["with_person"]:
-        return f"With {case['with_person']}"
+        return "taken"
     if why:
+        return "stuck"
+    return case["stage"] if case["stage"] in STAGES else "booked" if case["booked_day"] else "waiting"
+
+
+def status(case, why):
+    kind = group(case, why)
+    if kind == "taken":
+        return f"With {case['with_person']}"
+    if kind == "stuck":
         return WHY.get(why, why[0].upper() + why[1:])
-    if case["stage"] in STAGES:
-        return STAGES[case["stage"]]
-    if case["booked_day"]:
+    if kind in STAGES:
+        return STAGES[kind]
+    if kind == "booked":
         return f"Booked for {date.fromisoformat(case['booked_day']):%-d %b}, {case['booked_slot']}"
     return "Waiting for the customer"

@@ -24,6 +24,7 @@ async def finish_old_work(app):
     threading.Thread(target=stages.after_restart, args=[unfinished()], daemon=True).start()
     if read_settings().timer_on:
         threading.Thread(target=timer.keep_looking, daemon=True).start()
+        threading.Thread(target=timer.keep_trying, daemon=True).start()
     yield
 
 

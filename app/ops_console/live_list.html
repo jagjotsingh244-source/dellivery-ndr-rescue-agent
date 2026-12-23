@@ -11,7 +11,7 @@
   .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
   header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   h1 { font-size: 22px; margin: 0; }
-  button, select { font: inherit; padding: 8px 14px; border: 1px solid #b9c4ce; border-radius: 8px; background: #fff; color: inherit; }
+  button, select, input[type=search] { font: inherit; padding: 8px 14px; border: 1px solid #b9c4ce; border-radius: 8px; background: #fff; color: inherit; }
   button.main { background: #0b5c53; border-color: #0b5c53; color: #fff; }
   .numbers { margin: 20px 0 8px; }
   .numbers td { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -57,6 +57,7 @@
   </table></div>
   <p class="note">Rescued means the customer agreed to a new slot and the TMS accepted it. Test parcels are made on purpose, to try the agent. The others are the failed deliveries the TMS gave us.</p>
   <form class="filters" id="filters">
+    <input type="search" name="find" aria-label="Find a shipment number" placeholder="Shipment number" maxlength="60" autocomplete="off">
     <label><input type="checkbox" name="needs_person" value="true"> Needs a person</label>
     <select name="brand" aria-label="Brand"><option value="">All brands</option></select>
     <select name="reason" aria-label="Failure reason">
@@ -66,6 +67,21 @@
       <option value="CUSTOMER_REFUSED">Refused</option>
       <option value="FUTURE_DELIVERY_REQUESTED">Asked for later</option>
       <option value="COD_NOT_READY">Cash not ready</option>
+    </select>
+    <select name="status" aria-label="Status">
+      <option value="">Any status</option>
+      <option value="stuck">Stuck</option>
+      <option value="taken">With a person</option>
+      <option value="waiting">Waiting for the customer</option>
+      <option value="booked">Booked</option>
+      <option value="returned">Going back to the seller</option>
+      <option value="stopped">Said STOP</option>
+      <option value="closed">Closed politely</option>
+      <option value="new">Not started yet</option>
+    </select>
+    <select name="language" aria-label="Language of the chat">
+      <option value="">All languages</option>
+      <option value="en">English</option><option value="hinglish">Hinglish</option><option value="hi">Hindi</option><option value="ta">Tamil</option>
     </select>
     <span class="note" id="total" role="status"></span>
   </form>
@@ -124,7 +140,7 @@ async function load() {
     filters.brand.replaceChildren(new Option("All brands", ""), ...found.brands.map(b => new Option(b, b)));
     filters.brand.value = brand;
     $("rows").replaceChildren(...found.cases.map(showRow));
-    $("total").textContent = found.total > found.cases.length ? `${found.cases.length} of ${found.total} cases` : `${found.total} cases`;
+    $("total").textContent = found.total > found.cases.length ? `The first ${found.cases.length} of ${found.total} cases. Search or filter to see the others.` : `${found.total} cases`;
     $("problem").textContent = "";
   } catch {
     $("problem").textContent = "No connection. This list may be old.";
@@ -146,7 +162,9 @@ $("try").onsubmit = async e => {
   button.disabled = false;
 };
 filters.onchange = load;
-filters.onsubmit = e => e.preventDefault();
+let typing;
+filters.find.oninput = () => { clearTimeout(typing); typing = setTimeout(load, 300); };   // not a question to the server for every letter
+filters.onsubmit = e => { e.preventDefault(); load(); };
 setInterval(() => document.hidden || load(), 10000);
 load();
 </script>

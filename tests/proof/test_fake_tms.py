@@ -55,6 +55,8 @@ def same_as_the_real_one(base, key):
     assert ask("GET", "/v1/ndr?awb=" + awb, key="bad") == (401, "UNAUTHORIZED")
     assert ask("GET", "/v1/shipments/NOPE") == (404, "NOT_FOUND")
     assert ask("POST", book, {"date": far, "slot": "morning"}, "t1") == (422, "BAD_DATE")
+    for sunday in (d for d in (today + timedelta(days=n) for n in range(4)) if d.weekday() == 6):
+        assert ask("POST", book, {"date": sunday.isoformat(), "slot": "morning"}, "t0") == (422, "SUNDAY")
     assert ask("POST", book, {"date": day, "slot": "night"}, "t2") == (422, "BAD_SLOT")
     assert ask("POST", address, {"pincode": "400013"}, "t3") == (422, "BAD_ADDRESS")
     assert ask("POST", address, {**good, "pincode": "56003"}, "t4") == (422, "BAD_PINCODE")

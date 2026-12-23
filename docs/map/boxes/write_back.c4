@@ -87,7 +87,7 @@ model {
     }
     give_up = mechanic "Give up safely" {
       #step2 #explained #built
-      summary "After the last retry, pass it to the desk with the reason, and tell the customer the truth."
+      summary "After the last retry, pass it to the desk with the reason, and tell the customer the truth. For an hour we keep trying on the side."
       description '''
         **What does it do?**
 

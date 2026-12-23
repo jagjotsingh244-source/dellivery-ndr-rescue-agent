@@ -83,6 +83,32 @@ def test_filters(customer, tms):
     assert order(brand="Boat", reason="ADDRESS_ISSUE") == []
 
 
+def test_search_and_the_language_filter(customer):
+    customer(awb="DLV7A41", language="ta")
+    customer(awb="DLV7B52", language="hi")
+    assert order(find=" 7a4 ") == ["DLV7A41"] and order(find="dlv7") == ["DLV7B52", "DLV7A41"] and order(find="%") == []
+    assert order(language="ta") == ["DLV7A41"] and order(language="ta", find="7B") == []
+
+
+def test_the_status_filter_finds_what_the_status_column_says(customer, tms):
+    booked, back, stop, stuck, taken, _ = (customer(awb=a) for a in ("BOOKED", "BACK", "STOP", "STUCK", "TAKEN", "OPEN"))
+    booked.say("yes", "yes")
+    back.say("send it back", "return")
+    back.say("yes", "yes")
+    stop.say("STOP")
+    stuck.say("...")  # the AI is down
+    hand_over.take(taken.id, "Ritu")
+    found = {name: order(status=name) for name in ("booked", "returned", "stopped", "stuck", "taken", "waiting", "closed", "new")}
+    assert found == {"booked": ["BOOKED"], "returned": ["BACK"], "stopped": ["STOP"], "stuck": ["STUCK"], "taken": ["TAKEN"],
+                     "waiting": ["OPEN"], "closed": [], "new": []}
+
+
+def test_the_filters_also_work_from_the_page(site):
+    site("/test-chat", {"language": "ta"})
+    for query, total in (("language=ta&status=waiting&find=dlvf", 1), ("language=hi", 0), ("status=booked", 0), ("find=nothing", 0)):
+        assert json.loads(site("/desk/cases?" + query)[1])["total"] == total
+
+
 def test_every_way_a_chat_can_end_has_plain_words(customer):
     booked, back, stop = (customer(awb=awb) for awb in ("BOOKED", "BACK", "STOP"))
     booked.say("yes", "yes")

@@ -8,6 +8,7 @@ REASONS = {
     "BAD_PINCODE": "pincode_wrong",
     "BAD_ADDRESS": "address_incomplete",
     "BAD_DATE": "slot_not_allowed",
+    "SUNDAY": "slot_not_allowed",
     "BAD_SLOT": "slot_not_allowed",
     "OPTED_OUT": "opted_out",
     "NOT_FOUND": "no_such_shipment",

@@ -10,6 +10,7 @@ from app.tms_client.right_key import TmsSaidNo
     (422, "BAD_PINCODE", "pincode must be 6 digits", "pincode_wrong"),
     (422, "BAD_ADDRESS", "line1 is required", "address_incomplete"),
     (422, "BAD_DATE", "date must be between 2026-12-23 and 2026-12-26", "slot_not_allowed"),
+    (422, "SUNDAY", "No deliveries on Sunday", "slot_not_allowed"),
     (422, "BAD_SLOT", "slot must be morning, afternoon or evening", "slot_not_allowed"),
     (409, "OPTED_OUT", "Customer opted out of messages", "opted_out"),
     (404, "NOT_FOUND", "No such shipment", "no_such_shipment"),

@@ -54,6 +54,15 @@ def unfinished():
     return {case_id: list(jobs.values()) for case_id, jobs in cases.items()}
 
 
+def got_no_answer(db, case_id, job):
+    """Did we give up on exactly this job because the TMS did not answer? Then it may be sent again."""
+    action, body, _ = _as_write(job)
+    last = db.execute("SELECT state, reason, body FROM writes WHERE case_id = ? AND action = ? ORDER BY id DESC LIMIT 1",
+                      [case_id, action]).fetchone()
+    return bool(last) and (last["state"], last["reason"]) == ("gave_up", "no_answer") and (
+        action == "address" or last["body"] == json.dumps(body, sort_keys=True))  # an address is wiped by now
+
+
 def too_late(case_id, job, reason="already_passed"):
     """The slot passed while we were down, or the parcel is going back. So this booking must not be sent again."""
     action, _, words = _as_write(job)

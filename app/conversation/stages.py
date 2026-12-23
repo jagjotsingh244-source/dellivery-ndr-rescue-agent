@@ -5,6 +5,7 @@ The stages: new -> asked -> offered (a slot) -> booked, or returned. Only insult
 After a STOP: stopped, and we never write again.
 """
 import logging
+from datetime import datetime, timedelta
 
 from app.conversation import change_of_mind, hand_over, opening, two_requests
 from app.conversation.read_back import ask, find, for_customer, job_for, last_said, question_of, step, words
@@ -21,7 +22,9 @@ from app.timeline.one_file import open_file
 from app.understand import ask_ai as understand
 from app.understand.language import spot
 from app.understand.stop_check import is_stop
-from app.write_back import right_order, save_first
+from app.write_back import give_up, right_order, save_first
+
+TRY_FOR = timedelta(hours=1)  # our own choice. After that only a person can still solve it
 
 
 def start(case_id):
@@ -61,6 +64,7 @@ def reply(case_id, text, do=right_order.do, asked=None):
         if hand_over.a_person_has(db, case_id):
             return []
         hand_over.solved(db, case_id, only=hand_over.NO_REPLY)
+        db.execute("UPDATE cases SET try_again = NULL WHERE id = ?", [case_id])  # now only their next yes counts
         language = for_brand(case["brand"]).language_for(spot(safe, case["language"]))
         if language != case["language"]:
             db.execute("UPDATE cases SET language = ? WHERE id = ?", [language, case_id])
@@ -91,7 +95,10 @@ def reply(case_id, text, do=right_order.do, asked=None):
                 return _answer(db, case_id, sorry, *question)
             jobs = [job]
     result = do(case_id, jobs)
-    return [] if "stop" in facts.wants else _tell(case_id, job, result, sorry)
+    if "stop" in facts.wants:
+        _later(case_id, result)
+        return []
+    return _tell(case_id, job, result, sorry)
 
 
 def open_question(case_id):
@@ -159,7 +166,7 @@ def _stop(case_id, text, do):
             return _stay_silent(db, case)
         step(db, case, "read as stop", "the whole message is a stop word", "understand")
         _never_again(db, case)
-    do(case_id, [Stop(awb=case["awb"])])
+    _later(case_id, do(case_id, [Stop(awb=case["awb"])]))
     return []
 
 
@@ -204,8 +211,58 @@ def after_restart(unfinished, do=right_order.do):
             logging.error("a case could not be finished after the restart: %s", type(problem).__name__)
 
 
+def not_answered():
+    """Chats where the TMS did not answer, and it's time to try again. Each time we wait twice as long as before."""
+    now = india_clock.now()
+    with open_file() as db:
+        first = give_up.waiting_since(db)
+        rows = db.execute("SELECT id, try_again FROM cases WHERE try_again IS NOT NULL ORDER BY try_again").fetchall()
+    last = {row["id"]: datetime.fromisoformat(row["try_again"]) for row in rows if row["id"] in first}
+    return [case_id for case_id, at in last.items() if now - at >= at - datetime.fromisoformat(first[case_id])]
+
+
+def try_again(case_id, do=right_order.do):
+    """Sends what they said yes to once more, with the same ticket. False if the TMS still does not answer: then we
+    say nothing, because they know already and the desk has it."""
+    with open_file() as db:
+        job = _still_wanted(db, find(db, case_id))
+        if job is None:
+            db.execute("UPDATE cases SET try_again = NULL WHERE id = ?", [case_id])
+            return True
+    result = do(case_id, [job])
+    if result.reason == "no_answer" or isinstance(job, Stop):
+        _later(case_id, result)
+        return result.reason != "no_answer"
+    _tell(case_id, job, result)
+    return True
+
+
+def _still_wanted(db, case):
+    """The job that got no answer, if nothing has changed since: no message from them, and no person who had a look."""
+    since = give_up.waiting_since(db).get(case["id"])
+    if since is None or india_clock.now() - datetime.fromisoformat(since) > TRY_FOR or hand_over.a_person_has(db, case["id"]):
+        return None
+    if opt_out_list.stopped(db, case["id"]):
+        job = Stop(awb=case["awb"])
+    elif case["stage"] == "returned" or (question_of(case) == "confirm_address" and not pincode_first.address(case["id"])):
+        return None  # a restart forgets a new address
+    else:
+        job = job_for(case)
+    if isinstance(job, Booking) and why_not(job.day, job.slot, india_clock.now()):
+        return None
+    return job if job and save_first.got_no_answer(db, case["id"], job) else None
+
+
+def _later(case_id, result):
+    """Notes when we last tried, if the TMS did not answer. Intake's timer tries again."""
+    now = None if result.done else india_clock.now().isoformat(timespec="seconds")
+    with open_file() as db:
+        db.execute("UPDATE cases SET try_again = ? WHERE id = ?", [now, case_id])
+
+
 def _tell(case_id, job, result, sorry=""):
     """How it ended. After a fix, the slot question is part of the same message."""
+    _later(case_id, result)
     with open_file() as db:
         case = find(db, case_id)
         if result.reason == "opted_out":  # the TMS knows of a STOP that we don't

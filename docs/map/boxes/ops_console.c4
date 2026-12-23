@@ -3,7 +3,7 @@ model {
   extend rescue.ops_console {
     live_list = mechanic "Live list" {
       #step5 #explained #built
-      summary "Every case, with filters. The ones that need a person come first."
+      summary "Every case, with a search and filters. The ones that need a person come first."
       description '''
         **What does it do?**
 

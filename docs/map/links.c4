@@ -32,6 +32,7 @@ model {
 
   // 30 calls a minute
   rescue.intake.timer -[fits]-> rescue.tms_client.speed_limit "background reading waits for live chats"
+  rescue.intake.timer -[fits]-> rescue.write_back.give_up "sends again what got no answer, with the same ticket"
   rescue.decide.pincode_first -[fits]-> rescue.tms_client.speed_limit "every check uses a call, so remember the answers"
   rescue.write_back.one_ticket -[fits]-> rescue.tms_client.speed_limit "bookings go to the front of the line"
   rescue.tms_client.retry -[fits]-> rescue.channels.test_door "must finish before the judges' script stops waiting"
