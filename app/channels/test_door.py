@@ -10,6 +10,7 @@ from app.conversation import stages
 from app.foundation.keys_and_switches import read_settings
 from app.intake.open_case import NoSuchShipment, open_case, read_failed_delivery
 from app.timeline.one_file import open_file
+from app.tms_client.clear_errors import reason
 from app.tms_client.right_key import TmsSaidNo
 
 
@@ -36,7 +37,7 @@ def start(request: Start):
     except ValueError:  # the key has a space or a strange character in it
         raise HTTPException(401, "This TMS key does not work.") from None
     except TmsSaidNo as no:
-        raise (HTTPException(401, "This TMS key does not work.") if no.status in (401, 403) else NO_ANSWER) from None
+        raise (HTTPException(401, "This TMS key does not work.") if reason(no) == "key_not_working" else NO_ANSWER) from None
     except OSError:
         raise NO_ANSWER from None
     with open_file() as db:

@@ -41,3 +41,13 @@ def test_the_judges_key_is_not_in_the_timeline(site):
     site(DOOR, START)
     with open_file() as db:
         assert "judge-key" not in str([tuple(e) for e in db.execute("SELECT * FROM events")])
+
+
+def test_a_key_the_tms_refuses_is_a_401(site, monkeypatch):
+    from app.tms_client import right_key
+    from app.tms_client.right_key import TmsSaidNo
+
+    def refuse(*args, **kwargs):
+        raise TmsSaidNo(401, {"error": {"code": "UNAUTHORIZED", "message": "Missing or invalid API key"}})
+    monkeypatch.setattr(right_key, "call", refuse)
+    assert site(DOOR, START)[0] == 401

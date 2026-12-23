@@ -40,7 +40,7 @@ def pretend_tms(monkeypatch):
             status, answer = 200, {"data": [FAILED] if "awb=DLV1" in self.path else []}
             if state.down or state.errors:
                 state.errors = max(state.errors - 1, 0)
-                status, answer = 500, {"error": "down"}
+                status, answer = 500, {"error": {"code": "INTERNAL", "message": "Upstream timeout"}}
             elif self.path.endswith("/sandbox/ndr"):
                 answer = FAILED
             elif self.path.endswith("/reattempt"):

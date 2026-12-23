@@ -34,7 +34,7 @@ def tms(monkeypatch):
             no = self.path == "/v1/no"
             self.send_response(422 if no else 200)
             self.end_headers()
-            self.wfile.write(json.dumps({"error": "NOT_SERVICEABLE"} if no else {"ok": True}).encode())
+            self.wfile.write(json.dumps({"error": {"code": "NOT_SERVICEABLE"}} if no else {"ok": True}).encode())
         do_GET = do_POST
 
         def log_message(self, *args):
@@ -69,7 +69,7 @@ def test_the_call_carries_the_key_the_ticket_and_the_body(tms):
 def test_a_no_from_the_tms_keeps_its_reason_but_not_the_key(tms):
     with pytest.raises(TmsSaidNo) as no:
         call("judge-key", "GET", "/v1/no")
-    assert no.value.status == 422 and no.value.answer == {"error": "NOT_SERVICEABLE"}
+    assert no.value.status == 422 and no.value.answer == {"error": {"code": "NOT_SERVICEABLE"}}
     assert "judge-key" not in f"{no.value} {no.value!r}"
 
 

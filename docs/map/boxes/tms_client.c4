@@ -69,8 +69,25 @@ model {
       '''
     }
     clear_errors = mechanic "Clear errors" {
-      #step2
+      #step2 #explained #built
       summary "Turns codes like NOT_SERVICEABLE into a reason the chat can act on."
+      description '''
+        **What does it do?**
+
+        If the TMS says no to a PIN code, we ask the customer to enter a serviceable PIN code.
+
+        **Why this way?**
+
+        We don't retry, because it's a real no from the TMS.
+
+        **How can it fail?**
+
+        If the server is broken, a retry will help. If we retry a real no, it's an error again.
+
+        **What does it need and give?**
+
+        It needs the error from the TMS. It gives us what to ask the customer.
+      '''
     }
 
     all_pages -[next]-> right_key "one page at a time"
