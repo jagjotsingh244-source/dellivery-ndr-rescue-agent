@@ -32,3 +32,10 @@ def test_the_key_is_never_shown_and_never_changed():
     assert "secret-123" not in f"{settings} {settings!r}"
     with pytest.raises(dataclasses.FrozenInstanceError):
         settings.tms_key = "other"
+
+
+def test_the_timer_is_on_unless_we_say_off():
+    assert read_settings(GOOD).timer_on is True
+    assert read_settings({**GOOD, "TIMER": "off"}).timer_on is False
+    with pytest.raises(SystemExit, match="TIMER must be on or off"):
+        read_settings({**GOOD, "TIMER": "maybe"})

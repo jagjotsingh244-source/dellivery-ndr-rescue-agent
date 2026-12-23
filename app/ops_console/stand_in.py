@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from app.conversation import stages
 from app.foundation.keys_and_switches import read_settings
 from app.intake.open_case import open_case
+from app.intake.start_in_time import is_late
 from app.timeline.one_file import open_file
 from app.tms_client.retry import call
 from app.tms_client.right_key import TmsSaidNo
@@ -20,7 +21,8 @@ def home():
     with open_file() as db:
         stuck = needs_a_person(db)
         rows = [(c["awb"], c["brand"], c["reason"],
-                 f"needs a person: {stuck[c['id']]}" if c["id"] in stuck else c["stage"])
+                 (f"needs a person: {stuck[c['id']]}" if c["id"] in stuck else c["stage"])
+                 + (", started late" if is_late(c) else ""))
                 for c in db.execute("SELECT * FROM cases ORDER BY rowid DESC LIMIT 50")]
     lines = "".join("<tr>" + "".join(f"<td>{escape(cell)}</td>" for cell in row) + "</tr>" for row in rows)
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Dellivery NDR Rescue</title>

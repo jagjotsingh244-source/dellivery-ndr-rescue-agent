@@ -62,7 +62,7 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 <details>
 <summary>What's inside Intake: 4 parts</summary>
 
-- **Look on a timer:** Reads the open list every few minutes. The webhook only says 'look now', because it drops events.
+- **Look on a timer:** Reads the open list every few minutes, because the TMS's own alerts drop some events.
 - **Skip what we know:** No second case for a shipment already seen, closed or on the STOP list.
 - **Open a case:** Saves the shipment, failure reason, brand and opening language.
 - **Start within 30 minutes:** Starts the chat within 30 minutes of the failed delivery, and shows the desk any that are late.

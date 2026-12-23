@@ -10,7 +10,7 @@ import pytest
 
 from tests.proof.fake_tms import FakeTms, serve
 
-os.environ.update(TMS_API_KEY="our-key", TEST_DOOR="on")
+os.environ.update(TMS_API_KEY="our-key", TEST_DOOR="on", TIMER="off")
 
 @pytest.fixture(autouse=True)
 def quick_and_fresh(monkeypatch):

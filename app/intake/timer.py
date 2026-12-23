@@ -1,0 +1,39 @@
+"""Look on a timer: read the TMS's open list every few minutes, all day.
+
+The TMS can also send an alert, but it drops some. A dropped alert would be a customer nobody
+contacts, so we look ourselves. If one look fails, the next one finds the same cases.
+"""
+import logging
+import time
+
+from app.foundation.keys_and_switches import read_settings
+from app.intake.open_case import open_case
+from app.intake.skip_known import only_new
+from app.intake.start_in_time import start_waiting
+from app.timeline.one_file import open_file
+from app.tms_client.all_pages import failed_deliveries
+
+# One look at 2,000 cases takes about 4 minutes. With this pause, a customer waits 13 minutes at worst.
+PAUSE = 5 * 60
+
+
+def look():
+    found = failed_deliveries(read_settings().tms_key)
+    with open_file() as db:
+        new = only_new(db, found)
+    for failed in new:
+        with open_file() as db:  # one at a time, so a strange case can't undo the others
+            try:
+                open_case(db, failed)
+            except (KeyError, TypeError, ValueError) as problem:
+                logging.error("a failed delivery could not be opened: %s", type(problem).__name__)
+    start_waiting()
+
+
+def keep_looking():
+    while True:
+        try:
+            look()
+        except Exception as problem:  # only the kind of problem, because its text could hold personal data
+            logging.error("a look at the open list failed: %s", type(problem).__name__)
+        time.sleep(PAUSE)

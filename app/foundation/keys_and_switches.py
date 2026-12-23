@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 class Settings:
     tms_key: str = field(repr=False)  # left out whenever the settings are printed
     test_door_open: bool
+    timer_on: bool
 
 
 def read_settings(env=os.environ):
@@ -20,4 +21,7 @@ def read_settings(env=os.environ):
     switch = env.get("TEST_DOOR", "").strip().lower()
     if switch not in ("on", "off"):
         raise SystemExit("TEST_DOOR must be on or off. Fix it in the settings file.")
-    return Settings(tms_key=key, test_door_open=switch == "on")
+    timer = env.get("TIMER", "").strip().lower() or "on"  # normally on. The tests turn it off.
+    if timer not in ("on", "off"):
+        raise SystemExit("TIMER must be on or off. Fix it in the settings file.")
+    return Settings(tms_key=key, test_door_open=switch == "on", timer_on=timer == "on")

@@ -3,6 +3,7 @@
 The customer's name, phone and address stay in the TMS. We don't save them.
 """
 import secrets
+from datetime import datetime
 from urllib.parse import quote
 
 from app.foundation import india_clock
@@ -29,9 +30,11 @@ def open_case(db, failed, judge_key=None):
     case = Case(id=secrets.token_urlsafe(16),  # the chat's private link, too long to guess
                 awb=failed["awb"], brand=failed["brand"], reason=failed["reason_code"],
                 language=failed["customer"].get("preferred_language") or "en")
-    db.execute("INSERT INTO cases (id, awb, brand, reason, language, stage, opened_at) "
-               "VALUES (?, ?, ?, ?, ?, 'new', ?)",
-               [case.id, case.awb, case.brand, case.reason, case.language, india_clock.now().isoformat()])
+    failed_at = india_clock.in_india(datetime.fromisoformat(failed["attempted_at"])).isoformat()
+    db.execute("INSERT INTO cases (id, awb, brand, reason, language, stage, opened_at, ndr_id, failed_at) "
+               "VALUES (?, ?, ?, ?, ?, 'new', ?, ?, ?)",
+               [case.id, case.awb, case.brand, case.reason, case.language, india_clock.now().isoformat(),
+                failed["ndr_id"], failed_at])
     if judge_key:
         save_judge_key(db, case.id, judge_key)
     event_log.save(db, Event(awb=case.awb, box="intake", what="case opened", why=case.reason))

@@ -7,7 +7,7 @@ TABLES = """
 CREATE TABLE IF NOT EXISTS cases (
     id TEXT PRIMARY KEY, awb TEXT NOT NULL, brand TEXT NOT NULL, reason TEXT NOT NULL,
     language TEXT NOT NULL, stage TEXT NOT NULL, opened_at TEXT NOT NULL,
-    offer_day TEXT, offer_slot TEXT);
+    offer_day TEXT, offer_slot TEXT, ndr_id TEXT, failed_at TEXT, started_at TEXT);
 CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases (id),
     who TEXT NOT NULL CHECK (who IN ('customer', 'agent')), text TEXT NOT NULL, at TEXT NOT NULL);
@@ -27,7 +27,8 @@ CREATE TRIGGER IF NOT EXISTS no_deletes BEFORE DELETE ON events
 """
 
 
-# Step 1 kept its tickets in another table. Move them over once, so an old chat keeps its ticket.
+# A file from step 1 has its tickets in another table, and fewer columns for a case.
+# It is changed once, so an old chat keeps its ticket.
 MOVE_OLD_TICKETS = """
 INSERT OR IGNORE INTO writes (case_id, action, body, ticket, state, reason, at)
     SELECT case_id, 'reattempt', '{"date": "' || day || '", "slot": "' || slot || '"}', ticket,
@@ -47,13 +48,19 @@ def open_file(path=None):
         db.execute("PRAGMA foreign_keys = ON")  # a message must belong to a case
         db.execute("PRAGMA recursive_triggers = ON")  # so REPLACE counts as a delete too
         db.executescript(TABLES)
-        if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'tickets'").fetchone():
+        if _from_step_1(db):
             with db:
                 db.execute("BEGIN IMMEDIATE")
-                if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'tickets'").fetchone():
+                if _from_step_1(db):  # still, now that it's our turn
+                    for column in ("ndr_id", "failed_at", "started_at"):
+                        db.execute(f"ALTER TABLE cases ADD COLUMN {column} TEXT")
                     db.execute(MOVE_OLD_TICKETS)
                     db.execute("DROP TABLE tickets")
         with db:
             yield db
     finally:
         db.close()
+
+
+def _from_step_1(db):
+    return db.execute("SELECT 1 FROM sqlite_master WHERE name = 'tickets'").fetchone() is not None

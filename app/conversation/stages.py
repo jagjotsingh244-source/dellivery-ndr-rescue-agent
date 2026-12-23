@@ -17,9 +17,14 @@ from app.write_back import right_order, save_first
 
 
 def start(case_id):
-    """The first message."""
+    """The first message. It goes out once, even if two parts of the agent start the same chat."""
     with open_file() as db:
+        db.execute("BEGIN IMMEDIATE")
         case = _find(db, case_id)
+        if case["stage"] != "new":
+            return [m["text"] for m in db.execute("SELECT text FROM messages WHERE case_id = ? ORDER BY id LIMIT 1",
+                                                  [case_id])]
+        db.execute("UPDATE cases SET started_at = ? WHERE id = ?", [india_clock.now().isoformat(), case_id])
         return _offer(db, case, f"Hi! We couldn't deliver your {case['brand']} order. ", "first message")
 
 

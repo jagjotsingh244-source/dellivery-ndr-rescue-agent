@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from app.channels import test_door, web_chat
 from app.conversation import stages
 from app.foundation.keys_and_switches import read_settings
+from app.intake import timer
 from app.ops_console import stand_in as ops_console
 from app.write_back.save_first import unfinished
 
@@ -19,6 +20,8 @@ read_settings()  # stops here if a key is missing
 async def finish_old_work(app):
     """Before the first visitor, note what a restart interrupted. Then finish it on the side."""
     threading.Thread(target=stages.after_restart, args=[unfinished()], daemon=True).start()
+    if read_settings().timer_on:
+        threading.Thread(target=timer.keep_looking, daemon=True).start()
     yield
 
 

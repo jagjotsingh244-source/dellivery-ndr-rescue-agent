@@ -22,7 +22,7 @@ def test_the_app_answers_a_health_check():
         port = s.getsockname()[1]
     server = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port), "--log-level", "error"],
-        cwd=ROOT, env={**os.environ, "TMS_API_KEY": "test-key", "TEST_DOOR": "off"})
+        cwd=ROOT, env={**os.environ, "TMS_API_KEY": "test-key", "TEST_DOOR": "off", "TIMER": "off"})
     try:
         for _ in range(50):
             try:

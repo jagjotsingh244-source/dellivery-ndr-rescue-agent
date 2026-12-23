@@ -7,6 +7,7 @@ from app.timeline.one_file import open_file
 from app.tms_client.right_key import key_for
 
 FAILED = {"awb": "DLV1", "brand": "Wakefit", "reason_code": "CUSTOMER_NOT_REACHABLE", "status": "open",
+          "ndr_id": "NDR1", "attempted_at": "2026-12-22T19:00:00.000Z",
           "customer": {"name": "Asha Test", "phone": "PHONE", "preferred_language": "hinglish"},
           "address": {"line1": "1 Test Road", "city": "Mumbai", "pincode": "400013"}}
 
@@ -24,6 +25,7 @@ def test_saves_the_shipment_reason_brand_and_language(path):
         assert [s["box"] for s in steps(db, "DLV1")] == ["intake"]
     assert (case.awb, case.brand, case.reason, case.language) == (
         "DLV1", "Wakefit", "CUSTOMER_NOT_REACHABLE", "hinglish")
+    assert row["ndr_id"] == "NDR1" and row["failed_at"] == "2026-12-23T00:30:00+05:30"  # India time
     assert row["id"] == case.id and len(case.id) >= 20  # long enough that nobody can guess the chat link
 
 
