@@ -76,6 +76,11 @@ def test_we_cannot_forget_the_customers_details():
         hide("Riya here")  # without them we would miss her name
 
 
+def test_without_the_customers_details_only_safe_words_stay():
+    assert hide("Riya here, 99999 99999, come tomorrow evening!", None) == "[hidden] tomorrow evening!"
+    assert hide("yes", None) == "yes"
+
+
 def test_an_empty_or_very_long_message_is_no_problem():
     assert hide("", RIYA) == ""
     for piece in ("near ", "1, ", "nine ", "- ", "a@", "9 "):

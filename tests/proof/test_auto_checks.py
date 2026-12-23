@@ -10,9 +10,11 @@ BUILT = {(box.stem, name) for box in (ROOT / "docs/map/boxes").glob("*.c4")
 ELSEWHERE = {("foundation", "live_server"): "deploy/ndr-rescue.service",
              ("proof", "fake_tms"): "tests/proof/fake_tms.py",
              ("proof", "full_journey"): "tests/proof/test_full_journey.py",
+             ("proof", "leak_test"): "tests/proof/test_leak_test.py",
              ("proof", "auto_checks"): ".github/workflows/checks.yml"}
-# The full journey goes in through the judges' door, so it is its own shared test.
-SHARED_ALREADY = {("full_journey", "test_door")}
+# The full journey goes in through the judges' door, and the leak test plays chats through the hider and the mask.
+# So they are their own shared tests.
+SHARED_ALREADY = {("full_journey", "test_door"), ("leak_test", "hide_personal_data"), ("leak_test", "mask_saved")}
 
 
 def test_everything_marked_built_has_its_code_and_its_test():

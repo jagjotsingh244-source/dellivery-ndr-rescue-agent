@@ -2,8 +2,25 @@
 model {
   extend rescue.timeline {
     mask_saved = mechanic "Mask before saving" {
-      #step3
+      #step3 #explained #built
       summary "Events and logs never hold a full phone number or address."
+      description '''
+        **What does it do?**
+
+        We must hide the phone number and personal address before writing it in our notebook.
+
+        **Why this way?**
+
+        It can put customer privacy at risk if it gets leaked.
+
+        **How can it fail?**
+
+        I'm still not sure how a code can do it accurately. If it's not sure, it should hide it.
+
+        **What does it need and give?**
+
+        It needs the message. It must hide the phone number and personal address, and the rest of the things should be visible.
+      '''
     }
     event_log = mechanic "Every step, in order" {
       #step1 #explained #built

@@ -48,8 +48,25 @@ model {
       summary "300 samples plus tricky chats: how often it is right and rupees per rescue, for each AI model."
     }
     leak_test = mechanic "Leak test" {
-      #step3
+      #step3 #explained #built
       summary "Fails if a phone number or address reaches the AI or a log."
+      description '''
+        **What does it do?**
+
+        The leak test will look for any phone number and address details which are still visible in the message.
+
+        **Why this way?**
+
+        We need to have a test that can identify that change. It can put customer privacy at risk if it gets leaked.
+
+        **How can it fail?**
+
+        If it finds a leak, then we need to hide that content.
+
+        **What does it need and give?**
+
+        It needs the message. It will look for any phone number and address details which are still visible in the message.
+      '''
     }
     auto_checks = mechanic "Checks on every commit" {
       #step2 #explained #built

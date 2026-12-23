@@ -31,9 +31,11 @@ SAYS_A_NAME = re.compile(rf"(?:\bname is|\bnaam|नाम|பெயர்)\s+({L
 
 
 def hide(text, failed):
-    """The message with private parts covered. `failed` is the failed delivery from the TMS: without it we would
-    miss the customer's own name and unusual addresses."""
+    """The message with private parts covered. `failed` is the failed delivery from the TMS. If it's None, we can't
+    check for the customer's own name and address, so only the words that always stay are left."""
     text = plain(text)
+    if failed is None:
+        return _one_cover(WORD.sub(lambda m: m[0] if m[0].lower() in STAYS else "[hidden]", text))
     names, address = _names(text, failed), _address(text, failed)
     text = EMAIL_OR_UPI.sub("[number]", text)
     text = NUMBER_IN_WORDS.sub(lambda m: "[number]" if re.search(r"[^\W\d]", m[0]) else m[0], text)
@@ -44,8 +46,12 @@ def hide(text, failed):
         if word in STAYS or text[m.start() - 1:m.end() + 1] == "[number]":
             return m[0]
         return "[name]" if word in names else "[address]" if word in address else m[0]
-    text = WORD.sub(cover, text)
-    return re.sub(r"\[(name|address)\](?:[\s,./#-]*\[\1\])+", r"[\1]", text)  # one cover for a whole address
+    return _one_cover(WORD.sub(cover, text))
+
+
+def _one_cover(text):
+    """One cover for a whole address, not one for each word."""
+    return re.sub(r"\[(name|address|hidden)\](?:[^\w\[]*\[\1\])+", r"[\1]", text)
 
 
 def _cover_digits(m):
@@ -56,7 +62,7 @@ def _cover_digits(m):
 
 
 def _names(text, failed):
-    ours = WORD.findall(plain(failed["customer"].get("name") or ""))
+    ours = WORD.findall(plain((failed.get("customer") or {}).get("name") or ""))
     theirs = [m[1] or m[2] for m in SAYS_A_NAME.finditer(text)]
     return {name.lower() for name in ours + theirs if len(name) > 1}
 
@@ -68,9 +74,9 @@ def _address(text, failed):
     for piece in re.split(r"[,;\n।.!?]", text):
         if not ADDRESS_WORDS.isdisjoint(_words(piece)):
             words.update(_words(piece))
-    words.update(w for part in failed["address"].values() for w in _words(part) if len(w) > 2 and w not in TOO_COMMON)
+    words.update(w for part in (failed.get("address") or {}).values() for w in _words(part) if len(w) > 2 and w not in TOO_COMMON)
     return words
 
 
 def _words(text):
-    return [w.lower() for w in WORD.findall(plain(text or ""))]
+    return [w.lower() for w in WORD.findall(plain(str(text or "")))]

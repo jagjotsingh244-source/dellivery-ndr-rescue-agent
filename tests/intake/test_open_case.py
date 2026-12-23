@@ -50,14 +50,14 @@ def test_a_judges_case_remembers_the_judges_key(path):
 
 @pytest.mark.parametrize("answer", [[], [{**FAILED, "awb": "OTHER"}]])
 def test_a_shipment_that_does_not_exist_is_never_made_up(monkeypatch, answer):
-    monkeypatch.setattr(intake, "call", lambda key, method, path: {"data": answer})
+    monkeypatch.setattr(intake, "call", lambda key, method, path, **_: {"data": answer})
     with pytest.raises(intake.NoSuchShipment):
         intake.read_failed_delivery("DLV1", "key")
 
 
 def test_asks_the_tms_for_only_that_shipment(monkeypatch):
     asked = []
-    monkeypatch.setattr(intake, "call", lambda key, method, path: asked.append(path) or {"data": [FAILED]})
+    monkeypatch.setattr(intake, "call", lambda key, method, path, **_: asked.append(path) or {"data": [FAILED]})
     assert intake.read_failed_delivery("DLV1", "key") == FAILED
     with pytest.raises(intake.NoSuchShipment):
         intake.read_failed_delivery("X&page=2", "key")

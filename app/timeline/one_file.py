@@ -50,6 +50,7 @@ def open_file(path=None):
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")  # a message must belong to a case
         db.execute("PRAGMA recursive_triggers = ON")  # so REPLACE counts as a delete too
+        db.execute("PRAGMA secure_delete = ON")  # wiped means overwritten, so an old address can't be dug out of the file
         db.executescript(TABLES)
         if _from_step_1(db):
             with db:

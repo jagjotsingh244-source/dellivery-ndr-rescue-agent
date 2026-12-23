@@ -10,7 +10,7 @@ from app.conversation.suggest_answer import in_words, suggest
 from app.decide.dates_slots import why_not
 from app.foundation import india_clock
 from app.foundation.handover_shapes import Booking, Event, Result, Stop
-from app.timeline import event_log, opt_out_list
+from app.timeline import event_log, mask_saved, opt_out_list
 from app.timeline.one_file import open_file
 from app.understand import stand_in as understand
 from app.understand.stop_check import is_stop
@@ -35,6 +35,7 @@ def reply(case_id, text, do=right_order.do):
     """One message in, the replies out. `do` is Write-back: it returns when the TMS has it, or it has given up."""
     if is_stop(text):  # before anything else, so it works even when the AI is down
         return _stop(case_id, text, do)
+    text = mask_saved.mask(case_id, text)  # from here on, nobody sees the private parts
     now = india_clock.now()
     with open_file() as db:
         case = _find(db, case_id)

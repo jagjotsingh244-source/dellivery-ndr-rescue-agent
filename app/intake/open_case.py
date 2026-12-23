@@ -1,7 +1,7 @@
 """Open a case: save what the chat needs to start. The facts come from the TMS, never from us.
 
-The customer's name, phone and address stay in the TMS. We save only a scrambled label of the phone,
-so a STOP also counts for their next parcel.
+The customer's name, phone and address stay in the TMS and in our memory, never in the file. We save
+only a scrambled label of the phone, so a STOP also counts for their next parcel.
 """
 import secrets
 from datetime import datetime
@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 from app.foundation import india_clock
 from app.foundation.handover_shapes import Case, Event
-from app.timeline import event_log, opt_out_list
+from app.timeline import event_log, mask_saved, opt_out_list
 from app.tms_client.retry import call
 from app.tms_client.right_key import save_judge_key
 
@@ -18,9 +18,9 @@ class NoSuchShipment(Exception):
     """The TMS has no failed delivery with this number."""
 
 
-def read_failed_delivery(awb, key):
+def read_failed_delivery(awb, key, give_up_at=None):
     """Asks for this one shipment only. Reading a whole list would use up the 30 calls a minute."""
-    found = call(key, "GET", "/v1/ndr?awb=" + quote(awb, safe=""))["data"]
+    found = call(key, "GET", "/v1/ndr?awb=" + quote(awb, safe=""), give_up_at=give_up_at)["data"]
     for failed in reversed(found):  # the newest is last
         if failed["awb"] == awb:
             return failed
@@ -37,6 +37,7 @@ def open_case(db, failed, judge_key=None, test=False):
                [case.id, case.awb, case.brand, case.reason, case.language, india_clock.now().isoformat(),
                 failed["ndr_id"], failed_at])
     opt_out_list.remember(db, case.id, opt_out_list.label(failed, judge_key, test))
+    mask_saved.remember(case.id, failed)
     if judge_key:
         save_judge_key(db, case.id, judge_key)
     event_log.save(db, Event(awb=case.awb, box="intake", what="case opened", why=case.reason))
