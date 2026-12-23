@@ -14,6 +14,7 @@ from app.intake.skip_known import only_new
 from app.intake.start_in_time import start_waiting
 from app.timeline.one_file import open_file
 from app.tms_client.all_pages import failed_deliveries
+from app.tms_client.speed_limit import MINUTE
 
 # One look at 2,000 cases takes about 4 minutes. With this pause, a customer waits 13 minutes at worst.
 PAUSE = 5 * 60
@@ -33,6 +34,9 @@ def look():
 
 
 def keep_looking():
+    # After a restart we have forgotten our last minute of calls, but the TMS still counts them. A first look
+    # right away could use up the 30, and a customer who is waiting would get no answer.
+    time.sleep(MINUTE)
     while True:
         for job, name in ((look, "a look at the open list"), (one_reminder.look, "a round of reminders")):
             try:

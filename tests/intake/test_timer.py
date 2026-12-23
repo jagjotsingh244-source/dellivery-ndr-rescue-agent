@@ -35,15 +35,29 @@ def test_when_one_look_fails_the_next_one_still_happens(tms, monkeypatch, caplog
 
     def sleep(seconds):
         pauses.append(seconds)
-        tms.down = False
-        if len(pauses) == 2:
+        if len(pauses) == 2:  # after the first look, which failed
+            tms.down = False
+        if len(pauses) == 3:
             raise Enough
     monkeypatch.setattr(timer, "time", type("Time", (), {"sleep": staticmethod(sleep)}))
     tms.down = True
     with pytest.raises(Enough):
         timer.keep_looking()
-    assert pauses == [timer.PAUSE] * 2 and chats() == [("DLV1", 1)]
+    assert pauses == [speed_limit.MINUTE, timer.PAUSE, timer.PAUSE] and chats() == [("DLV1", 1)]
     assert "failed: TmsSaidNo" in caplog.text and "our-key" not in caplog.text
+
+
+def test_after_a_restart_waiting_customers_go_before_the_first_look(tms, monkeypatch):
+    """The TMS still counts the calls from before the restart, but we have forgotten them."""
+    class Started(BaseException):
+        pass
+
+    def sleep(seconds):
+        assert seconds >= speed_limit.MINUTE and chats() == []  # nothing was read yet
+        raise Started
+    monkeypatch.setattr(timer, "time", type("Time", (), {"sleep": staticmethod(sleep)}))
+    with pytest.raises(Started):
+        timer.keep_looking()
 
 
 def test_even_the_worst_wait_is_under_30_minutes():

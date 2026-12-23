@@ -151,8 +151,12 @@ def test_the_timer_runs_it_even_when_the_tms_is_down(customer, clock, tms, monke
     class Enough(BaseException):
         pass
 
-    def stop(_):
-        raise Enough
+    pauses = []
+
+    def stop(seconds):
+        pauses.append(seconds)
+        if len(pauses) == 2:  # the first is the minute after a start
+            raise Enough
     riya = customer()
     clock.later(hours=1)
     tms.down = True
