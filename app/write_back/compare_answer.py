@@ -2,7 +2,7 @@
 
 When it knows a ticket, it says OK and keeps the old slot. So we look at what it saved.
 """
-from app.foundation.handover_shapes import Address, Booking
+from app.foundation.handover_shapes import Address, Booking, Prepaid, Return
 
 
 def did_it(job, answer):
@@ -13,4 +13,9 @@ def did_it(job, answer):
     if isinstance(job, Address):
         saved = answer.get("address") or {}
         return all(saved.get(name) == value for name, value in job.model_dump(exclude={"awb"}).items())
+    if isinstance(job, Prepaid):
+        return (answer.get("payment_mode") == "PREPAID_PENDING"
+                and str(answer.get("payment_link")).startswith("https://"))
+    if isinstance(job, Return):
+        return answer.get("status") == "RTO_CONFIRMED"
     return answer.get("opted_out") is True

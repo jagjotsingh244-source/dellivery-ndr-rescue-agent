@@ -5,7 +5,7 @@ import pytest
 
 from app.conversation import stages
 from app.foundation import india_clock
-from app.foundation.handover_shapes import Booking, Facts, Result
+from app.foundation.handover_shapes import Booking, Facts, Prepaid, Result
 from app.foundation.india_clock import INDIA
 from app.timeline import mask_saved
 from app.timeline.event_log import steps
@@ -28,7 +28,7 @@ def chat(tmp_path, monkeypatch):
 
     def do(case_id, jobs):
         booked.extend((case_id, job) for job in jobs)
-        return Result(done=True)
+        return Result(done=True, link="https://pay/1" if isinstance(jobs[0], Prepaid) else None)
     return first, booked, lambda text: stages.reply("c1", text, do)
 
 
@@ -148,8 +148,9 @@ def test_a_yes_to_another_question_never_books_a_slot(chat_about, reason):
     first, booked, say = chat_about(reason)
     assert "Shall we come" not in first
     answer = say("yes", "yes")
-    assert booked == [] and answer == "Thank you. Shall we come tomorrow morning? Reply yes to confirm."
-    assert "is booked for" in say("yes", "yes") and booked == [("c1", TOMORROW)]
+    fixed = [("c1", Prepaid(awb="DLV1"))] if reason == "COD_NOT_READY" else []
+    assert booked == fixed and answer.endswith("Shall we come tomorrow morning? Reply yes to confirm.")
+    assert "is booked for" in say("yes", "yes") and booked == [*fixed, ("c1", TOMORROW)]
 
 
 @pytest.mark.parametrize("reason, wants", [("ADDRESS_ISSUE", "no"), ("ADDRESS_ISSUE", "new_address"), ("COD_NOT_READY", "no"),
@@ -157,7 +158,7 @@ def test_a_yes_to_another_question_never_books_a_slot(chat_about, reason):
                                            ("CUSTOMER_REFUSED", "new_slot")])
 def test_other_answers_that_settle_the_question_also_go_on_to_the_slot(chat_about, reason, wants):
     _, booked, say = chat_about(reason)
-    assert "Shall we come" in say("...", wants) and booked == []
+    assert "Shall we come" in say("...", wants) and not any(isinstance(job, Booking) for _, job in booked)
 
 
 def test_an_unclear_answer_repeats_the_question_that_is_open(chat_about):
@@ -214,4 +215,5 @@ def test_yes_tapped_twice_answers_only_the_question_they_saw(chat_about, monkeyp
         say("yes", "yes")  # the first tap is finished while the AI still reads the second one
         return Facts(wants=("yes",)), "read by the AI"
     monkeypatch.setattr(stages.understand, "read", slow)
-    assert "Shall we come" in stages.reply("c1", "yes", lambda _, jobs: booked.extend(jobs))[0] and booked == []
+    assert "Shall we come" in stages.reply("c1", "yes", lambda _, jobs: booked.append(("c1", jobs[0])))[0]
+    assert booked == [("c1", Prepaid(awb="DLV1"))]  # only the first yes did something

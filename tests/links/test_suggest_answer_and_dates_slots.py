@@ -11,4 +11,6 @@ from app.foundation.india_clock import INDIA
 @pytest.mark.parametrize("hours", range(0, 24 * 8, 5))
 def test_whatever_it_suggests_is_allowed(hours):
     now = datetime(2026, 12, 21, tzinfo=INDIA) + timedelta(hours=hours)
-    assert why_not(*suggest(now), now) is None
+    for day in [None, *(now.date() + timedelta(days=n) for n in range(8))]:
+        for slot in (None, "morning", "afternoon", "evening"):
+            assert why_not(*suggest(now, day, slot), now) is None

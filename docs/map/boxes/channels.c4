@@ -44,8 +44,25 @@ model {
       '''
     }
     one_at_a_time = mechanic "One message at a time" {
-      #step4
+      #step4 #explained #built
       summary "Ignores a copy, finishes the work, then replies."
+      description '''
+        **What does it do?**
+
+        Tapping send twice will also not create any problem, because the request will remain the same. Only after the confirmation from the TMS can we reply that it's booked.
+
+        **Why this way?**
+
+        We will not tell the customer until it's confirmed, because it doesn't tell us whether the evening slot is booked or not.
+
+        **How can it fail?**
+
+        With a new number, two deliveries can happen, and the same number will prevent it.
+
+        **What does it need and give?**
+
+        Everything will be saved on our server side. We will not tell the customer until it's confirmed.
+      '''
     }
     voice_call = mechanic "Voice call" {
       #step5

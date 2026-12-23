@@ -34,7 +34,7 @@ def test_what_the_brand_does_not_allow_is_taken_out_and_the_rest_still_counts(st
 
 
 def test_we_never_offer_what_the_brand_does_not_allow(strict):
-    assert may_ask("pay_online", "Strict") == "slot"
+    assert may_ask("pay_online", "Strict") == may_ask("return", "Strict") == "slot"
 
 
 def test_a_new_slot_is_always_allowed(monkeypatch):

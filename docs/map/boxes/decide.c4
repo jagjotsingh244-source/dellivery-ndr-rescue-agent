@@ -44,11 +44,28 @@ model {
       '''
     }
     pincode_first = mechanic "Pincode check first" {
-      #step4
+      #step4 #explained
       summary "Asks the TMS if the area is served before saving an address, and works out the city."
+      description '''
+        **What does it do?**
+
+        If the pin code isn't serviceable, we can just say straight away that we can't serve this pin code. Just enter a pin code that we can serve.
+
+        **Why this way?**
+
+        We cannot send the parcel to this pin code, so we can just tell it straight.
+
+        **How can it fail?**
+
+        Even if it still does that, we can just say: if you want to just return it, or just want to try some new pin code.
+
+        **What does it need and give?**
+
+        It needs the pin code. We can just say straight away that we can't serve this pin code, or then choose the slot.
+      '''
     }
     returns = mechanic "Returns" {
-      #step4
+      #step4 #explained #built
       summary "If they don't want it, ask once, then mark it as a return. Nothing can be booked after that."
       description '''
         **What does it do?**
@@ -58,11 +75,36 @@ model {
         **Why this way?**
 
         If the customer said "no, my brother ordered it", then we can just ask for the new slot.
+
+        **How can it fail?**
+
+        If the parcel is already on the way back to us, we cannot change it. So we will just say to Meena that it's not possible. Reorder it.
+
+        **What does it need and give?**
+
+        We will again confirm it. We cannot mark the parcel as a return if someone is angry.
       '''
     }
     slot_after_fix = mechanic "A fix still needs a slot" {
-      #step4
+      #step4 #explained #built
       summary "A new address or a switch to prepaid leaves no delivery date, so ask for one. Prepaid also sends the payment link."
+      description '''
+        **What does it do?**
+
+        If Riya's address is wrong, we can ask for another new address, then choose the slot, and we will ask Arjun to pay online and then book a new slot.
+
+        **Why this way?**
+
+        It should be a fixed workflow in the code.
+
+        **How can it fail?**
+
+        It will create problems if we just take the payment and never ask for the slot.
+
+        **What does it need and give?**
+
+        We can first take the payment and then book the slot.
+      '''
     }
     no_promises = mechanic "Never promise money" {
       #step4 #explained #built

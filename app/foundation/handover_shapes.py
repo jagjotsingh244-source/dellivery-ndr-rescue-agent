@@ -16,6 +16,7 @@ Want = Literal["yes", "no", "still_wants", "new_slot", "new_address", "prepaid",
 Language = Literal["en", "hinglish", "hi", "ta"]
 Reason = Literal["ADDRESS_ISSUE", "CUSTOMER_NOT_REACHABLE", "CUSTOMER_REFUSED",
                  "FUTURE_DELIVERY_REQUESTED", "COD_NOT_READY"]
+Question = Literal["slot", "address", "pay_online", "want_it", "return"]
 Box = Literal["channels", "intake", "conversation", "understand", "decide",
               "write_back", "tms_client", "timeline", "ops_console"]
 
@@ -41,6 +42,13 @@ class Facts(Shape):
     slot: Slot | None = None
 
 
+class Step(Shape):
+    """Decide to Conversation: the next step. Something to do in the TMS, or a question to ask, or neither."""
+    do: Literal["prepaid", "return"] | None = None
+    ask: Question | None = None
+    lead: Text | None = None  # the name of the sentence that comes first
+
+
 class Booking(Shape):
     """Conversation to Write-back: one confirmed decision."""
     awb: Text
@@ -57,6 +65,16 @@ class Address(Shape):
     pincode: Text
 
 
+class Prepaid(Shape):
+    """Conversation to Write-back: the customer wants to pay online instead of cash."""
+    awb: Text
+
+
+class Return(Shape):
+    """Conversation to Write-back: the customer said yes to sending the parcel back."""
+    awb: Text
+
+
 class Stop(Shape):
     """Conversation to Write-back: the customer wants no more messages."""
     awb: Text
@@ -66,6 +84,7 @@ class Result(Shape):
     """Write-back to Conversation: done, or the reason a person has to look at it."""
     done: bool
     reason: Text | None = None
+    link: Text | None = None  # the TMS's own payment link, after a switch to prepaid
 
 
 class Event(Shape):

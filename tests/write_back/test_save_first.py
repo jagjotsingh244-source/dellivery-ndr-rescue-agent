@@ -5,6 +5,7 @@ from datetime import timedelta
 import pytest
 
 from app.conversation import stages
+from app.foundation.handover_shapes import Prepaid, Return
 from app.timeline.event_log import steps
 from app.timeline.one_file import open_file
 from app.write_back import right_order, save_first
@@ -87,3 +88,24 @@ def test_the_new_release_keeps_the_tickets_of_step_1(tmp_path):
         with open_file(path) as db:
             assert [tuple(r) for r in db.execute("SELECT ticket, state FROM writes")][0] == ("t-a", "done")
             assert ticket_for(db, "b", "reattempt", {"date": "2026-12-24", "slot": "evening"}) == "t-b"
+
+
+@pytest.mark.parametrize("when", ["before", "after"])
+@pytest.mark.parametrize("job, event, says", [(Prepaid(awb="DLV1"), "PAYMENT_LINK_SENT", "https://pay"),
+                                              (Return(awb="DLV1"), "RTO_CONFIRMED", "back to the seller")])
+def test_a_switch_and_a_return_also_survive_a_restart(tms, jobs, power_cut, job, event, says, when):
+    power_cut(when, "c1", [job])
+    stages.after_restart(save_first.unfinished())
+    assert [step["event"] for step in tms.shipments["DLV1"]["timeline"]] == [event]  # done once
+    with open_file() as db:
+        assert says in db.execute("SELECT text FROM messages").fetchone()["text"]
+    assert save_first.unfinished() == {}
+
+
+def test_a_booking_from_before_the_return_is_never_sent(tms, jobs, power_cut):
+    power_cut("before", "c1", [jobs["morning"]])
+    power_cut("before", "c1", [Return(awb="DLV1")])
+    stages.after_restart(save_first.unfinished())
+    assert tms.bookings == [] and tms.shipments["DLV1"]["status"] == "RTO_CONFIRMED"
+    assert {w["action"]: w["reason"] for w in writes()} == {"reattempt": "going_back", "rto": None}
+    assert save_first.unfinished() == {}

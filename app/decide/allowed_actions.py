@@ -8,7 +8,7 @@ from app.foundation.brand_settings import for_brand
 # What the customer wants -> the action it needs. Anything else, such as "yes", needs none.
 NEEDS = {"new_address": "new_address", "prepaid": "pay_online", "return": "return", "never_ordered": "return"}
 # The questions we can start with -> the action a "yes" leads to.
-LEADS_TO = {"address": "new_address", "pay_online": "pay_online"}
+LEADS_TO = {"address": "new_address", "pay_online": "pay_online", "return": "return"}
 
 
 def may_ask(question, brand):

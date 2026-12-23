@@ -64,6 +64,6 @@ def test_a_file_from_before_step_4_gets_the_new_column_and_keeps_its_chats(tmp_p
 
     def look(_):
         with open_file(path) as db:
-            return tuple(db.execute("SELECT stage, offer_day, started_at, question FROM cases").fetchone())
+            return tuple(db.execute("SELECT stage, offer_day, started_at, question, wish_day FROM cases").fetchone())
     with ThreadPoolExecutor(8) as pool:  # many visitors at once, right after the release
-        assert set(pool.map(look, range(20))) == {("offered", "2026-12-24", "now", None)}
+        assert set(pool.map(look, range(20))) == {("offered", "2026-12-24", "now", None, None)}

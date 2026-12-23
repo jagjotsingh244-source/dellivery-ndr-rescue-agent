@@ -1,6 +1,7 @@
 """Compare the answer: OK only counts when the TMS saved what we asked for."""
 import pytest
 
+from app.foundation.handover_shapes import Prepaid, Return
 from app.write_back import right_order, save_first
 from app.write_back.compare_answer import did_it
 from tests.write_back.save_first import writes
@@ -32,3 +33,12 @@ def test_if_it_never_does_what_we_ask_a_person_gets_it(tms, jobs, monkeypatch):
     result = right_order.do("c1", [jobs["evening"]])
     assert result.reason == "tms_did_something_else" and len(calls) == 2  # one new ticket, then stop
     assert [w["state"] for w in writes()] == ["gave_up", "gave_up"]
+
+
+def test_prepaid_needs_the_link_and_a_return_needs_the_status():
+    link = {"awb": "DLV1", "payment_mode": "PREPAID_PENDING", "payment_link": "https://pay/1"}
+    assert did_it(Prepaid(awb="DLV1"), link)
+    assert not did_it(Prepaid(awb="DLV1"), {**link, "payment_link": None})
+    assert not did_it(Prepaid(awb="DLV1"), {**link, "payment_mode": "COD"})
+    assert did_it(Return(awb="DLV1"), {"awb": "DLV1", "status": "RTO_CONFIRMED"})
+    assert not did_it(Return(awb="DLV1"), {"awb": "DLV1", "status": "NDR"})

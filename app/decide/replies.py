@@ -1,7 +1,7 @@
 """Approved replies: every sentence the agent can say is in this table. The AI never writes to a customer.
 
-Code picks a sentence by its name and the customer's language. Only the brand and the delivery time are filled in,
-so a private detail or a promise can't slip in. A new sentence is added here, in all four languages.
+Code picks a sentence by its name and the customer's language. Only the brand, the delivery time and the
+TMS's own payment link are filled in, so a private detail or a promise can't slip in. A new sentence is added here, in all four languages.
 A name that ends in "_friendly" is the same sentence for a brand with a friendly tone.
 """
 SENTENCES = {
@@ -59,6 +59,12 @@ SENTENCES = {
         "hi": "क्या आपको पार्सल अब भी चाहिए?",
         "ta": "உங்களுக்குப் பார்சல் இன்னும் வேண்டுமா?"},
 
+    "ask_return": {
+        "en": "Shall we send the parcel back to the seller? Reply yes to confirm.",
+        "hinglish": "Kya hum parcel seller ko wapas bhej dein? Confirm karne ke liye haan likhein.",
+        "hi": "क्या हम पार्सल विक्रेता को लौटा दें? पक्का करने के लिए हाँ लिखें।",
+        "ta": "பார்சலை விற்பனையாளருக்குத் திருப்பி அனுப்பலாமா? உறுதி செய்ய ஆம் என்று அனுப்புங்கள்."},
+
     # What we say before a question.
     "thanks": {"en": "Thank you.", "hinglish": "Shukriya.", "hi": "धन्यवाद।", "ta": "நன்றி."},
     "thanks_friendly": {"en": "Great, thanks!", "hinglish": "Badhiya, shukriya!", "hi": "बढ़िया, धन्यवाद!", "ta": "அருமை, நன்றி!"},
@@ -77,6 +83,37 @@ SENTENCES = {
         "hinglish": "Maaf kijiye, is order ke liye yeh possible nahi hai.",
         "hi": "माफ़ कीजिए, इस ऑर्डर के लिए यह संभव नहीं है।",
         "ta": "மன்னிக்கவும், இந்த ஆர்டருக்கு அது முடியாது."},
+    "other_time": {"en": "No problem.", "hinglish": "Koi baat nahi.", "hi": "कोई बात नहीं।", "ta": "பரவாயில்லை."},
+    "off_topic": {
+        "en": "Good question, but we can only help with your delivery here.",
+        "hinglish": "Achha sawaal hai, par hum yahan sirf aapki delivery mein madad kar sakte hain.",
+        "hi": "अच्छा सवाल है, पर हम यहाँ केवल आपकी डिलीवरी में मदद कर सकते हैं।",
+        "ta": "நல்ல கேள்வி, ஆனால் இங்கே உங்கள் டெலிவரிக்கு மட்டுமே எங்களால் உதவ முடியும்."},
+    "upset": {
+        "en": "We're sorry for the trouble. If you like, a person from our team can help you.",
+        "hinglish": "Takleef ke liye maaf kijiye. Aap chahein toh hamari team ka koi vyakti aapki madad kar sakta hai.",
+        "hi": "परेशानी के लिए माफ़ कीजिए। आप चाहें तो हमारी टीम का कोई व्यक्ति आपकी मदद कर सकता है।",
+        "ta": "சிரமத்திற்கு மன்னிக்கவும். நீங்கள் விரும்பினால், எங்கள் குழுவில் ஒருவர் உங்களுக்கு உதவுவார்."},
+    "already_prepaid": {
+        "en": "We've already sent you the link to pay online.",
+        "hinglish": "Online payment ka link hum pehle hi bhej chuke hain.",
+        "hi": "ऑनलाइन भुगतान का लिंक हम पहले ही भेज चुके हैं।",
+        "ta": "ஆன்லைனில் செலுத்தும் இணைப்பை ஏற்கனவே அனுப்பிவிட்டோம்."},
+    "pay_link": {
+        "en": "You can pay online here: {link}",
+        "hinglish": "Aap yahan online payment kar sakte hain: {link}",
+        "hi": "आप यहाँ ऑनलाइन भुगतान कर सकते हैं: {link}",
+        "ta": "நீங்கள் இங்கே ஆன்லைனில் செலுத்தலாம்: {link}"},
+    "slot_sunday": {
+        "en": "Sorry, we don't deliver on Sundays.",
+        "hinglish": "Maaf kijiye, hum Sunday ko delivery nahi karte.",
+        "hi": "माफ़ कीजिए, हम रविवार को डिलीवरी नहीं करते।",
+        "ta": "மன்னிக்கவும், ஞாயிற்றுக்கிழமைகளில் நாங்கள் டெலிவரி செய்வதில்லை."},
+    "slot_too_far": {
+        "en": "Sorry, we can only come within the next 3 days.",
+        "hinglish": "Maaf kijiye, hum sirf agle 3 din mein aa sakte hain.",
+        "hi": "माफ़ कीजिए, हम केवल अगले 3 दिनों में आ सकते हैं।",
+        "ta": "மன்னிக்கவும், அடுத்த 3 நாட்களுக்குள் மட்டுமே எங்களால் வர முடியும்."},
     "slot_gone": {
         "en": "Sorry, that time is no longer available.",
         "hinglish": "Maaf kijiye, woh time ab available nahi hai.",
@@ -99,6 +136,26 @@ SENTENCES = {
         "hinglish": "Aapki delivery pehle se {when} ke liye book hai.",
         "hi": "आपकी डिलीवरी पहले से {when} के लिए बुक है।",
         "ta": "உங்கள் டெலிவரி ஏற்கனவே {when} நேரத்திற்குப் பதிவு செய்யப்பட்டுள்ளது."},
+    "returned": {
+        "en": "Okay. We're sending the parcel back to the seller.",
+        "hinglish": "Theek hai. Hum parcel seller ko wapas bhej rahe hain.",
+        "hi": "ठीक है। हम पार्सल विक्रेता को लौटा रहे हैं।",
+        "ta": "சரி. பார்சலை விற்பனையாளருக்குத் திருப்பி அனுப்புகிறோம்."},
+    "already_returned": {
+        "en": "This parcel is already going back to the seller, so we can't change it any more. You can order it again.",
+        "hinglish": "Yeh parcel ab seller ko wapas ja raha hai, isliye ab hum kuch badal nahi sakte. Aap ise dobara order kar sakte hain.",
+        "hi": "यह पार्सल अब विक्रेता के पास लौट रहा है, इसलिए अब हम कुछ बदल नहीं सकते। आप इसे दोबारा ऑर्डर कर सकते हैं।",
+        "ta": "இந்தப் பார்சல் விற்பனையாளருக்குத் திருப்பி அனுப்பப்படுகிறது, அதனால் இனி எதையும் மாற்ற முடியாது. நீங்கள் மீண்டும் ஆர்டர் செய்யலாம்."},
+    "goodbye": {
+        "en": "We're sorry again. We won't ask any more. If you want the parcel, just write to us here.",
+        "hinglish": "Ek baar phir maaf kijiye. Hum ab aur nahi poochhenge. Parcel chahiye ho, toh yahin likh dein.",
+        "hi": "एक बार फिर माफ़ कीजिए। हम अब और नहीं पूछेंगे। पार्सल चाहिए हो, तो यहीं लिख दें।",
+        "ta": "மீண்டும் மன்னிக்கவும். இனி நாங்கள் கேட்க மாட்டோம். பார்சல் வேண்டும் என்றால், இங்கேயே எழுதுங்கள்."},
+    "not_done": {
+        "en": "Sorry, I couldn't do that just now. I've asked our team to check it for you.",
+        "hinglish": "Maaf kijiye, yeh abhi nahi ho paya. Humne apni team ko ise check karne ke liye kaha hai.",
+        "hi": "माफ़ कीजिए, यह अभी नहीं हो पाया। हमने अपनी टीम को इसे देखने के लिए कहा है।",
+        "ta": "மன்னிக்கவும், அதை இப்போது செய்ய முடியவில்லை. இதைச் சரிபார்க்க எங்கள் குழுவிடம் சொல்லியுள்ளோம்."},
     "not_confirmed": {
         "en": "Sorry, I couldn't confirm your delivery slot. I've asked our team to check it for you.",
         "hinglish": "Maaf kijiye, aapka delivery slot confirm nahi ho paya. Humne apni team ko ise check karne ke liye kaha hai.",
@@ -149,6 +206,10 @@ SLOTS = {"en": {"morning": "morning", "afternoon": "afternoon", "evening": "even
 def say(name, language, tone="polite", **blanks):
     """If there is no version in the brand's tone, everybody gets the usual one."""
     return SENTENCES.get(f"{name}_{tone}", SENTENCES[name])[language].format(**blanks)
+
+
+# Why we offer another time than the one they named.
+FOR_TIME = {"sunday": "slot_sunday", "too_far": "slot_too_far", "already_passed": "slot_gone"}
 
 
 def for_no(reason):

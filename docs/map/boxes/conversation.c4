@@ -65,23 +65,91 @@ model {
       '''
     }
     two_requests = mechanic "Two requests in one message" {
-      #step4
+      #step4 #explained #built
       summary "'I'll pay online, bring it tomorrow' is two jobs. Does both."
+      description '''
+        **What does it do?**
+
+        We can first take the payment and then book the slot. And if we didn't, it will still create problems.
+
+        **Why this way?**
+
+        "Bring it tomorrow evening" is really a booking, so we must not ignore it. It should be a fixed workflow in the code.
+
+        **How can it fail?**
+
+        It will create problems if we just take the payment and never ask for the slot.
+
+        **What does it need and give?**
+
+        We will ask Arjun to pay online and then book a new slot.
+      '''
     }
     read_back = mechanic "Read back, then write" {
-      #step4
+      #step4 #explained
       summary "Repeats the whole decision. Nothing is written until the customer says yes."
+      description '''
+        **What does it do?**
+
+        We must confirm by sending the instructions again to the customer. Like, are you sure you want to book the tomorrow evening slot?
+
+        **Why this way?**
+
+        The AI can sometimes miss it, and the TMS will always accept that, so our code should prevent it from happening.
+
+        **How can it fail?**
+
+        The AI can sometimes miss it, and the TMS will always accept that.
+
+        **What does it need and give?**
+
+        We must confirm by sending the instructions again to the customer. The customer can just answer with a yes.
+      '''
     }
     change_of_mind = mechanic "Change of mind" {
-      #step4
+      #step4 #explained
       summary "A new wish after a booking counts as a new decision."
+      description '''
+        **What does it do?**
+
+        We will use a new ticket number because the decision is new.
+
+        **Why this way?**
+
+        The TMS is not updating the slot if we send the same ticket again with a new slot.
+
+        **How can it fail?**
+
+        The TMS is not updating the slot if we send the same ticket again with a new slot.
+
+        **What does it need and give?**
+
+        We must confirm by sending the instructions again to the customer. We will use a new ticket number because the decision is new.
+      '''
     }
     one_reminder = mechanic "One reminder" {
-      #step4
+      #step4 #explained
       summary "No reply: remind once, then pass the case to the desk."
+      description '''
+        **What does it do?**
+
+        If Riya never answers our first message, we can send a new message again, and then we will stop.
+
+        **Why this way?**
+
+        We can send a new message again, and then we will stop. It will send to the desk so a human can review it.
+
+        **How can it fail?**
+
+        If Riya never answers our first message, it will send to the desk so a human can review it.
+
+        **What does it need and give?**
+
+        We can send a new message again, and then we will stop.
+      '''
     }
     stay_polite = mechanic "Stay on track, or close politely" {
-      #step4
+      #step4 #explained #built
       summary "Off-topic: back to the delivery. Abuse: no argument, share the desk contact, write nothing."
       description '''
         **What does it do?**
@@ -91,11 +159,36 @@ model {
         **Why this way?**
 
         "Bring it tomorrow evening" is really a booking, so we must not ignore it.
+
+        **How can it fail?**
+
+        We cannot mark the parcel as a return if someone is angry.
+
+        **What does it need and give?**
+
+        We must just ask him if you want it or you don't want it, something like it.
       '''
     }
     hand_over = mechanic "Hand over to a person" {
-      #step4
+      #step4 #explained
       summary "The desk can take any chat. The agent stays silent until they hand it back."
+      description '''
+        **What does it do?**
+
+        Agent should just not send any message. A human can take over from the console.
+
+        **Why this way?**
+
+        If the AI is down, it will send to the desk so a human can review it.
+
+        **How can it fail?**
+
+        If the AI is down, the human review from the panel can take over. Agent should just not send any message.
+
+        **What does it need and give?**
+
+        A human can take over from the console. Agent should just not send any message.
+      '''
     }
 
     opening -[next]-> stages "starts the chat"

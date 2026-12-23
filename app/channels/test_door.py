@@ -5,6 +5,7 @@ The key they send is used for that one chat, and is never shown or logged.
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from app.channels import one_at_a_time
 from app.channels.web_chat import Message
 from app.conversation import stages
 from app.foundation.keys_and_switches import read_settings
@@ -49,7 +50,7 @@ def start(request: Start):
 def message(conversation_id: str, message: Message):
     """Answers only when the TMS has the booking, because their script checks the TMS right after."""
     try:
-        return {"messages": _texts(stages.reply(conversation_id, message.text))}
+        return {"messages": _texts(one_at_a_time.reply(conversation_id, message.text))}
     except LookupError:
         raise HTTPException(404, "No such conversation.") from None
 

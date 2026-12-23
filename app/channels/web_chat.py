@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, StringConstraints
 
-from app.conversation import stages
+from app.channels import one_at_a_time
 from app.timeline.one_file import open_file
 
 PAGE = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
@@ -37,7 +37,7 @@ def messages(case_id: str):
 def send(case_id: str, message: Message):
     """Answers only when the work is finished, so "booked" is never said too early."""
     _check(case_id)
-    return {"messages": [{"text": text} for text in stages.reply(case_id, message.text)]}
+    return {"messages": [{"text": text} for text in one_at_a_time.reply(case_id, message.text)]}
 
 
 def _check(case_id):
