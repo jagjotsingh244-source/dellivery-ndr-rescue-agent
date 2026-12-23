@@ -28,6 +28,43 @@ def test_a_whole_chat_books_once_with_the_judges_key(site, pretend_tms):
     assert pretend_tms.keys == {"Bearer judge-key"}  # ours was never used
 
 
+def test_the_runner_marks_a_whole_chat_by_what_the_tms_ended_up_with():
+    from tests.proof.full_journey import End, Journey, play_all  # here, because the live server has no tests folder
+    yes = [("yes", ("yes",))]
+    good, wrong = End(slot=(1, "morning")), End(slot=(2, "evening"))
+    right, booked_wrong, not_returned = play_all([Journey("a", yes * 2, good), Journey("b", yes, wrong),
+                                                  Journey("c", yes, End(returned=True))]).problems
+    assert right == []
+    assert booked_wrong == ["the slot is (1, 'morning'), not (2, 'evening')"]
+    assert not_returned == ["the slot is (1, 'morning'), not None", "it is not returned"]
+
+
+def test_the_runner_expects_silence_after_a_stop():
+    from tests.proof.full_journey import End, Journey, play_all
+    stop = Journey("a", [("STOP", ("stop",)), ("yes", ("yes",))], End(stopped=True))
+    assert play_all([stop, stop._replace(end=End())]).problems == [[], ["it is stopped", "message 1 got no reply",
+                                                                       "message 2 got no reply"]]
+
+
+def test_the_runner_moves_the_clock_for_the_whole_chat():
+    from tests.proof.full_journey import SATURDAY, End, Journey, play_all
+    monday = Journey("a", [("yes", ("yes",))], End(slot=(2, "morning")), now=SATURDAY)
+    assert play_all([monday]).problems == [[]]
+
+
+def test_the_runner_never_calls_the_real_ai_past_its_money_limit(monkeypatch):
+    from tests.proof import full_journey
+    monkeypatch.setattr(full_journey, "LIMIT", 0.01)
+    calls = []
+
+    def paid(model, body):
+        calls.append(model)
+        return {"candidates": [{"content": {"parts": [{"text": '{"wants": ["unclear"]}'}]}, "finishReason": "STOP"}],
+                "usageMetadata": {"promptTokenCount": 1000}}  # 0.025 rupees
+    played = full_journey.play_all([full_journey.Journey("a", [("hm", ())] * 5, full_journey.End())], paid)
+    assert len(calls) == 1 and played.rupees == 0.025
+
+
 def live(base):
     """The same chat through the real website, domain provider, server and TMS."""
     from app.foundation.keys_and_switches import read_settings

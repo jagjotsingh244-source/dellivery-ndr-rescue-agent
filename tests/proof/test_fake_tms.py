@@ -32,6 +32,9 @@ def same_as_the_real_one(base, key):
                 with urllib.request.urlopen(request, timeout=20) as r:
                     return r.status, json.load(r)
             except urllib.error.HTTPError as r:
+                if r.code == 429:
+                    time.sleep(int(r.headers["Retry-After"]))
+                    continue
                 if r.code < 500:
                     return r.code, json.load(r)["error"]["code"]
                 time.sleep(0.5)
@@ -70,6 +73,23 @@ def same_as_the_real_one(base, key):
     assert answer["next_attempt"] == {"date": day, "slot": "evening"} and booked() == 2
     assert ask("POST", shipment + "/opt-out", {}, "t8")[1]["opted_out"] is True
     assert ask("POST", book, {"date": day, "slot": "morning"}, "t9") == (409, "OPTED_OUT")
+
+    def new_shipment(reason):
+        return "/v1/shipments/" + ask("POST", "/v1/sandbox/ndr", {**fresh, "reason_code": reason})[1]["awb"]
+    # The trap: a switch to prepaid or a new address leaves the case open, with no delivery date.
+    unpaid = new_shipment("COD_NOT_READY")
+    status, answer = ask("POST", unpaid + "/payment-mode", {"mode": "prepaid"}, "t10")
+    assert status == 200 and answer["payment_mode"] == "PREPAID_PENDING" and answer["payment_link"].startswith("https://")
+    assert (answer["status"], answer["next_attempt"]) == ("NDR", None)
+    status, answer = ask("POST", unpaid + "/address", good, "t11")
+    assert status == 200 and (answer["status"], answer["next_attempt"]) == ("NDR", None)
+    # The trap: after a return it still accepts a booking, so our own code has to refuse it.
+    refused = new_shipment("CUSTOMER_REFUSED")
+    status, answer = ask("POST", refused + "/rto", {"reason": "customer refused"}, "t12")
+    assert status == 200 and (answer["status"], answer["next_attempt"]) == ("RTO_CONFIRMED", None)
+    assert ask("POST", refused + "/reattempt", {"date": day, "slot": "morning"}, "t13")[1]["status"] == "REATTEMPT_SCHEDULED"
+    assert ask("POST", refused + "/rto", {"reason": "customer refused"}, "t12")[1]["status"] == "RTO_CONFIRMED"  # the old answer
+    assert [step["event"] for step in ask("GET", refused)[1]["timeline"]][-2:] == ["RTO_CONFIRMED", "REATTEMPT_SCHEDULED"]
 
 
 @pytest.fixture

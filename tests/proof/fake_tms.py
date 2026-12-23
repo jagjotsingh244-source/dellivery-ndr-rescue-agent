@@ -2,7 +2,7 @@
 
 The real one lost no answer in 60 writes, so it can't show us that our retries are safe.
 test_fake_tms.py asks both the same questions, so the copy can't quietly drift away from the real one.
-Not copied yet, because nothing uses them: payment-mode, rto and webhooks.
+Not copied, because nothing uses them: webhooks.
 """
 import json
 import random
@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 SERVED = {"400013", "560034"}
+INDIA = timezone(timedelta(hours=5, minutes=30))
 
 
 class No(Exception):
@@ -29,6 +30,8 @@ class FakeTms:
         self.error_rate = 0.0  # the same two, by chance
         self.lost_rate = 0.0
         self.calls_a_minute = 30
+        self.now = lambda: datetime.now(INDIA)  # full_journey.py sets a fixed day
+        self.served = set(SERVED)
         self.keys = set()      # every key we were called with
         self.bookings = []     # every booking made, as (shipment, date, slot)
         self.shipments, self.failures = {}, []
@@ -40,7 +43,7 @@ class FakeTms:
         address = {"line1": "1 Test Road", "city": "Mumbai", "pincode": "400013"}
         failure = {"ndr_id": f"NDR{len(self.failures):05}", "awb": awb, "brand": "Plum", "reason_code": reason,
                    "courier_remark": "test", "attempt_no": 1,
-                   "attempted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                   "attempted_at": self.now().isoformat(timespec="seconds"),
                    "payment_mode": "COD", "cod_amount": 499, "address": address, "items": [],
                    "customer": {"name": name, "phone": "PHONE", "preferred_language": language}}
         self.failures.append(failure)
@@ -87,7 +90,7 @@ class FakeTms:
         if method == "GET" and parts == ["ndr"]:
             return 200, self._list({name: values[0] for name, values in parse_qs(url.query).items()})
         if method == "GET" and parts[0] == "pincodes":
-            return 200, {"pincode": parts[1], "valid": _six_digits(parts[1]), "serviceable": parts[1] in SERVED}
+            return 200, {"pincode": parts[1], "valid": _six_digits(parts[1]), "serviceable": parts[1] in self.served}
         if method == "POST" and parts == ["sandbox", "ndr"]:
             return 201, self.add(None, body["reason_code"], body["language"], body["customer_name"])
         if parts[0] != "shipments":
@@ -99,7 +102,8 @@ class FakeTms:
             return 200, shipment
         if ticket and (key, ticket) in self._answers:
             return 200, self._answers[key, ticket]  # seen before: the old answer, and nothing changes
-        action = {"reattempt": self._reattempt, "address": self._address, "opt-out": self._opt_out}.get(parts[2])
+        action = {"reattempt": self._reattempt, "address": self._address, "payment-mode": self._prepaid,
+                  "rto": self._return, "opt-out": self._opt_out}.get(parts[2])
         if action is None:
             raise No(404, "NOT_FOUND", "Unknown action")
         if shipment["opted_out"]:
@@ -121,7 +125,7 @@ class FakeTms:
                 "next_page": page + 1 if page * size < len(found) else None}
 
     def _reattempt(self, shipment, body):
-        today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+        today = self.now().date()
         first, last = today.isoformat(), (today + timedelta(days=3)).isoformat()
         day = str(body.get("date"))
         if not first <= day <= last or date.fromisoformat(day).weekday() == 6:
@@ -137,10 +141,23 @@ class FakeTms:
             raise No(422, "BAD_ADDRESS", "line1 is required")
         if not _six_digits(str(body.get("pincode"))):
             raise No(422, "BAD_PINCODE", "pincode must be 6 digits")
-        if body["pincode"] not in SERVED:
+        if body["pincode"] not in self.served:
             raise No(422, "NOT_SERVICEABLE", "We do not deliver to this pincode")
         shipment["address"] = {name: body[name] for name in ("line1", "landmark", "city", "pincode") if name in body}
         shipment["timeline"].append({"event": "ADDRESS_UPDATED", "detail": body["pincode"]})
+
+    def _prepaid(self, shipment, body):
+        """The case stays open, with no delivery date. The customer pays with the link."""
+        if body.get("mode") != "prepaid":
+            raise No(422, "BAD_MODE", "mode must be prepaid")  # a guess: we never asked the real one this
+        link = "https://pay.dellivery.example/" + shipment["awb"]
+        shipment.update(payment_mode="PREPAID_PENDING", payment_link=link)
+        shipment["timeline"].append({"event": "PAYMENT_LINK_SENT", "detail": link})
+
+    def _return(self, shipment, body):
+        """Back to the seller. The real one still accepts a booking after this, so this one does too."""
+        shipment.update(status="RTO_CONFIRMED")
+        shipment["timeline"].append({"event": "RTO_CONFIRMED", "detail": body.get("reason", "")})
 
     def _opt_out(self, shipment, body):
         shipment["opted_out"] = True
