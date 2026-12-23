@@ -55,4 +55,4 @@ def test_empty_and_huge_messages_are_refused(site, chat, text):
 
 def test_the_private_links_are_not_on_the_public_page(site, chat):
     page = site("/")[1]
-    assert "DLV1" in page and chat.split("/")[2] not in page
+    assert "DLVF" in page and chat.split("/")[2] not in page

@@ -2,8 +2,25 @@
 model {
   extend rescue.proof {
     fake_tms = mechanic "Fake TMS" {
-      #step2
+      #step2 #explained #built
       summary "Loses answers and throws errors on purpose. In 60 writes, the real one never lost an answer."
+      description '''
+        **What does it do?**
+
+        It mimics the real TMS and creates the failure scenarios that the real TMS can have.
+
+        **Why this way?**
+
+        We made a fake TMS so we can test if our agent is doing things correctly.
+
+        **How can it fail?**
+
+        If it doesn't mimic the real TMS, our tests can't show if the agent is doing things correctly. When it goes live, the agent will use the TMS provided by the company.
+
+        **What does it need and give?**
+
+        It needs the failure scenarios of the real TMS. It gives us a place to test our agent.
+      '''
     }
     full_journey = mechanic "Full journeys" {
       #step1 #explained #built
