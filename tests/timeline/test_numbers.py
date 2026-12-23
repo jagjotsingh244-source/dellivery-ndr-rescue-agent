@@ -12,7 +12,7 @@ def count(kind="real"):
 
 
 def test_with_no_chats_there_are_no_percentages_to_show(tms):
-    assert count() == {"contacted": 0, "resolved": 0, "rescued": 0, "rescued_percent": None,
+    assert count() == {"contacted": 0, "replied": 0, "resolved": 0, "rescued": 0, "rescued_percent": None,
                        "minutes_to_resolve": None, "rupees_per_rescue": None}
 
 
@@ -87,6 +87,15 @@ def test_a_person_taking_the_chat_changes_no_number(customer):
     before = count()
     hand_over.take(riya.id, "Asha")
     assert count() == before
+
+
+def test_nobody_replied_explains_why_nobody_was_rescued(customer):
+    customer(awb="SILENT")
+    assert (count()["contacted"], count()["replied"], count()["rescued"]) == (1, 0, 0)
+    riya = customer(awb="RIYA")
+    riya.say("hello", "off_topic")
+    riya.say("hello?", "off_topic")
+    assert (count()["contacted"], count()["replied"]) == (2, 1)  # two messages, but one customer
 
 
 def test_ten_rescued_test_parcels_do_not_make_the_real_number_look_better(customer, tms):

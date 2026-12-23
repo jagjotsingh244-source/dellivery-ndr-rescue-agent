@@ -46,6 +46,15 @@ model {
     new_test_shipment = mechanic "New test shipment" {
       #step5
       summary "One button makes a fresh failed delivery in any language."
+      description '''
+        **What does it do?**
+
+        It will help the judge to test our system.
+
+        **Why this way?**
+
+        This way, it will also help judge to get an evaluation score on its own test.
+      '''
     }
     light_the_path = mechanic "Light up the path" {
       #step5 #explained #built

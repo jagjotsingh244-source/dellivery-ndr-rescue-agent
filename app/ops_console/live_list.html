@@ -38,10 +38,10 @@
     <form method="post" action="/test-chat"><button class="main">Start a test chat</button></form>
   </header>
   <div class="scroll numbers"><table>
-    <thead><tr><th></th><th>Contacted</th><th>Resolved</th><th>Rescued</th><th>Rescued %</th><th>Time to resolve (median)</th><th>AI cost per rescue</th></tr></thead>
+    <thead><tr><th></th><th>Contacted</th><th>Replied</th><th>Resolved</th><th>Rescued</th><th>Rescued %</th><th>Time to resolve (median)</th><th>AI cost per rescue</th></tr></thead>
     <tbody id="numbers"></tbody>
   </table></div>
-  <p class="note">Rescued means the customer agreed to a new slot and the TMS accepted it. Test parcels are counted apart, so they can't make the real number look better.</p>
+  <p class="note">Rescued means the customer agreed to a new slot and the TMS accepted it. Test parcels are made on purpose, to try the agent. The others are the failed deliveries the TMS gave us.</p>
   <form class="filters" id="filters">
     <label><input type="checkbox" name="needs_person" value="true"> Needs a person</label>
     <select name="brand" aria-label="Brand"><option value="">All brands</option></select>
@@ -80,7 +80,7 @@ function add(parent, tag, text) {               // text only, so nothing from ou
 function showNumbers(name, n) {
   const minutes = n.minutes_to_resolve, none = "–", row = $("numbers").appendChild(document.createElement("tr"));
   add(row, "th", name).scope = "row";
-  for (const value of [n.contacted, n.resolved, n.rescued, n.rescued_percent === null ? none : n.rescued_percent + "%",
+  for (const value of [n.contacted, n.replied, n.resolved, n.rescued, n.rescued_percent === null ? none : n.rescued_percent + "%",
     minutes === null ? none : minutes < 120 ? minutes + " min" : Math.round(minutes / 60) + " h",
     n.rupees_per_rescue === null ? none : "₹" + n.rupees_per_rescue.toFixed(2)]) add(row, "td", value);
 }
@@ -104,8 +104,8 @@ async function load() {
     const found = await r.json();
     if (mine !== newest) return;                // a newer filter was chosen meanwhile
     $("numbers").replaceChildren();
-    showNumbers("From the TMS", found.numbers.real);
     showNumbers("Test parcels", found.numbers.test);
+    showNumbers("From the TMS", found.numbers.real);
     const brand = filters.brand.value;
     filters.brand.replaceChildren(new Option("All brands", ""), ...found.brands.map(b => new Option(b, b)));
     filters.brand.value = brand;

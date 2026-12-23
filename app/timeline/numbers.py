@@ -1,9 +1,9 @@
-"""The desk's numbers: contacted, resolved, rescued %, time to resolve and rupees per rescue.
+"""The desk's numbers: contacted, replied, resolved, rescued %, time to resolve and rupees per rescue.
 
 Rescued means the customer agreed to a new slot and the TMS accepted it. A yes alone is not enough, because without the
 TMS no driver comes. Each number is counted from what is saved in our file, and the timeline has the step that proves it.
 
-Test parcels are counted apart. Anybody can make ten and rescue them all, and that says nothing about real customers.
+Test parcels are counted apart. Anybody can make ten and rescue them all, and that says nothing about the others.
 """
 from datetime import datetime
 from statistics import median
@@ -27,12 +27,13 @@ def count(db):
 
 def _count(db, ours):
     """The numbers for the chats that `ours` says yes to."""
-    contacted = sum(ours(row["case_id"]) for row in db.execute("SELECT DISTINCT case_id FROM messages WHERE who = 'agent'"))
+    contacted, replied = (sum(ours(row["case_id"]) for row in db.execute("SELECT DISTINCT case_id FROM messages WHERE who = ?", [who]))
+                          for who in ("agent", "customer"))
     done = [row for row in db.execute(DONE) if ours(row["case_id"])]
     resolved, saved = {row["case_id"] for row in done}, len(_rescued(done))
     rupees = sum(row["rupees"] for row in db.execute("SELECT case_id, rupees FROM ai_calls") if ours(row["case_id"]))
     minutes = [took for case_id, took in _minutes(db).items() if ours(case_id)]
-    return {"contacted": contacted, "resolved": len(resolved), "rescued": saved,
+    return {"contacted": contacted, "replied": replied, "resolved": len(resolved), "rescued": saved,
             "rescued_percent": round(100 * saved / contacted) if contacted else None,
             "minutes_to_resolve": round(median(minutes)) if minutes else None,
             "rupees_per_rescue": rupees / saved if saved else None}
