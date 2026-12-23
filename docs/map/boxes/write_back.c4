@@ -57,7 +57,7 @@ model {
 
         **How can it fail?**
 
-        Not answered yet.
+        If the TMS never booked that slot and the server restarted in between, we can just forget that customer response. This way, we will always save first.
 
         **What does it need and give?**
 
@@ -99,7 +99,7 @@ model {
 
         **How can it fail?**
 
-        Not answered yet.
+        We should not tell the customer it's booked, because it doesn't tell us whether the slot is booked or not. We should just wait and tell the desk, and it will be a safer approach.
 
         **What does it need and give?**
 

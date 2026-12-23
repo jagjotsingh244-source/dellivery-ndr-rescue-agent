@@ -32,11 +32,11 @@ model {
 
         **Why this way?**
 
-        Not answered yet.
+        We only need to send a message once to the customer. It's not like sending every time we see the TMS.
 
         **How can it fail?**
 
-        Not answered yet.
+        We can only send a new message per parcel. Sending again as a reminder is totally different.
 
         **What does it need and give?**
 

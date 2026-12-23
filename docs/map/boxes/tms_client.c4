@@ -99,7 +99,7 @@ model {
 
         **How can it fail?**
 
-        Not answered yet.
+        If it's broken, then a retry will help. If it's an error, we need to ask the customer to enter a serviceable PIN code.
 
         **What does it need and give?**
 

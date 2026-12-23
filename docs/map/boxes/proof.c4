@@ -15,7 +15,7 @@ model {
 
         **How can it fail?**
 
-        Not answered yet.
+        We need to test if the fake TMS actually mimics the real TMS. If it doesn't, then it will be a problem.
 
         **What does it need and give?**
 
@@ -65,7 +65,7 @@ model {
 
         **How can it fail?**
 
-        Not answered yet.
+        Then the bug will go into production.
 
         **What does it need and give?**
 
