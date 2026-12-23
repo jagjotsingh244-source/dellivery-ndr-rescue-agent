@@ -20,7 +20,7 @@ def remember(case_id, failed):
 
 def mask(case_id, text):
     """The safe text, for our records and for the AI. If we can't get the details, only safe words stay."""
-    return hide(text, _known.get(case_id) or _ask_the_tms(case_id))
+    return hide(text, _known[case_id] if case_id in _known else _ask_the_tms(case_id))
 
 
 def _ask_the_tms(case_id):

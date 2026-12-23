@@ -43,10 +43,10 @@ def reply(case_id, text, do=right_order.do):
         if opt_out_list.stopped(db, case_id):
             return _stay_silent(db, case)
         facts = understand.read(text)
-        _step(db, case, "understand", f"read as {facts.want}", "stand-in: knows only the word yes")
+        _step(db, case, "understand", f"read as {', '.join(facts.wants)}", "stand-in: knows only the word yes")
         if case["stage"] == "booked":
             return _answer(db, case_id, f"Your delivery is already booked for {case['offer_day']}, {case['offer_slot']}.")
-        if facts.want != "yes":
+        if facts.wants != ("yes",):  # "yes, but come on Friday" is not a yes to our slot
             return _offer(db, case, "Sorry, I didn't get that. ", "answer not clear")
         booking = Booking(awb=case["awb"], day=date.fromisoformat(case["offer_day"]), slot=case["offer_slot"])
         problem = why_not(booking.day, booking.slot, now)

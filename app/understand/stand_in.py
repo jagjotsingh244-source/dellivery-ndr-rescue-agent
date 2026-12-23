@@ -4,4 +4,4 @@ from app.foundation.handover_shapes import Facts
 
 def read(text):
     said = text.strip().strip(".!").lower()
-    return Facts(want="yes" if said == "yes" else "unclear")
+    return Facts(wants=("yes" if said == "yes" else "unclear",))

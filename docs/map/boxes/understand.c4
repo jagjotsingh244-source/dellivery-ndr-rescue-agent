@@ -69,12 +69,46 @@ model {
       summary "English, Hinglish, Hindi or Tamil, also when typed in English letters. Follows the customer if they switch."
     }
     ask_ai = mechanic "Ask the AI" {
-      #step3
+      #step3 #explained
       summary "Gets three things only: what they want, which day, which slot. 'Stop messaging me' is one of the wants."
+      description '''
+        **What does it do?**
+
+        Everything else will go to AI in order to understand the meaning. We will not provide any kind of discount, but we can book a slot, like come tomorrow evening.
+
+        **Why this way?**
+
+        The AI can sometimes miss it, and the TMS will always accept that, so our code should prevent it from happening.
+
+        **How can it fail?**
+
+        If AI is down, we need to wait until it gets up, or it will send to the desk so a human can review it.
+
+        **What does it need and give?**
+
+        It needs the message, and the phone number and personal address must be hidden. It gives the meaning, so we can book a slot, like come tomorrow evening.
+      '''
     }
     check_ai = mechanic "Check the AI's answer" {
-      #step3
+      #step3 #explained #built
       summary "Accepts known values only. If the AI is down, slow or gives a bad answer, try once more, then pass the chat to a person."
+      description '''
+        **What does it do?**
+
+        We can't accept that if AI said deliver at midnight on Sunday.
+
+        **Why this way?**
+
+        The AI can sometimes miss it, and the TMS will always accept that, so our code should prevent it from happening.
+
+        **How can it fail?**
+
+        If the AI is down, the human review from the panel can take over. We can notify the owner if the AI is down.
+
+        **What does it need and give?**
+
+        It needs what the AI said. It gives a slot we can book, or it will send to the desk so a human can review it.
+      '''
     }
     count_cost = mechanic "Count the cost" {
       #step3

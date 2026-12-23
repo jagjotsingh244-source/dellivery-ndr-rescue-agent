@@ -5,8 +5,9 @@ import pytest
 
 from app.conversation import stages
 from app.foundation import india_clock
-from app.foundation.handover_shapes import Booking, Result
+from app.foundation.handover_shapes import Booking, Facts, Result
 from app.foundation.india_clock import INDIA
+from app.timeline import mask_saved
 from app.timeline.event_log import steps
 from app.timeline.one_file import open_file
 
@@ -21,6 +22,7 @@ def chat(tmp_path, monkeypatch):
     with open_file() as db:
         db.execute("INSERT INTO cases (id, awb, brand, reason, language, stage, opened_at) "
                    "VALUES ('c1', 'DLV1', 'Plum', 'CUSTOMER_NOT_REACHABLE', 'en', 'new', 'now')")
+    mask_saved.remember("c1", {})
     first = stages.start("c1")
     booked = []
 
@@ -49,6 +51,14 @@ def test_yes_books_exactly_what_was_offered(chat):
 def test_an_answer_it_cannot_read_repeats_the_question(chat):
     _, booked, say = chat
     assert "tomorrow morning" in say("hmm")[0]
+    assert booked == []
+
+
+@pytest.mark.parametrize("wants", [("yes", "new_slot"), ("yes", "discount"), ("no",)])
+def test_a_yes_with_something_else_in_it_does_not_book_our_slot(chat, monkeypatch, wants):
+    _, booked, say = chat
+    monkeypatch.setattr(stages.understand, "read", lambda text: Facts(wants=wants))
+    say("yes, but come on Friday")
     assert booked == []
 
 

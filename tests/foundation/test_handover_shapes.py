@@ -13,7 +13,7 @@ BOOKING = dict(awb="DLV1", day=date(2026, 12, 24), slot="evening")
 def test_good_information_passes():
     assert Case(**CASE).language == "hinglish"
     assert Booking(**BOOKING).slot == "evening"
-    assert Facts(want="yes").want == "yes"
+    assert Facts(wants=("yes",)).wants == ("yes",)
     assert Event(awb="DLV1", box="decide", what="slot allowed", why="within 3 days").box == "decide"
 
 

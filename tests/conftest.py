@@ -10,17 +10,20 @@ import pytest
 
 from tests.proof.fake_tms import FakeTms, serve
 
-os.environ.update(TMS_API_KEY="our-key", TEST_DOOR="on", TIMER="off")
+os.environ.update(TMS_API_KEY="our-key", TEST_DOOR="on", TIMER="off",
+                  TMS_URL="http://127.0.0.1:9")  # nobody answers there, so a test can never reach the real TMS
 pytest_plugins = ["tests.write_back.save_first"]  # one open case, and jobs to do for it
 
 
 @pytest.fixture(autouse=True)
 def quick_and_fresh(monkeypatch):
     """Short waits, and no calls counted yet, so tests don't slow each other down."""
+    from app.timeline import mask_saved
     from app.tms_client import retry, speed_limit
     monkeypatch.setattr(retry, "FIRST_WAIT", 0.01)
     monkeypatch.setattr(retry, "GIVE_UP_AFTER", {"live": 0.5, "background": 1})
     speed_limit._sent.clear()
+    mask_saved._known.clear()
 
 
 @pytest.fixture
