@@ -4,11 +4,46 @@ When a courier can't deliver a cash-on-delivery parcel, the parcel often goes ba
 
 This project is a chat agent that contacts the customer soon after a failed delivery, fixes the problem in their own language, and writes the result back to Dellivery's delivery system (the TMS).
 
-**Status:** being built, one step at a time. Each commit is one finished step.
+**Status:** all 60 parts are built, tested and live.
+
+**Read next:** [Architecture](ARCHITECTURE.md) (how it works and why) · [Discovery](docs/discovery.md) (the problem, users and goals) · [Clickable map](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/)
 
 ## Try it
 
-Open [ndr-rescue-agent.vercel.app](https://ndr-rescue-agent.vercel.app), start a test chat and write what a customer would write, in English, Hinglish, Hindi or Tamil: ask for another day, give a new address, pay online, send the parcel back, or say STOP. What you agree to is saved in the TMS sandbox.
+1. Open [ndr-rescue-agent.vercel.app](https://ndr-rescue-agent.vercel.app). This is the desk's screen.
+2. Pick a language and a failure reason, and start a test chat. The TMS sandbox makes a fresh failed delivery for it.
+3. Write what a customer would write, in English, Hinglish, Hindi or Tamil: ask for another day, give a new address, pay online, send the parcel back, or say STOP.
+4. Go back to the desk's screen and open the same case. You see the chat next to every step the agent took, and you can take it over.
+
+If that link doesn't open, use the [backup link](https://35-244-52-145.sslip.io).
+
+**For a test script:**
+
+| Call | Send | Get back |
+|---|---|---|
+| `POST /api/eval/conversations` | `{"awb", "tms_api_key"}` | `{"conversation_id", "messages": [{"text"}]}` |
+| `POST /api/eval/conversations/{id}/messages` | `{"text"}` | `{"messages": [{"text"}]}`, once the TMS write is finished |
+
+After a STOP, `messages` is empty, because we never write to that customer again.
+
+## Results
+
+Measured on 23 December 2026, with Google's `gemini-3.1-flash-lite`.
+
+| Test | Result |
+|---|---|
+| The client's 300 sample chats, played to the end on our fake TMS | 300 of 300 ended right |
+| 30 of those on the live link, with the real TMS sandbox | 30 of 30 |
+| Our own 29 harder chats, such as a change of mind after booking | 29 of 29 |
+| 100 Hindi and Tamil messages the agent was never tuned on | 100 of 100 read right |
+| 200 bookings through a fake TMS that loses answers | Exactly 200 booked |
+| Cost of reading one message | About 2.5 paise |
+
+What these numbers don't show:
+
+- **The 300 samples are easy.** They helped us tune the agent, so they are not proof for new chats.
+- **The 100 messages** are 25 different ones, each in Hindi and Tamil, in their own script and in English letters. Another AI wrote them, and no native speaker has checked them. Google was too busy to answer 20 of them at first, so those were asked again.
+- **"Rescued" means** the customer agreed and the TMS accepted the slot. The sandbox can't show a real delivery.
 
 ## How it fits together
 
@@ -25,7 +60,7 @@ Open [ndr-rescue-agent.vercel.app](https://ndr-rescue-agent.vercel.app), start a
 
 The AI only reads messages. Our own code makes every decision.
 
-This is the full design. It is being built step by step, and the [full map](docs/map/README.md) shows in green what is built so far.
+The [full map](docs/map/README.md) has the reasons behind every part.
 
 ### How the boxes connect
 
@@ -192,3 +227,57 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 - **Checks on every commit:** All tests run on GitHub, and the map must match the code.
 
 </details>
+
+## Our own choices
+
+The brief left these open, so we decided:
+
+- **After STOP we send nothing,** not even a goodbye. The samples confirm the opt-out once, but the brief says never message again.
+- **STOP blocks the phone number,** so it also counts for the customer's next parcel. All fresh sandbox shipments share one phone, so for that phone we block only the shipment.
+- **Slots start** at 9 AM, 12 PM and 4 PM.
+- **The one reminder** goes out after an hour without a reply, between 9 AM and 9 PM. An hour later the desk gets the case.
+- **Test parcels are counted apart,** so they can't make the real rescue number look better.
+- **Left out on purpose:** real WhatsApp, our own AI model, and logins for the desk. The reasons are in [Discovery](docs/discovery.md).
+
+## Where AI helped
+
+**In the product,** the AI only reads messages. It never decides, never writes a reply, and never sees a phone number, name or address that we could find.
+
+**While building,** an AI assistant wrote most of the code and the tests. Before the code for a part was written, I explained in my own words what it does, why, how it can fail and what it needs. Those answers are on the [map](docs/map/README.md).
+
+AI also made mistakes. Three that we caught:
+
+| What went wrong | How it was noticed | The fix |
+|---|---|---|
+| Three AI tests at the same time made Google refuse us, and the sample score fell to 117 of 300 | Every miss was a missing reply, not a wrong one | Wait 1, 2 and 4 seconds before asking again |
+| Right after a restart, the live check failed | Two quick restarts made it happen again: we forget our count of TMS calls, but the TMS doesn't | Wait a minute before the first look at the list |
+| The voice call would have rung for a customer who had already answered | A test written before the code | Check for an answer first |
+
+## Run it yourself
+
+You need Python 3.12 or newer and a TMS sandbox key.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
+```
+
+The tests need no key and never call the real TMS or the real AI. To start the agent, put your key in place of `your-key`:
+
+```bash
+TMS_API_KEY=your-key TEST_DOOR=on TIMER=off .venv/bin/uvicorn app.main:app
+```
+
+Then open `http://127.0.0.1:8000`. On your own computer the AI is not connected, because only our server has the Google identity for it. An exact STOP still works, and every other message waits for a person at the desk.
+
+| Setting | What it does |
+|---|---|
+| `TMS_API_KEY` | The sandbox key. Without it the agent refuses to start |
+| `TEST_DOOR` | `on` or `off`: the two endpoints for a test script |
+| `TIMER` | `off` stops the regular look for new failed deliveries. Normally on |
+| `AI_MODEL` | Which Google model reads the messages |
+| `AI_DAILY_RUPEES` | At this much in one day, a person takes over from the AI. Normally 50 |
+| `SHARED_TEST_PHONE` | The one phone all fresh sandbox shipments share |
+
+The scripts for the server are in `deploy/`.
