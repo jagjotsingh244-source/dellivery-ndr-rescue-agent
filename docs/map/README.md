@@ -47,7 +47,7 @@ A dotted line joins two mechanics in different boxes that must fit together. Onc
 | 2. Never book twice | 200 bookings go through a TMS that loses answers, and exactly 200 are booked | 13 |
 | 3. Understand anyone | Messages are read correctly in four languages, STOP works, and no personal data leaks | 11 |
 | 4. The whole conversation | All 300 sample chats end with the right result | 15 |
-| 5. The desk's screen and voice | Someone new can find a stuck chat, take it over and fix it | 6 |
+| 5. The desk's screen and voice | A stuck chat can be found, taken over, answered and given back on the live link | 6 |
 | 6. Freeze and rehearse | Everything passes on the live link, and the documents are finished | 0 |
 
 Every box is connected from step 1, even where part of it is still a simple stand-in. For example, Understand starts out knowing only the word "yes", and the Ops console starts as a plain list.

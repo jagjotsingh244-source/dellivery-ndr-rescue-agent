@@ -130,7 +130,7 @@ model {
 
         **Can fail:** the agent and a person answer the same customer at once.
 
-        **Proof:** a friend finds a stuck chat, takes it over and fixes it without your help.
+        **Proof:** on the live link, a person takes over a chat, writes to the customer and gives it back.
       """
     }
 
