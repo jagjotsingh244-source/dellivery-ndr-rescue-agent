@@ -8,7 +8,7 @@ This project is a chat agent that contacts the customer soon after a failed deli
 
 ## Try it
 
-Open [ndr-rescue-agent.vercel.app](https://ndr-rescue-agent.vercel.app), start a test chat and reply "yes". It books a real slot in the TMS sandbox. For now it only understands the word "yes".
+Open [ndr-rescue-agent.vercel.app](https://ndr-rescue-agent.vercel.app), start a test chat and write what a customer would write, in English, Hinglish, Hindi or Tamil: ask for another day, give a new address, pay online, send the parcel back, or say STOP. What you agree to is saved in the TMS sandbox.
 
 ## How it fits together
 
