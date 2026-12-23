@@ -52,8 +52,25 @@ model {
       summary "Fails if a phone number or address reaches the AI or a log."
     }
     auto_checks = mechanic "Checks on every commit" {
-      #step2
+      #step2 #explained #built
       summary "All tests run on GitHub, and the map must match the code."
+      description '''
+        **What does it do?**
+
+        GitHub runs all the tests on every push.
+
+        **Why this way?**
+
+        It saves us from bugs.
+
+        **How can it fail?**
+
+        If the tests don't run on a push, a bug can get through.
+
+        **What does it need and give?**
+
+        It needs all the tests. It tells us if a push has a bug.
+      '''
     }
 
     fake_tms -[next]-> full_journey "stands in for the TMS"
