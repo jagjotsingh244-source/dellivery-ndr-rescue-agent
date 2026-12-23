@@ -28,7 +28,7 @@ After a STOP, `messages` is empty, because we never write to that customer again
 
 ## Results
 
-Measured on 23 December 2026, with Google's `gemini-3.1-flash-lite`.
+Measured on 23 and 24 December 2026, with Google's `gemini-3.1-flash-lite`.
 
 | Test | Result |
 |---|---|
@@ -37,12 +37,16 @@ Measured on 23 December 2026, with Google's `gemini-3.1-flash-lite`.
 | Our own 29 harder chats, such as a change of mind after booking | 29 of 29 |
 | 100 Hindi and Tamil messages the agent was never tuned on | 100 of 100 read right |
 | 200 bookings through a fake TMS that loses answers | Exactly 200 booked |
+| Customers played by another AI, on the fake TMS: three rounds, with fixes in between | 92 of 100, 94 of 100, then 38 of 40 ended right |
+| 20 more of them on the live link, with the real TMS sandbox | 19 of 20 ended right |
+| 15 customers writing at the same second, on the live link | 15 of 15 booked, none twice. An earlier run booked only 9, because our 30 calls a minute ran out. Since then the agent tries again by itself |
 | Cost of reading one message | About 2.5 paise |
 
 What these numbers don't show:
 
 - **The 300 samples are easy.** They helped us tune the agent, so they are not proof for new chats.
 - **The 100 messages** are 25 different ones, each in Hindi and Tamil, in their own script and in English letters. Another AI wrote them, and no native speaker has checked them. Google was too busy to answer 20 of them at first, so those were asked again.
+- **The AI customers** follow a script we gave them, so a real person can still surprise the agent. Some of the misses were the test's own fault, or Google being too busy.
 - **"Rescued" means** the customer agreed and the TMS accepted the slot. The sandbox can't show a real delivery.
 
 ## How it fits together
@@ -160,7 +164,7 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 - **One ticket per decision:** Every retry reuses the ticket number, so nothing is booked twice. A new decision gets a new one.
 - **Save before sending:** A restart in the middle can't lose a booking or repeat it.
 - **Compare the answer:** The TMS can say OK and still keep the old slot, so check that it did what we asked.
-- **Give up safely:** After the last retry, pass it to the desk with the reason, and tell the customer the truth.
+- **Give up safely:** After the last retry, pass it to the desk with the reason, and tell the customer the truth. For an hour we keep trying on the side.
 
 </details>
 
@@ -195,7 +199,7 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 <details>
 <summary>What's inside Ops console: 4 parts</summary>
 
-- **Live list:** Every case, with filters. The ones that need a person come first.
+- **Live list:** Every case, with a search and filters. The ones that need a person come first.
 - **Chat and timeline:** The conversation next to every step the agent took, with take over and reply.
 - **New test shipment:** One button makes a fresh failed delivery in any language.
 - **Light up the path:** Shows which boxes a real case went through, on this map.
@@ -281,3 +285,7 @@ Then open `http://127.0.0.1:8000`. On your own computer the AI is not connected,
 | `SHARED_TEST_PHONE` | The one phone all fresh sandbox shipments share |
 
 The scripts for the server are in `deploy/`.
+
+## Design
+
+The pages are plain HTML and CSS, without a framework. The icons are from [Lucide](https://lucide.dev) (ISC licence), and the desk's letters are [Anek](https://github.com/EkType/Anek) by Ek Type (Open Font Licence). The layout of the desk took ideas from [Chatwoot](https://github.com/chatwoot/chatwoot) and [Tabler](https://github.com/tabler/tabler). No code was copied from them.

@@ -3,6 +3,7 @@
 Waiting starts when the agent can't go on by itself. A chat that the agent is still helping can be days old, and is
 not urgent. Neither is a customer who never replied: they are not waiting for us. The page shows no private chat link and nothing about the customer.
 """
+from collections import Counter
 from datetime import date
 from pathlib import Path
 from typing import Annotated
@@ -56,22 +57,22 @@ def cases(db, brand="", reason="", needs_person=False, language="", status="", f
         place = 3 if reason is None else 2 if reason == hand_over.NO_REPLY else 1 if case["with_person"] else 0
         return place, since.get(case["id"], "")
     found.sort(key=urgent)  # equal ones keep their order
-    return {"total": len(found), "brands": sorted({case["brand"] for case in every}),
+    return {"total": len(found), "queues": Counter(group(case, why.get(case["id"])) for case in every), "brands": sorted({case["brand"] for case in every}),
             "cases": [_row(case, why.get(case["id"]), since.get(case["id"])) for case in found[:AT_MOST]]}
 
 
 def _row(case, why, since):
     return {"number": case["number"], "awb": case["awb"], "brand": case["brand"], "reason": case["reason"],
-            "language": case["language"], "status": status(case, why), "needs_person": why is not None,
+            "language": case["language"], "status": status(case, why), "queue": group(case, why), "needs_person": why is not None,
             "waiting_since": since, "last": case["last"] or case["opened_at"], "late": is_late(case), "test": case["test"] is not None}
 
 
 def group(case, why):
-    """What the status filter sorts by: the same order as the words in the status column."""
+    """The queue this case is in: the same order as the words in the status column."""
     if case["with_person"]:
         return "taken"
     if why:
-        return "stuck"
+        return "silent" if why == hand_over.NO_REPLY else "stuck"  # they are not waiting for us
     return case["stage"] if case["stage"] in STAGES else "booked" if case["booked_day"] else "waiting"
 
 
@@ -79,7 +80,7 @@ def status(case, why):
     kind = group(case, why)
     if kind == "taken":
         return f"With {case['with_person']}"
-    if kind == "stuck":
+    if kind in ("stuck", "silent"):
         return WHY.get(why, why[0].upper() + why[1:])
     if kind in STAGES:
         return STAGES[kind]

@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 
+from app.ops_console.live_list import WHY
 from app.timeline import event_log
 from app.timeline.one_file import open_file
 
@@ -40,7 +41,7 @@ def path(db, number):
         return None
     opened = case["opened_at"][:19]  # whole seconds, like the steps. Older steps belong to an earlier case of this parcel
     steps = [step for step in event_log.steps(db, case["awb"]) if step["at"] >= opened]
-    did = {box: [f"{step['what']}: {step['why']}" for step in steps if step["box"] == box] for box, _ in BOXES}
+    did = {box: [f"{step['what']}: {WHY.get(step['why'], step['why'])}" for step in steps if step["box"] == box] for box, _ in BOXES}
     did["tms_client"] += [f"{step['what']}" for step in steps if step["box"] == "write_back" and step["what"].startswith("sending ")]
     heard = db.execute("SELECT COUNT(*) FROM messages WHERE case_id = ? AND who = 'customer'", [case["id"]]).fetchone()[0]
     did["channels"] += ["a message from the customer"] * heard

@@ -89,7 +89,7 @@ All calls go through one box, the TMS client.
 | A real no, such as "pincode not served" | Don't try again. The customer gets the reason and the next question |
 | Pages shift while we read the open list | Read the list again until a full look finds nobody new |
 | Webhooks get lost | We don't use them. We read the open list with 5 minutes between looks |
-| Still no answer after 25 seconds | The customer hears that it isn't confirmed, and the desk gets the case with the reason |
+| Still no answer after 25 seconds | The customer hears that it isn't confirmed, and the desk gets the case with the reason. For an hour we try again by ourselves, with the same ticket and longer waits each time. We stop if the customer writes something else or a person takes over |
 
 **Order of writes:** address, prepaid, slot, and STOP last, because the TMS refuses bookings after an opt-out. A return is sent without a booking, because the TMS would accept both.
 
@@ -123,7 +123,7 @@ One SQLite file with these tables:
 | What breaks | What the customer sees | What happens |
 |---|---|---|
 | The TMS loses an answer | Nothing unusual | Same ticket again |
-| The TMS is down | "Not confirmed", never "booked" | The desk gets the case |
+| The TMS is down | "Not confirmed", never "booked". If it works later, they hear that too | The desk gets the case, and we keep trying for an hour |
 | The AI is down or too slow | Nothing for now | A person reads the message |
 | The daily AI limit is reached (₹50 unless changed) | Nothing for now | A person reads the message |
 | Our server restarts | Nothing unusual, or the answer comes a bit later | Unfinished writes go out again with the same ticket. If the slot has passed meanwhile, the desk checks |

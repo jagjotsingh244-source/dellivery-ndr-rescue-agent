@@ -5,25 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>The path of one case</title>
+<!-- Icons: Lucide, ISC licence. Letters: Anek by Ek Type, Open Font Licence. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..700&display=swap">
 <style>
+  :root { --ink: #15213d; --soft: #55617a; --line: #dbe1ec; --page: #edf1f7; --tape: #ffc62e; --blue: #2148b8; --good: #0b6b40; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f4f6f8; color: #14202b; font: 16px/1.45 system-ui, sans-serif; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
-  a { color: #0b5c53; }
-  h1 { font-size: 22px; margin: 12px 0 4px; }
-  p { margin: 0 0 20px; color: #4a5a68; }
-  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-  li { background: #fff; border: 2px dashed #c4cdd5; border-radius: 12px; padding: 14px; color: #5b6b78; overflow-wrap: anywhere; }
-  li.lit { border: 2px solid #16803c; background: #eaf7ee; color: #14202b; }
-  li b { display: block; font-size: 18px; }
-  li small { display: block; font-size: 14px; margin-top: 4px; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.4 "Anek Latin", system-ui, sans-serif; }
+  svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  nav { background: var(--ink); padding: 12px 24px; }
+  nav a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; }
+  nav a:hover { text-decoration: underline; }
+  nav a:focus-visible { outline: 3px solid var(--tape); outline-offset: 2px; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 26px 24px 48px; }
+  h1 { font-size: 25px; font-weight: 650; margin: 0 0 4px; line-height: 1.2; }
+  p { margin: 0 0 22px; color: var(--soft); }
+  /* One road with a stop for each box, in the order a message travels */
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { position: relative; padding: 0 0 14px 54px; }
+  li::before { content: ""; position: absolute; left: 10px; top: 20px; width: 22px; height: 22px; border-radius: 50%; border: 2px dashed #9aa8c2; background: var(--page); z-index: 1; }
+  li::after { content: ""; position: absolute; left: 19px; top: 30px; bottom: -30px; border-left: 4px dotted #b6c1d6; }
+  li:last-child::after { display: none; }
+  li.lit::before { border: 0; background: var(--good); box-shadow: inset 0 0 0 6px var(--good), inset 0 0 0 11px #fff; }
+  li.lit::after { border-left: 4px solid var(--good); }
+  li div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 13px 18px; overflow-wrap: anywhere; }
+  li:not(.lit) div { background: none; border-style: dashed; border-color: #b6c1d6; color: var(--soft); }
+  li b { font-size: 19px; font-weight: 650; }
+  li em { font-style: normal; float: right; color: var(--soft); }
+  li span { display: block; color: var(--soft); }
 </style>
 </head>
 <body>
+<nav><a id="case"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Back to the case</a></nav>
 <div class="wrap">
-  <a id="case">Back to the case</a>
   <h1 id="title">The path of one case</h1>
-  <p id="note">Green boxes did something for this case. Dashed boxes did not.</p>
+  <p id="note">Green stops did something for this case. Dashed ones did not.</p>
   <ol id="boxes"></ol>
 </div>
 <script>
@@ -37,11 +53,11 @@ function add(parent, tag, text) {               // text only, so nothing from ou
 fetch(location.pathname + "/boxes", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(found => {
   $("title").textContent = `The path of ${found.awb} (${found.brand})`;
   for (const box of found.boxes) {
-    const item = $("boxes").appendChild(document.createElement("li"));
+    const item = $("boxes").appendChild(document.createElement("li")), card = add(item, "div", "");
     item.className = box.steps ? "lit" : "";
-    add(item, "b", box.title);
-    add(item, "small", box.steps === 0 ? "not used" : box.steps === 1 ? "1 step" : box.steps + " steps");
-    if (box.last) add(item, "small", "Last: " + box.last);
+    add(card, "em", box.steps === 0 ? "Not used" : box.steps === 1 ? "1 step" : box.steps + " steps");
+    add(card, "b", box.title);
+    if (box.last) add(card, "span", "Last: " + box.last);
   }
 }).catch(() => { $("note").textContent = "This path could not be loaded. Please try again."; });
 </script>

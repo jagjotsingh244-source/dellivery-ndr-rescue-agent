@@ -103,6 +103,21 @@ def test_the_status_filter_finds_what_the_status_column_says(customer, tms):
                      "waiting": ["OPEN"], "closed": [], "new": []}
 
 
+def test_each_queue_has_a_count_and_never_replied_is_not_stuck(customer, clock):
+    """2,000 customers who never replied must not hide the few who are waiting for us."""
+    from app.conversation import one_reminder
+    customer(awb="SILENT")
+    for _ in range(2):
+        clock.later(hours=1)
+        one_reminder.look()
+    customer(awb="STUCK").say("...")  # the AI is down
+    customer(awb="OPEN")
+    assert order(status="silent") == ["SILENT"] and order(status="stuck") == ["STUCK"]
+    with open_file() as db:
+        found = live_list.cases(db, find="nothing")
+    assert found["total"] == 0 and found["queues"] == {"silent": 1, "stuck": 1, "waiting": 1}
+
+
 def test_the_filters_also_work_from_the_page(site):
     site("/test-chat", {"language": "ta"})
     for query, total in (("language=ta&status=waiting&find=dlvf", 1), ("language=hi", 0), ("status=booked", 0), ("find=nothing", 0)):

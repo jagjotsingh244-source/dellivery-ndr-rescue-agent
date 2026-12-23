@@ -7,25 +7,34 @@
 <meta name="referrer" content="no-referrer">
 <title>Dellivery call</title>
 <style>
+  :root { --ink: #15213d; --tape: #ffc62e; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
-         padding: 24px 16px; background: #0b3b36; color: #fff; text-align: center;
+  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+         padding: 24px 20px; background: var(--ink); color: #fff; text-align: center;
          font: 18px/1.5 system-ui, "Noto Sans Devanagari", "Noto Sans Tamil", sans-serif; }
-  h1 { font-size: 24px; margin: 0; }
-  p { margin: 0; max-width: 520px; overflow-wrap: anywhere; }
-  #state { opacity: .85; }
-  #said { min-height: 5em; }
-  .small { font-size: 14px; opacity: .85; }
-  .buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-  button, a.button { font: inherit; padding: 12px 24px; border: 0; border-radius: 999px; text-decoration: none; color: #fff; background: #16803c; }
-  a.button { background: #a4262c; }
+  svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .logo { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 28px; background: var(--tape); color: var(--ink); }
+  .logo svg { width: 54px; height: 54px; stroke-width: 1.6; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 6px 0 0; }
+  p { margin: 0; max-width: 540px; overflow-wrap: anywhere; }
+  #state { color: #c3cde2; }
+  #said { min-height: 5em; font-size: 22px; line-height: 1.4; }
+  .small { font-size: 15px; color: #c3cde2; max-width: 460px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 14px; }
+  button, a.button { font: inherit; font-weight: 600; display: inline-flex; align-items: center; gap: 9px; padding: 13px 26px; border: 0; border-radius: 99px; text-decoration: none; color: var(--ink); background: var(--tape); cursor: pointer; }
+  a.button { color: #fff; background: none; box-shadow: inset 0 0 0 1px #7384ab; }
+  a.button.hang { background: #c4283c; box-shadow: none; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
+<!-- Icons: Lucide, ISC licence -->
+<span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span>
 <h1>Dellivery</h1>
 <p id="state" role="status">Call about your delivery</p>
 <p id="said" aria-live="polite"></p>
-<div class="buttons"><button id="answer">Answer</button><a class="button" id="end">Go to the chat</a></div>
+<div class="buttons"><button id="answer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>Answer</button><a class="button" id="end">Go to the chat</a></div>
 <p class="small">Your browser turns your voice into text, and may use its maker's servers for that. Please don't say your address here. Type it in the chat.</p>
 <script>
 const $ = id => document.getElementById(id), chat = location.pathname.replace(/\/call$/, "");
@@ -34,7 +43,7 @@ let over = false, silent = 0;
 $("end").href = chat;
 
 const state = text => { $("state").textContent = text; };
-function end(text) { over = true; state(text); $("answer").hidden = true; }
+function end(text) { over = true; state(text); $("answer").hidden = true; $("end").textContent = "Go to the chat"; $("end").classList.remove("hang"); }
 
 function speak(text, voice) {
   return new Promise(done => {
@@ -93,6 +102,7 @@ if (!Listener) end("This browser can't make calls. Please go on in the chat, or 
 $("answer").onclick = () => {                   // the browser only speaks and listens after a tap
   $("answer").hidden = true;
   $("end").textContent = "Hang up";
+  $("end").classList.add("hang");
   talk().catch(() => end("The call was cut off. Please go on in the chat."));
 };
 addEventListener("pagehide", () => { over = true; window.speechSynthesis?.cancel(); });
