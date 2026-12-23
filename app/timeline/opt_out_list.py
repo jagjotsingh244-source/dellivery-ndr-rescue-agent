@@ -1,20 +1,25 @@
 """STOP list: customers who never want another message. Checked before every message we send.
 
-A real customer is known by their phone, because it stays the same for every parcel. All test
-shipments share one phone, so in a test we use the shipment. Otherwise one STOP would block every test.
+A customer is known by their phone, because it stays the same for every parcel. The one exception: all
+fresh test shipments in the TMS share a single phone. Blocking it would silence every later test, so
+there we use the shipment.
 We save a scrambled label, so the list never shows a phone number.
 """
 import hashlib
 import re
 
+from app.foundation.keys_and_switches import read_settings
+
 
 def label(failed, judge_key=None, test=False):
     """The same customer always gets the same label."""
     phone = re.sub(r"\D", "", failed["customer"].get("phone") or "")[-10:]  # without +91 or spaces
-    if judge_key or test or len(phone) < 10:
-        who = f"shipment {failed['awb']} {judge_key or ''}"  # each judge has their own TMS
+    if test or len(phone) < 10 or phone == read_settings().shared_test_phone:
+        who = f"shipment {failed['awb']}"
     else:
         who = f"phone {phone}"
+    if judge_key:
+        who += f" {judge_key}"  # each judge has their own TMS, with a copy of the same customers
     return hashlib.sha256(who.encode()).hexdigest()
 
 

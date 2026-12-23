@@ -151,7 +151,7 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 - **Every step, in order:** Each event has its box, what happened and why. Nothing is changed or deleted.
 - **One database file:** Cases, chats and events in a single SQLite file that survives restarts.
 - **The desk's numbers:** Contacted, resolved, rescued %, time to resolve and rupees per rescue, all counted from events.
-- **STOP list:** Checked before every message and call. Blocks the phone number, or only the shipment in the judges' tests.
+- **STOP list:** Checked before every message and call. Blocks the phone number, also in the judges' tests. Only the one phone all fresh test shipments share is blocked by shipment.
 
 </details>
 

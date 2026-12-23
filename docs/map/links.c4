@@ -10,7 +10,7 @@ model {
   rescue.intake.skip_known -[fits]-> rescue.timeline.opt_out_list "never opens a new case for them"
   rescue.conversation.one_reminder -[fits]-> rescue.timeline.opt_out_list "no reminder after STOP"
   rescue.channels.voice_call -[fits]-> rescue.timeline.opt_out_list "no call after STOP"
-  rescue.timeline.opt_out_list -[fits]-> rescue.channels.test_door "in the judges' tests, a STOP blocks only that shipment"
+  rescue.timeline.opt_out_list -[fits]-> rescue.channels.test_door "a STOP blocks the phone in the judges' tests too, except the one all fresh test shipments share"
 
   // Personal data
   rescue.understand.hide_personal_data -[fits]-> rescue.timeline.mask_saved "one set of rules for finding personal data"

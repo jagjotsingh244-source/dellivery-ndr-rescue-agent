@@ -4,6 +4,7 @@ They live in a private file on the server (/etc/ndr-rescue/settings.env), never 
 If one is missing, the agent refuses to start and says which.
 """
 import os
+import re
 from dataclasses import dataclass, field
 
 
@@ -12,6 +13,7 @@ class Settings:
     tms_key: str = field(repr=False)  # left out whenever the settings are printed
     test_door_open: bool
     timer_on: bool
+    shared_test_phone: str = field(default="", repr=False)  # the one phone all fresh TMS test shipments have
 
 
 def read_settings(env=os.environ):
@@ -24,4 +26,5 @@ def read_settings(env=os.environ):
     timer = env.get("TIMER", "").strip().lower() or "on"  # normally on. The tests turn it off.
     if timer not in ("on", "off"):
         raise SystemExit("TIMER must be on or off. Fix it in the settings file.")
-    return Settings(tms_key=key, test_door_open=switch == "on", timer_on=timer == "on")
+    return Settings(tms_key=key, test_door_open=switch == "on", timer_on=timer == "on",
+                    shared_test_phone=re.sub(r"\D", "", env.get("SHARED_TEST_PHONE", ""))[-10:])

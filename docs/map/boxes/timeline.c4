@@ -53,7 +53,7 @@ model {
     }
     opt_out_list = mechanic "STOP list" {
       #step3 #explained #built
-      summary "Checked before every message and call. Blocks the phone number, or only the shipment in the judges' tests."
+      summary "Checked before every message and call. Blocks the phone number, also in the judges' tests. Only the one phone all fresh test shipments share is blocked by shipment."
       description '''
         **What does it do?**
 
@@ -61,7 +61,7 @@ model {
 
         **Why this way?**
 
-        We will save the phone number for real customers because it will remain the same for every shipment. For just a test, we will save a shipment number.
+        We will save the phone number for real customers because it will remain the same for every shipment. Let's also block the phone numbers even for judge scripts.
 
         **How can it fail?**
 

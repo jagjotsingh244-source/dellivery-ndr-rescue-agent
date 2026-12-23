@@ -1,4 +1,4 @@
-"""STOP list + Judges' test door: all test shipments share one phone, so a STOP blocks only its own shipment."""
+"""STOP list + Judges' test door: a STOP blocks the phone, but not the one phone that all fresh test shipments share."""
 import json
 
 DOOR = "/api/eval/conversations"
@@ -16,7 +16,18 @@ def say(site, chat, text):
     return json.loads(answer)["messages"]
 
 
-def test_a_stop_in_one_test_does_not_block_the_next(site, pretend_tms):
+def test_a_stop_blocks_the_same_phone_in_the_judges_tests_too(site, pretend_tms):
+    for awb, phone in (("DLV2", "0000000001"), ("DLV3", "0000000002")):
+        pretend_tms.add(awb)["customer"]["phone"] = phone  # made up
+    pretend_tms.failures[0]["customer"]["phone"] = "0000000001"
+    say(site, start(site, "DLV1"), "STOP")
+    assert start(site, "DLV2")["messages"] == []
+    assert len(start(site, "DLV3")["messages"]) == 1
+    assert len(start(site, "DLV2", key="another-judge")["messages"]) == 1  # everyone gets a copy of the same customers
+
+
+def test_a_stop_from_the_shared_test_phone_does_not_block_the_next_test(site, pretend_tms, monkeypatch):
+    monkeypatch.setenv("SHARED_TEST_PHONE", "0000000001")
     pretend_tms.add("DLV2")
     for failed in pretend_tms.failures:
         failed["customer"]["phone"] = "0000000001"  # made up, and the same for all
