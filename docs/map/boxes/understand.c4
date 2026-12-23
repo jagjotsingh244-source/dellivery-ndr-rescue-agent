@@ -65,8 +65,25 @@ model {
       '''
     }
     language = mechanic "Spot the language" {
-      #step3
+      #step3 #explained #built
       summary "English, Hinglish, Hindi or Tamil, also when typed in English letters. Follows the customer if they switch."
+      description '''
+        **What does it do?**
+
+        We should answer in Riya's own language, and we should switch the language.
+
+        **Why this way?**
+
+        We will assume that it only understands it, so we should answer in her own language.
+
+        **How can it fail?**
+
+        We should switch the language, and we will assume that it only understands it.
+
+        **What does it need and give?**
+
+        It needs the message. We should answer in her own language.
+      '''
     }
     ask_ai = mechanic "Ask the AI" {
       #step3 #explained
@@ -111,8 +128,25 @@ model {
       '''
     }
     count_cost = mechanic "Count the cost" {
-      #step3
+      #step3 #explained #built
       summary "Adds up the rupees for each chat. At the daily limit, a person takes over."
+      description '''
+        **What does it do?**
+
+        Each message costs a little and we need to measure it.
+
+        **Why this way?**
+
+        We need to measure it in order to see how much we are spending per message.
+
+        **How can it fail?**
+
+        If the limit is reached, we must stop sending those messages, and a human can take over from the console.
+
+        **What does it need and give?**
+
+        It needs each message, and we need to measure it. It gives how much we are spending per message.
+      '''
     }
 
     stop_check -[next]-> read_address "not a STOP"

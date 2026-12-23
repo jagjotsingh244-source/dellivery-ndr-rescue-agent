@@ -44,8 +44,25 @@ model {
       '''
     }
     scores = mechanic "Score the chats" {
-      #step3
+      #step3 #explained
       summary "300 samples plus tricky chats: how often it is right and rupees per rescue, for each AI model."
+      description '''
+        **What does it do?**
+
+        If we test them on those 300 sample tests, we can get a score of how many times our system is working.
+
+        **Why this way?**
+
+        We can get a score of how many times our system is working, and we can tune if it's not.
+
+        **How can it fail?**
+
+        First we can use a cheaper model from Google, and if it didn't work great, then we can shift to a slightly more powerful model, and then again do the evaluation.
+
+        **What does it need and give?**
+
+        It needs those 300 sample tests. We can get a score of how many times our system is working.
+      '''
     }
     leak_test = mechanic "Leak test" {
       #step3 #explained #built

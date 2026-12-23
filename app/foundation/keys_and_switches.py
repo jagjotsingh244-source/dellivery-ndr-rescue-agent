@@ -13,6 +13,7 @@ class Settings:
     tms_key: str = field(repr=False)  # left out whenever the settings are printed
     test_door_open: bool
     timer_on: bool
+    ai_daily_rupees: float = 50  # at this much in one day we stop asking the AI, and a person takes over
     shared_test_phone: str = field(default="", repr=False)  # the one phone all fresh TMS test shipments have
 
 
@@ -26,5 +27,11 @@ def read_settings(env=os.environ):
     timer = env.get("TIMER", "").strip().lower() or "on"  # normally on. The tests turn it off.
     if timer not in ("on", "off"):
         raise SystemExit("TIMER must be on or off. Fix it in the settings file.")
-    return Settings(tms_key=key, test_door_open=switch == "on", timer_on=timer == "on",
+    try:
+        limit = float(env.get("AI_DAILY_RUPEES", "").strip() or 50)
+    except ValueError:
+        limit = -1
+    if not 0 <= limit < 100_000:  # also refuses "nan" and "inf", which would mean no limit at all
+        raise SystemExit("AI_DAILY_RUPEES must be a number of rupees. Fix it in the settings file.")
+    return Settings(tms_key=key, ai_daily_rupees=limit, test_door_open=switch == "on", timer_on=timer == "on",
                     shared_test_phone=re.sub(r"\D", "", env.get("SHARED_TEST_PHONE", ""))[-10:])

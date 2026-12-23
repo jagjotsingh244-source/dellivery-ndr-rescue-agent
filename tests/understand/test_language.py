@@ -1,0 +1,42 @@
+"""Spot the language: reply in the customer's own language, and follow them when they switch."""
+import pytest
+
+from app.understand.language import spot
+
+
+@pytest.mark.parametrize("text, language", [
+    ("Please come tomorrow evening", "en"),
+    ("I never ordered this, cancel it", "en"),
+    ("kal shaam ko aana", "hinglish"),
+    ("bhai parcel kab aayega?", "hinglish"),
+    ("Haan, address galat hai", "hinglish"),
+    ("Mujhe nahi chahiye, return kar do", "hinglish"),
+    ("कल शाम को आइए", "hi"),
+    ("मुझे discount चाहिए please", "hi"),          # one English word doesn't make it English
+    ("நாளை மாலை வாருங்கள்", "ta"),
+    ("naalaikku maalai vaanga", "ta"),              # Tamil in English letters
+    ("enakku vendam, thiruppi anuppunga", "ta"),
+])
+def test_the_language_is_spotted_whatever_it_was_before(text, language):
+    for before in ("en", "hinglish", "hi", "ta"):
+        assert spot(text, before) == language
+
+
+@pytest.mark.parametrize("text", ["ok", "yes", "5 pm", "👍", "", "[number]", "26/12", "UPI", "STOP", "[address], [number]"])
+@pytest.mark.parametrize("before", ["en", "hinglish", "hi", "ta"])
+def test_a_short_word_everyone_uses_does_not_switch(text, before):
+    assert spot(text, before) == before
+
+
+def test_we_follow_the_customer_each_time_they_switch():
+    language = "en"
+    seen = []
+    for text in ("kal shaam ko aana", "ok", "नहीं, परसों", "sorry, please come on Friday instead"):
+        language = spot(text, language)
+        seen.append(language)
+    assert seen == ["hinglish", "hinglish", "hi", "en"]
+
+
+def test_our_own_covers_are_not_words():
+    assert spot("[name] here, [address] kal aana", "en") == "hinglish"
+    assert spot("[hidden] [address]", "ta") == "ta"

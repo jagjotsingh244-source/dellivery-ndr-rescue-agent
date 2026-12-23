@@ -13,6 +13,7 @@ from app.foundation.handover_shapes import Booking, Event, Result, Stop
 from app.timeline import event_log, mask_saved, opt_out_list
 from app.timeline.one_file import open_file
 from app.understand import stand_in as understand
+from app.understand.language import spot
 from app.understand.stop_check import is_stop
 from app.write_back import right_order, save_first
 
@@ -42,6 +43,10 @@ def reply(case_id, text, do=right_order.do):
         _say(db, case_id, "customer", text)
         if opt_out_list.stopped(db, case_id):
             return _stay_silent(db, case)
+        language = spot(text, case["language"])
+        if language != case["language"]:
+            db.execute("UPDATE cases SET language = ? WHERE id = ?", [language, case_id])
+            _step(db, case, "understand", f"language is now {language}", f"it was {case['language']}")
         facts = understand.read(text)
         _step(db, case, "understand", f"read as {', '.join(facts.wants)}", "stand-in: knows only the word yes")
         if case["stage"] == "booked":

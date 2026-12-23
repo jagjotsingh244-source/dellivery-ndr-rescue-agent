@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS writes (
     id INTEGER PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases (id),
     action TEXT NOT NULL, body TEXT, ticket TEXT NOT NULL UNIQUE,
     state TEXT NOT NULL CHECK (state IN ('waiting', 'done', 'gave_up')), reason TEXT, at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ai_calls (
+    id INTEGER PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases (id),
+    model TEXT NOT NULL, rupees REAL NOT NULL, day TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS judge_keys (
     case_id TEXT PRIMARY KEY REFERENCES cases (id), tms_key TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS stop_labels (
