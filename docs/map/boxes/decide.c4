@@ -2,7 +2,7 @@
 model {
   extend rescue.decide {
     allowed_actions = mechanic "What's allowed" {
-      #step4 #explained
+      #step4 #explained #built
       summary "Each failure reason and each brand has its own list of allowed actions."
       description '''
         **What does it do?**

@@ -8,10 +8,11 @@ from datetime import date
 
 from app.conversation import opening
 from app.conversation.suggest_answer import in_words, suggest
-from app.decide import no_promises
+from app.decide import allowed_actions, no_promises
 from app.decide.dates_slots import why_not
 from app.decide.replies import for_no, say
 from app.foundation import india_clock
+from app.foundation.brand_settings import for_brand
 from app.foundation.handover_shapes import Booking, Event, Result, Stop
 from app.timeline import event_log, mask_saved, opt_out_list
 from app.timeline.one_file import open_file
@@ -36,7 +37,8 @@ def start(case_id):
         if opt_out_list.stopped(db, case_id):
             return _stay_silent(db, case)
         db.execute("UPDATE cases SET started_at = ? WHERE id = ?", [india_clock.now().isoformat(), case_id])
-        question = _open_question(db, case, opening.first_question(case["reason"]), "first message")
+        question = allowed_actions.may_ask(opening.first_question(case["reason"]), case["brand"])
+        question = _open_question(db, case, question, "first message")
         return _answer(db, case_id, opening.message(case["reason"], case["language"], case["brand"], question))
 
 
@@ -50,7 +52,7 @@ def reply(case_id, text, do=right_order.do):
         _say(db, case_id, "customer", text)
         if opt_out_list.stopped(db, case_id):
             return _stay_silent(db, case)
-        language = spot(text, case["language"])
+        language = for_brand(case["brand"]).language_for(spot(text, case["language"]))
         if language != case["language"]:
             db.execute("UPDATE cases SET language = ? WHERE id = ?", [language, case_id])
             _step(db, case, "understand", f"language is now {language}", f"it was {case['language']}")
@@ -79,7 +81,7 @@ def reply(case_id, text, do=right_order.do):
             problem = why_not(booking.day, booking.slot, india_clock.now())
             if problem:
                 _step(db, case, "decide", "slot refused", problem)
-                return _answer(db, case_id, say("slot_gone", case["language"]), _open_question(db, case, "slot", problem))
+                return _answer(db, case_id, _words(case, "slot_gone"), _open_question(db, case, "slot", problem))
             _step(db, case, "decide", "slot allowed", "within 3 days, not a Sunday, not passed")
             jobs = [booking]
     result = do(case_id, jobs)
@@ -108,14 +110,18 @@ def _last_said(case, language):
 def _go_on(db, case, facts):
     """Not a yes to our slot. Either it settles another question, and we go on to the slot, or we ask the same again."""
     no_money, wants = no_promises.answer(facts.wants, case["language"])
+    wants, refused = allowed_actions.split(wants, case["brand"])
+    if refused:
+        _step(db, case, "decide", f"not allowed: {', '.join(sorted(refused))}", "it is not on the brand's list")
+    sorry = " ".join(filter(None, [no_money, refused and _words(case, "not_possible")]))
     question = _question(case)
     if question != "slot" and wants & SETTLES[question]:
         # TO CONNECT, nothing is sent to the TMS yet: a new address -> decide.pincode_first,
         # paying online -> decide.slot_after_fix. Until then we say neither is done.
-        before, why = no_money or say("thanks", case["language"]), f"the {question} question is answered"
+        before, why = sorry or _words(case, "thanks"), f"the {question} question is answered"
         question = "slot"
     else:
-        before, why = no_money or say("not_understood", case["language"]), "no clear answer to our question"
+        before, why = sorry or _words(case, "not_understood"), "no clear answer to our question"
     return _answer(db, case["id"], before, _open_question(db, case, question, why))
 
 
@@ -190,11 +196,11 @@ def _tell(case, booking, result):
             return _stay_silent(db, case)
         if not result.done:  # the stage has not moved, so another "yes" tries again with the same ticket
             _step(db, case, "conversation", "told the customer it is not confirmed", result.reason)
-            return _answer(db, case["id"], say(for_no(result.reason), case["language"]))
+            return _answer(db, case["id"], _words(case, for_no(result.reason)))
         db.execute("UPDATE cases SET stage = 'booked' WHERE id = ?", [case["id"]])
         _step(db, case, "conversation", "told the customer it is booked", "the TMS has the booking")
         when = in_words(booking.day, booking.slot, india_clock.now(), case["language"])
-        return _answer(db, case["id"], say("booked", case["language"], when=when))
+        return _answer(db, case["id"], _words(case, "booked", when=when))
 
 
 def _open_question(db, case, question, why):
@@ -202,20 +208,25 @@ def _open_question(db, case, question, why):
     if question != "slot":
         db.execute("UPDATE cases SET stage = 'asked', question = ? WHERE id = ?", [question, case["id"]])
         _step(db, case, "conversation", f"asked the {question} question", why)
-        return say("ask_" + question, case["language"])
+        return _words(case, "ask_" + question)
     now = india_clock.now()
     day, slot = suggest(now)
     db.execute("UPDATE cases SET stage = 'offered', question = 'slot', offer_day = ?, offer_slot = ? WHERE id = ?",
                [day.isoformat(), slot, case["id"]])
     _step(db, case, "conversation", f"offered {day} {slot}", why)
-    return say("ask_slot", case["language"], when=in_words(day, slot, now, case["language"]))
+    return _words(case, "ask_slot", when=in_words(day, slot, now, case["language"]))
 
 
 def _find(db, case_id):
     case = db.execute("SELECT * FROM cases WHERE id = ?", [case_id]).fetchone()
     if case is None:
         raise LookupError("no such chat")
-    return case
+    return {**case, "language": for_brand(case["brand"]).language_for(case["language"])}
+
+
+def _words(case, name, **blanks):
+    """A ready-made sentence in the customer's language and the brand's tone."""
+    return say(name, case["language"], for_brand(case["brand"]).tone, **blanks)
 
 
 def _answer(db, case_id, *parts):

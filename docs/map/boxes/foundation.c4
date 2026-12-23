@@ -44,7 +44,7 @@ model {
       '''
     }
     brand_settings = mechanic "Brand settings" {
-      #step4 #explained
+      #step4 #explained #built
       summary "Each brand's tone, allowed actions and languages."
       description '''
         **What does it do?**

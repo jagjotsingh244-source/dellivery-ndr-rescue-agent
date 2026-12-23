@@ -2,6 +2,7 @@
 
 Code picks a sentence by its name and the customer's language. Only the brand and the delivery time are filled in,
 so a private detail or a promise can't slip in. A new sentence is added here, in all four languages.
+A name that ends in "_friendly" is the same sentence for a brand with a friendly tone.
 """
 SENTENCES = {
     # The first message: what the courier told us. It could be wrong, so we never say it as a fact.
@@ -60,6 +61,7 @@ SENTENCES = {
 
     # What we say before a question.
     "thanks": {"en": "Thank you.", "hinglish": "Shukriya.", "hi": "धन्यवाद।", "ta": "நன்றி."},
+    "thanks_friendly": {"en": "Great, thanks!", "hinglish": "Badhiya, shukriya!", "hi": "बढ़िया, धन्यवाद!", "ta": "அருமை, நன்றி!"},
     "not_understood": {
         "en": "Sorry, I didn't get that.",
         "hinglish": "Maaf kijiye, yeh samajh nahi aaya.",
@@ -70,6 +72,11 @@ SENTENCES = {
         "hinglish": "Maaf kijiye, hum discount, refund ya free delivery ka vaada nahi kar sakte.",
         "hi": "माफ़ कीजिए, हम छूट, रिफंड या मुफ़्त डिलीवरी का वादा नहीं कर सकते।",
         "ta": "மன்னிக்கவும், தள்ளுபடி, ரீஃபண்ட் அல்லது இலவச டெலிவரிக்கு எங்களால் உறுதியளிக்க முடியாது."},
+    "not_possible": {
+        "en": "Sorry, that isn't possible for this order.",
+        "hinglish": "Maaf kijiye, is order ke liye yeh possible nahi hai.",
+        "hi": "माफ़ कीजिए, इस ऑर्डर के लिए यह संभव नहीं है।",
+        "ta": "மன்னிக்கவும், இந்த ஆர்டருக்கு அது முடியாது."},
     "slot_gone": {
         "en": "Sorry, that time is no longer available.",
         "hinglish": "Maaf kijiye, woh time ab available nahi hai.",
@@ -82,6 +89,11 @@ SENTENCES = {
         "hinglish": "Ho gaya! Aapki delivery {when} ke liye book ho gayi hai.",
         "hi": "हो गया! आपकी डिलीवरी {when} के लिए बुक हो गई है।",
         "ta": "முடிந்தது! உங்கள் டெலிவரி {when} நேரத்திற்குப் பதிவு செய்யப்பட்டுள்ளது."},
+    "booked_friendly": {
+        "en": "All set! Your delivery is booked for {when}.",
+        "hinglish": "Sab set hai! Aapki delivery {when} ke liye book ho gayi hai.",
+        "hi": "सब तैयार है! आपकी डिलीवरी {when} के लिए बुक हो गई है।",
+        "ta": "எல்லாம் தயார்! உங்கள் டெலிவரி {when} நேரத்திற்குப் பதிவு செய்யப்பட்டுள்ளது."},
     "already_booked": {
         "en": "Your delivery is already booked for {when}.",
         "hinglish": "Aapki delivery pehle se {when} ke liye book hai.",
@@ -134,8 +146,9 @@ SLOTS = {"en": {"morning": "morning", "afternoon": "afternoon", "evening": "even
          "ta": {"morning": "காலை", "afternoon": "மதியம்", "evening": "மாலை"}}
 
 
-def say(name, language, **blanks):
-    return SENTENCES[name][language].format(**blanks)
+def say(name, language, tone="polite", **blanks):
+    """If there is no version in the brand's tone, everybody gets the usual one."""
+    return SENTENCES.get(f"{name}_{tone}", SENTENCES[name])[language].format(**blanks)
 
 
 def for_no(reason):
