@@ -3,6 +3,7 @@
 Here we also collect the new address, one missing part at a time. It is not confirmed yet, so it lives only in memory,
 never in our file. After a restart we ask for it again.
 """
+import re
 from dataclasses import dataclass, replace
 
 from app.foundation.handover_shapes import Step
@@ -17,6 +18,10 @@ from app.understand.read_address import Found, missing
 # The first three digits. These are the ten cities in the client's data. For any other one, a person has to look.
 CITIES = {"110": "Delhi", "226": "Lucknow", "302": "Jaipur", "400": "Mumbai", "411": "Pune", "500": "Hyderabad",
           "560": "Bengaluru", "600": "Chennai", "641": "Coimbatore", "800": "Patna"}
+# How people write these cities. Ours comes from the pincode, so theirs is left out of the street.
+WRITTEN = {"Delhi": "new delhi|delhi|दिल्ली|நியூ டெல்லி|டெல்லி", "Lucknow": "lucknow|लखनऊ", "Jaipur": "jaipur|जयपुर", "Mumbai": "mumbai|bombay|मुंबई|மும்பை",
+           "Pune": "pune|पुणे", "Hyderabad": "hyderabad|हैदराबाद", "Bengaluru": "bengaluru|bangalore|बेंगलुरु|बैंगलोर|பெங்களூர்|பெங்களூரு",
+           "Chennai": "chennai|madras|चेन्नई|சென்னை", "Coimbatore": "coimbatore|கோயம்புத்தூர்|கோவை", "Patna": "patna|पटना"}
 FIXING = {"house", "landmark", "pincode", "right_address", "confirm_address", "pincode_or_return"}  # our questions about it
 WRONG = {"pincode_wrong", "pincode_not_served"}
 
@@ -50,6 +55,7 @@ def look(case, text, question, wants):
     problem = new and _problem(case, found)
     if problem:  # we never keep a pincode that we can't use
         found = Found(found.house, found.landmark)
+    found = _once(found)
     draft = Draft(found, draft.wrong + (problem in WRONG), problem or None, new, draft.pay_online or "prepaid" in wants)
     _drafts[case["id"]] = draft
     return draft
@@ -75,6 +81,17 @@ def step(question, wants, draft):
     if "new_address" in wants or question == "address" or (question == "confirm_address" and "no" in wants):
         return Step(ask=part or "right_address")
     return Step(ask=question, lead="thanks" if wants & {"new_slot", "prepaid"} else "not_understood")
+
+
+def _once(found):
+    """The city and the landmark have their own place in the address, so they don't stand in the street too."""
+    city = found.pincode and city_of(found.pincode)
+    if not (city and found.house):
+        return found
+    landmark = found.landmark and (re.sub(rf"\s+in\s+(?:{WRITTEN[city]})$", "", found.landmark, flags=re.I))
+    parts = found.house.split(", ")
+    rest = [part for part in parts if not re.fullmatch(WRITTEN[city], part, re.I) and part.lower() != (landmark or "").lower()]
+    return replace(found, house=", ".join(rest) or found.house, landmark=landmark)
 
 
 def city_of(pincode):

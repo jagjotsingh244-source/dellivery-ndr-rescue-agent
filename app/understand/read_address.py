@@ -36,23 +36,40 @@ LANDMARK_AFTER = re.compile(r"(?:\b(?:landmark|near(?: to| by)?|opposite|opp|beh
                             r"[\s:.-]*(?:is |the )*(?P<name>.+)", re.I)
 LANDMARK_BEFORE = re.compile(r"(?P<name>.+?)\s+(?:ke (?:paas|pas|saamne|samne|peeche)\b|के (?:पास|सामने|पीछे)"
                              r"|அருகில்|எதிரில்|பின்னால்)", re.I)
+# "City Bank is the landmark", also with Tamil words around it.
+LANDMARK_WORD_LAST = re.compile(r"(?P<name>.+?)\s*(?:\bis (?:the|my|a)\b|தான்)?\s*(?:\blandmark\b|लैंडमार्क|லேண்ட் ?மார்க்)", re.I)
+# Nobody writes "landmark" in front of these, but they are one when they come after the house.
+A_PLACE = re.compile(r"(?:temple|mandir|masjid|church|gurudwara|school|college|bank|hospital|mall|petrol pump|post office|metro station"
+                     r"|bus stop|medical store|water tank|मंदिर|मस्जिद|स्कूल|बैंक|अस्पताल|கோவில்|கோயில்|பள்ளி|வங்கி)$", re.I)
+# A piece with one of these is about the parcel or the time, not about the place.
+NOT_A_PLACE = re.compile(r"\b(?:parcel|deliver\w*|(?:today|tomorrow|morning|afternoon|evening|(?:mon|tues|wednes|thurs|fri|satur)day)(?= *$| (?:at|by|in|ku|only|morning|afternoon|evening)\\b)"
+                         r"|(?:subah|dopahar|shaam) ?(?:ko|tak|$)|bhej\w*|naalaikku|innaikku|varanum|vaanga(?= *$)|anuppunga|sonnen|told you|already)\b"
+                         r"|पार्सल|डिलीवरी|भेज|सुबह|दोपहर|शाम को|பார்சல்|டெலிவரி|காலை|மதிய|மாலை|கொடுங்க|வாங்க|சொன்னே", re.I)
+LAST_WORDS = re.compile(r"(?:\s+(?:hai|hain|aur|and|nu|la|sonnen|sonna|dhaan|only|please|है|हैं|और)|(?<=[a-z])\s*[\u0B80-\u0BFF]{1,5})+$", re.I)
+BEFORE_THE_NUMBER = re.compile(r".*\b(?:its|it's|it is|naam|नाम)\s+(?=(?:[A-Z]{1,2}[-/ ]?)?\d)", re.I)
 PEOPLE = re.compile(r"(?:^|\s)(?:aap|un|unke|us|is|kis|आप|उन|उस|इस|किस)$", re.I)  # "aap ke paas" means "do you have"
 
 
 def read(text, so_far=Found(), asked=None):
     """Adds what this message says to what we already have. `asked` is the part we just asked for."""
     text, numbers, said_pincode = _take_out_numbers(text)
+    if missing(so_far) is None and numbers and _starts_a_house(text):
+        so_far = Found()    # they saw a whole address and send a whole new one, so nothing of the old one stays
     house, landmark, other = [], None, []
     for sentence in SENTENCE_END.split(text):
         in_house = False
         for piece in filter(None, (p.strip(" -:.") for p in re.split(r"[,;]", sentence))):
+            if asked == "house":
+                piece = BEFORE_THE_NUMBER.sub("", piece)
             name, piece = _landmark(piece)
             landmark = name or landmark
             start = HOUSE.search(piece) or ((numbers or landmark or asked or _landmark_in(text)) and _starts_with_number(piece))
             if start and not house:
                 in_house, piece = True, piece[start.start():]
-            if piece:
-                (house if in_house else other).append(piece)
+            if piece and (start or not NOT_A_PLACE.search(LAST_WORDS.sub("", piece))):
+                (house if in_house else other).append(LAST_WORDS.sub("", piece))
+    if not landmark and len(house) > 1 and A_PLACE.search(house[-1]):
+        landmark = house.pop()
     if asked == "house" and not house:
         house = other       # a house without a number, such as "Sharma Niwas, MG Road"
     if asked == "landmark" and not (landmark or house):
@@ -82,12 +99,17 @@ def _take_out_numbers(text):
 
 def _landmark(piece):
     """(the landmark, what is left of the piece)"""
-    after, before = LANDMARK_AFTER.search(piece), LANDMARK_BEFORE.search(piece)
-    if after:
-        return after["name"].strip(" -:."), piece[:after.start()].strip(" -:.")
+    after, before = LANDMARK_AFTER.search(piece), LANDMARK_WORD_LAST.match(piece) or LANDMARK_BEFORE.search(piece)
+    name = after and LAST_WORDS.sub("", " " + after["name"]).strip(" -:.")
+    if name:
+        return name, piece[:after.start()].strip(" -:.")
     if before and not PEOPLE.search(before["name"]):
         return before["name"], ""
     return None, piece
+
+
+def _starts_a_house(text):
+    return HOUSE.search(text) or any(_starts_with_number(piece.strip()) for piece in re.split(r"[,;\n]", text))
 
 
 def _landmark_in(text):

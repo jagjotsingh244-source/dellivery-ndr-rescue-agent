@@ -13,7 +13,9 @@ HINGLISH = frozenset("""aaj aana aao aap aapka aaya aayega ab abhi accha achha a
 TAMIL = frozenset("""naalai naalaikku nalaiku nalaikku naalaiku innaiku innaikku indru kaalai kalai maalai malai madhiyam mathiyam vaanga
     vanga varanga vandhu enakku enaku ennaku venum vendum vendam venda vendaam illa illai irukku iruku iruken aama aamaa aam seri sari naan
     neenga ungal enga engal veedu veetla veetula thiruppi anuppunga anupunga kudunga podhum panna pannunga ippo appuram epdi eppadi eppo
-    eppa yaaru yaru yen edhu idhu adhu romba konjam nandri anna akka thambi mudiyathu mudiyadhu""".split())
+    eppa yaaru yaru yen edhu idhu adhu romba konjam nandri anna akka thambi mudiyathu mudiyadhu sonnen sonna sollunga sonnenla
+    thappu andha indha potu podunga kondu varanum vera adhukku aprm aprom dhaan thaan mattum marubadiyum thirumba enna yenna
+    ungaluku engaluku theriyala vela venam panren pannanum kizhamai""".split())
 ENGLISH = frozenset("""the is are was were am i my me you your it this that and but not no don't dont didn't didnt can't cant won't want need
     will would can could please come deliver delivery bring send give sorry tomorrow today evening morning afternoon day after before at on in
     for from of to with never ordered order cancel return wrong correct missing address when where what who why how have had get pay instead

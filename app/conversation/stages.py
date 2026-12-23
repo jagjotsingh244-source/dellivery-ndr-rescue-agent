@@ -140,6 +140,10 @@ def _decide(db, case, facts, seen, draft):
             hand_over.close(db, case, hand_over.ONLY_INSULTS, question)
         return None, sorry
     question = ask(db, find(db, case["id"]), next_.ask, f"they said: {', '.join(facts.wants)}")
+    if hand_over.in_circles(db, case):
+        hand_over.needs_a_person(db, case["id"], hand_over.CIRCLES)
+        step(db, case, "asked a person to look, and goes on", hand_over.CIRCLES)
+        sorry = f"{sorry} {words(case, 'asked_a_person')}".strip()
     if next_.lead == "upset":
         _ended(db, case["id"], "upset")
     return None, sorry, question

@@ -16,6 +16,9 @@ from app.understand.language import spot
     ("நாளை மாலை வாருங்கள்", "ta"),
     ("naalaikku maalai vaanga", "ta"),              # Tamil in English letters
     ("enakku vendam, thiruppi anuppunga", "ta"),
+    ("Aiyyo romba vela irukku, en address thappu pola. [address], pincode [number]. Tuesday morning ku delivery pannunga", "ta"),
+    ("Pincode [number] nu sonnen la, andha pincode potu Tuesday morning kondu varanum", "ta"),
+    ("[address] nu sonnen la, adhukku aprm Tuesday morning 29 December ku than parcel varanum.", "ta"),
 ])
 def test_the_language_is_spotted_whatever_it_was_before(text, language):
     for before in ("en", "hinglish", "hi", "ta"):

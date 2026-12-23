@@ -32,6 +32,7 @@ wants: everything the customer asks for in this message, one or more of:
 - prepaid: wants to pay online instead of cash.
 - return: doesn't want the parcel any more. never_ordered: says they didn't order it.
 - stop: tells us not to message or contact them again, in any wording. A bus stop is an address.
+  "Stop asking me that" or "stop asking to change it", from somebody who wants the parcel, is not stop: give what they want instead.
 - discount: asks for a discount, a refund or something free.
 - abuse: only insults or anger, with no request. An insult with "don't bother me", "stop wasting my time" or "why so many
   messages?" is abuse, not stop. If there is a real request too, give the request instead.

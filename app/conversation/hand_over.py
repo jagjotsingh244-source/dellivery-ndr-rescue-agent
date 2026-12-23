@@ -6,7 +6,7 @@ Here is also the one list of chats that need a person, with the reason.
 """
 from app.conversation.read_back import ask, find, step
 from app.foundation import india_clock
-from app.timeline import mask_saved, opt_out_list
+from app.timeline import event_log, mask_saved, opt_out_list
 from app.timeline.one_file import open_file
 from app.write_back import give_up
 
@@ -15,6 +15,8 @@ NO_REPLY = "no reply after the reminder"
 WRONG_TWICE = "the pincode was wrong twice"
 UNKNOWN_CITY = "we don't know the city of this pincode"
 ONLY_INSULTS = "only insults, twice"
+CIRCLES = "we asked the same question 3 times"
+GAVE_BACK = "gave the chat back"
 
 
 def take(case_id, who):
@@ -48,7 +50,7 @@ def hand_back(case_id):
             return
         db.execute("UPDATE cases SET with_person = NULL, needs_person = NULL, needs_person_at = NULL WHERE id = ?", [case_id])
         give_up.checked(db, case_id)
-        step(db, case, f"{case['with_person']} gave the chat back", "a person has looked at it")
+        step(db, case, f"{case['with_person']} {GAVE_BACK}", "a person has looked at it")
         if case["stage"] in ("asked", "offered", "upset") and not opt_out_list.stopped(db, case_id):
             mask_saved.save(db, case_id, "agent", ask(db, case, case["question"] or "slot", "the agent goes on"))
 
@@ -62,6 +64,27 @@ def needs_a_person(db, case_id, why):
     db.execute("UPDATE cases SET needs_person = ?, needs_person_at = COALESCE(needs_person_at, ?) "
                "WHERE id = ? AND COALESCE(needs_person, '') NOT LIKE ?",
                [why, india_clock.now().isoformat(timespec="seconds"), case_id, UNREAD + "%"])
+
+
+def in_circles(db, case):
+    """True when we have just asked the same question for the third time, and they had answered it twice.
+    The agent goes on, because the next answer may be the right one. The desk only gets to know about it."""
+    if case["needs_person"]:
+        return False
+    asked, answers = None, 0
+    for step in reversed(event_log.steps(db, case["awb"])):
+        what = step["what"]
+        if what.startswith(("asked the ", "offered ")):
+            if asked not in (None, what):
+                break
+            if answers == 2:
+                return True
+            asked = what
+        elif what.startswith("read as "):
+            answers += 1
+        elif what.endswith(GAVE_BACK) or what == "case opened":
+            break
+    return False
 
 
 def close(db, case, why, question):

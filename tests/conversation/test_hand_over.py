@@ -1,9 +1,10 @@
 """Hand over to a person: while a person has the chat, the agent sends nothing and writes nothing to the TMS."""
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 
 import pytest
 
-from app.conversation import hand_over, stages
+from app.conversation import hand_over, one_reminder, stages
 from app.foundation.handover_shapes import Facts
 from app.timeline.one_file import open_file
 from tests.conversation.read_back import HOME
@@ -155,3 +156,55 @@ def test_the_timeline_shows_who_did_what(customer):
     hand_over.write(riya.id, "Asha", "hello")
     hand_over.hand_back(riya.id)
     assert [what for what in riya.steps() if "Asha" in what] == ["Asha took the chat", "Asha wrote to the customer", "Asha gave the chat back"]
+
+
+def circles(customer):
+    return hand_over.CIRCLES == desk().get(customer.id)
+
+
+def test_the_third_time_we_ask_the_same_question_the_desk_is_told(customer):
+    ravi = customer()
+    ravi.say("not tomorrow, on the 24th", "unclear")
+    assert not circles(ravi)
+    answer = ravi.say("I said the 24th!", "unclear")
+    assert "I've asked a person from our team" in answer and "Shall we come tomorrow morning" in answer  # it still answers
+    assert circles(ravi)
+    assert "person" not in ravi.say("hello??", "unclear")  # we say it once
+    ravi.say("fine, yes", "yes")
+    assert ravi.booked == [(24, "morning")] and desk() == {}  # solved, so nobody has to look
+
+
+def test_a_new_answer_each_time_is_not_a_circle(customer):
+    riya = customer("ADDRESS_ISSUE")
+    for text in ("the address is wrong", "Flat 12, Test Towers", "near City Bank", "560034"):
+        riya.say(text, "new_address")
+    assert "Is this your new address" in riya.saved()[-1] and not circles(riya)
+    riya = customer(awb="DLV10")
+    for day in (24, 25, 26):  # three wishes, three different offers
+        riya.say("another day", "new_slot", day=date(2026, 12, day), slot="evening")
+    assert not circles(riya)
+
+
+def test_the_reminder_does_not_count_because_they_had_not_answered(customer, clock):
+    riya = customer()
+    clock.later(hours=1)
+    one_reminder.look()
+    riya.say("what?", "unclear")
+    assert not circles(riya)
+
+
+def test_after_a_person_gave_it_back_we_count_from_zero(customer):
+    ravi = customer()
+    for _ in range(2):
+        ravi.say("hm", "unclear")
+    hand_over.take(ravi.id, "Asha")
+    hand_over.hand_back(ravi.id)
+    ravi.say("hm", "unclear")
+    assert desk() == {}
+
+
+def test_an_older_reason_is_not_replaced(customer):
+    riya = customer("ADDRESS_ISSUE")
+    for _ in range(4):
+        riya.say("Flat 12, Test Towers, near City Bank, 999999", "new_address")
+    assert desk() == {riya.id: hand_over.WRONG_TWICE}

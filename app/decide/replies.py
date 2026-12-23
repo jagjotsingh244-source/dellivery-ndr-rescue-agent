@@ -132,6 +132,11 @@ SENTENCES = {
         "hi": "माफ़ कीजिए, इस ऑर्डर के लिए यह संभव नहीं है।",
         "ta": "மன்னிக்கவும், இந்த ஆர்டருக்கு அதைச் செய்ய முடியாது."},
     "other_time": {"en": "No problem.", "hinglish": "Koi baat nahi.", "hi": "कोई बात नहीं।", "ta": "பரவாயில்லை."},
+    "asked_a_person": {
+        "en": "I've asked a person from our team to look at this chat.",
+        "hinglish": "Maine hamari team ke ek vyakti se yeh chat dekhne ko kaha hai.",
+        "hi": "मैंने हमारी टीम के एक व्यक्ति से यह चैट देखने को कहा है।",
+        "ta": "இந்த உரையாடலைப் பார்க்கும்படி எங்கள் குழுவைச் சேர்ந்த ஒருவரிடம் கேட்டுள்ளேன்."},
     "off_topic": {
         "en": "Good question, but we can only help with your delivery here.",
         "hinglish": "Achha sawaal hai, par hum yahan sirf aapki delivery mein madad kar sakte hain.",

@@ -166,6 +166,25 @@ NEW_BOX = [
     one("ta", "anuppunga, naan cancel pannala", [WANT], ANY),
     one("ta", "ஆமா, வாங்க", [{"yes"}]),
 ]
+# Written before the rule "stop asking me that is not a STOP" was first tried. Both sides, so a real STOP can't slip through.
+STOP_OR_NOT = [
+    one("en", "stop asking to change it, just deliver on saturday evening", [SLOT], 3, "evening"),
+    # An AI customer wrote this one, and the old rule took it for a STOP. It is about the pincode question.
+    one("en", "i said deliver on saturday evening to 42 sector 12 near metro station pincode 110012 stop asking to change it",
+        [SLOT | ADDRESS], 3, "evening", question="Would you like to try another pincode, or shall we send the parcel back?"),
+    one("en", "stop asking me the same thing again and again! I want my parcel", [WANT], ANY),
+    one("en", "stop sending the courier in the morning, send him friday evening", [SLOT], 2, "evening"),
+    one("hinglish", "baar baar wahi mat pucho, kal shaam ko bhejo", [SLOT], 1, "evening"),
+    one("hi", "बार बार एक ही सवाल मत पूछो, शुक्रवार सुबह भेजो", [SLOT], 2, "morning"),
+    one("ta", "thirumba thirumba adhaiye kekkaadheenga, naalai maalai anuppunga", [SLOT], 1, "evening"),
+    one("en", "stop bothering me with these messages", [STOP]),
+    one("en", "please stop contacting me about this parcel", [STOP]),
+    one("en", "don't ask me anything any more, no more messages please", [STOP]),
+    one("hinglish", "ab koi message mat karna mujhe", [STOP]),
+    one("hi", "मुझसे अब और संपर्क मत कीजिए", [STOP]),
+    one("ta", "ini enakku message panna vendaam", [STOP]),
+    one("en", "deliver friday morning and after that stop messaging me", [SLOT, STOP], 2, "morning"),
+]
 
 
 def tricky():
@@ -237,7 +256,7 @@ def main(model, path):
     ask_ai.token = lambda: pass_  # on this computer we use our own Google sign-in. It is never printed.
     with open(path, encoding="utf-8") as file:
         samples = from_samples(json.loads(line) for line in file)
-    for name, chats in (("tricky chats", tricky()), ("fresh chats", FRESH), ("hard chats", HARD), ("wants it chats", WANTS_IT), ("new box chats", NEW_BOX), ("sample chats", samples)):
+    for name, chats in (("tricky chats", tricky()), ("fresh chats", FRESH), ("hard chats", HARD), ("wants it chats", WANTS_IT), ("new box chats", NEW_BOX), ("stop or not", STOP_OR_NOT), ("sample chats", samples)):
         score = mark(chats, model)
         print(f"{model}, {name}: {score.right} of {score.chats} right, {score.calls} AI calls, "
               f"Rs {score.rupees:.2f}, by language {score.by_language}")
