@@ -10,7 +10,7 @@ from app.channels import test_door, voice_call, web_chat
 from app.conversation import stages
 from app.foundation.keys_and_switches import read_settings
 from app.intake import timer
-from app.ops_console import chat_and_timeline, light_the_path, live_list, stand_in
+from app.ops_console import chat_and_timeline, light_the_path, live_list, new_test_shipment
 from app.understand.count_cost import PRICES
 from app.write_back.save_first import unfinished
 
@@ -31,7 +31,7 @@ app = FastAPI(title="Dellivery NDR Rescue", lifespan=finish_old_work, docs_url=N
 app.include_router(live_list.router)
 app.include_router(chat_and_timeline.router)
 app.include_router(light_the_path.router)
-app.include_router(stand_in.router)
+app.include_router(new_test_shipment.router)
 app.include_router(web_chat.router)
 app.include_router(voice_call.router)
 app.include_router(test_door.router)

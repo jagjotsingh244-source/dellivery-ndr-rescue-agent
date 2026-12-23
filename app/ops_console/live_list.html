@@ -17,6 +17,8 @@
   .numbers td { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .numbers tbody th { font-size: 16px; color: inherit; }
   .numbers tr:last-child th { border-bottom: 0; }
+  #try { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+  button:disabled { opacity: .5; }
   form.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
   .scroll { overflow-x: auto; background: #fff; border: 1px solid #dde3e8; border-radius: 10px; }
   table { border-collapse: collapse; width: 100%; white-space: nowrap; }
@@ -35,8 +37,20 @@
 <div class="wrap">
   <header>
     <h1>Dellivery NDR Rescue: the desk</h1>
-    <form method="post" action="/test-chat"><button class="main">Start a test chat</button></form>
   </header>
+  <form id="try">
+    <b>Play a customer:</b>
+    <select name="language" aria-label="Language">
+      <option value="en">English</option><option value="hinglish">Hinglish</option><option value="hi">Hindi</option><option value="ta">Tamil</option>
+    </select>
+    <select name="reason" aria-label="Why the delivery failed">
+      <option value="CUSTOMER_NOT_REACHABLE">Not reachable</option><option value="ADDRESS_ISSUE">Address problem</option>
+      <option value="COD_NOT_READY">Cash not ready</option><option value="CUSTOMER_REFUSED">Refused</option>
+      <option value="FUTURE_DELIVERY_REQUESTED">Asked for later</option>
+    </select>
+    <button class="main">Start a test chat</button>
+    <span id="making" role="status"></span>
+  </form>
   <div class="scroll numbers"><table>
     <thead><tr><th></th><th>Contacted</th><th>Replied</th><th>Resolved</th><th>Rescued</th><th>Rescued %</th><th>Time to resolve (median)</th><th>AI cost per rescue</th></tr></thead>
     <tbody id="numbers"></tbody>
@@ -116,6 +130,21 @@ async function load() {
     $("problem").textContent = "No connection. This list may be old.";
   }
 }
+$("try").onsubmit = async e => {
+  e.preventDefault();
+  const button = $("try").querySelector("button"), choice = JSON.stringify(Object.fromEntries(new FormData($("try"))));
+  button.disabled = true;
+  $("making").textContent = "Making a test parcel…";
+  while (true) {
+    let r = null;
+    try { r = await fetch("/test-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: choice }); } catch {}
+    if (r && r.ok) { $("making").textContent = ""; button.disabled = false; location.href = r.url; return; }
+    if (r && r.status !== 503) { $("making").textContent = "That didn't work. Please try again later."; break; }
+    $("making").textContent = r ? "The TMS is down right now. Waiting, and trying again until it's back." : "No connection. Trying again.";
+    await new Promise(done => setTimeout(done, 5000));
+  }
+  button.disabled = false;
+};
 filters.onchange = load;
 filters.onsubmit = e => e.preventDefault();
 setInterval(() => document.hidden || load(), 10000);

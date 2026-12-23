@@ -44,7 +44,7 @@ model {
       '''
     }
     new_test_shipment = mechanic "New test shipment" {
-      #step5
+      #step5 #explained #built
       summary "One button makes a fresh failed delivery in any language."
       description '''
         **What does it do?**
@@ -54,6 +54,14 @@ model {
         **Why this way?**
 
         This way, it will also help judge to get an evaluation score on its own test.
+
+        **How can it fail?**
+
+        I think it can just say that the TMS is currently down, waiting and retrying until it's come online.
+
+        **What does it need and give?**
+
+        If the TMS is currently down, waiting and retrying until it's come online. It will help the judge to test our system. Show them separately.
       '''
     }
     light_the_path = mechanic "Light up the path" {

@@ -1,7 +1,7 @@
 """Live list: every case on one screen. The ones that need a person come first, and the longest waiting is on top.
 
 Waiting starts when the agent can't go on by itself. A chat that the agent is still helping can be days old, and is
-not urgent. The page shows no private chat link and nothing about the customer.
+not urgent. Neither is a customer who never replied: they are not waiting for us. The page shows no private chat link and nothing about the customer.
 """
 from datetime import date
 from pathlib import Path
@@ -49,8 +49,10 @@ def cases(db, brand="", reason="", needs_person=False):
              and (case["id"] in why or not needs_person)]
 
     def urgent(case):
-        """Stuck and nobody looks at it, then stuck with a person, then all others with the newest message first."""
-        return (case["id"] not in why, case["with_person"] is not None if case["id"] in why else False, since.get(case["id"], ""))
+        """Stuck and nobody looks at it, then stuck with a person, then never replied, then the rest, newest message first."""
+        reason = why.get(case["id"])
+        group = 3 if reason is None else 2 if reason == hand_over.NO_REPLY else 1 if case["with_person"] else 0
+        return group, since.get(case["id"], "")
     found.sort(key=urgent)  # equal ones keep their order
     return {"total": len(found), "brands": sorted({case["brand"] for case in every}),
             "cases": [_row(case, why.get(case["id"]), since.get(case["id"])) for case in found[:AT_MOST]]}

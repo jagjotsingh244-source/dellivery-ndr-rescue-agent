@@ -42,6 +42,20 @@ def test_of_two_stuck_chats_the_longest_stuck_is_first_not_the_oldest_case(custo
     assert order() == ["NEW", "OLD"]
 
 
+def test_customers_who_never_replied_do_not_bury_the_one_who_is_waiting_for_us(customer, clock, tms):
+    from app.conversation import one_reminder
+    for n in range(3):
+        customer(awb=f"SILENT{n}")
+    for _ in range(2):
+        clock.later(hours=1)
+        one_reminder.look()
+    clock.later(minutes=10)  # so all of them have been stuck longer than Ravi
+    ravi = customer(awb="RAVI")
+    tms.down = True
+    ravi.say("yes", "yes")
+    assert order(needs_person=True)[0] == "RAVI" and len(order(needs_person=True)) == 4
+
+
 def test_a_chat_that_somebody_has_taken_comes_after_the_ones_nobody_looks_at(customer, clock, tms):
     first, second = customer(awb="FIRST"), customer(awb="SECOND")
     tms.down = True
