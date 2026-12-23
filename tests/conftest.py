@@ -11,6 +11,8 @@ import pytest
 from tests.proof.fake_tms import FakeTms, serve
 
 os.environ.update(TMS_API_KEY="our-key", TEST_DOOR="on", TIMER="off")
+pytest_plugins = ["tests.write_back.save_first"]  # one open case, and jobs to do for it
+
 
 @pytest.fixture(autouse=True)
 def quick_and_fresh(monkeypatch):
@@ -31,6 +33,13 @@ def pretend_tms(monkeypatch):
     yield tms
     server.shutdown()
     server.server_close()
+
+
+@pytest.fixture
+def tms(pretend_tms, monkeypatch, tmp_path):
+    """The fake TMS and an empty records file."""
+    monkeypatch.setenv("RECORDS_FILE", str(tmp_path / "records.db"))
+    return pretend_tms
 
 
 @pytest.fixture

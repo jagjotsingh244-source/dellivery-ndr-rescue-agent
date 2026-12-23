@@ -1,4 +1,4 @@
-"""Shared by the Write-back tests: one open case on the fake TMS."""
+"""Shared by the Write-back tests: two open cases, jobs to do for them, and what was saved."""
 import pytest
 
 from app.conversation.suggest_answer import suggest
@@ -8,19 +8,12 @@ from app.timeline.one_file import open_file
 
 
 @pytest.fixture
-def tms(pretend_tms, monkeypatch, tmp_path):
-    """The fake TMS. c1 is a case about shipment DLV1. The TMS has it with our key."""
-    monkeypatch.setenv("RECORDS_FILE", str(tmp_path / "records.db"))
+def jobs(tms):
+    """c1 and c2 are both about shipment DLV1. Each job is one thing a customer can ask for."""
     with open_file() as db:
         for case in ("c1", "c2"):
-            db.execute("INSERT INTO cases (id, awb, brand, reason, language, stage, opened_at, offer_day, offer_slot) "
-                       "VALUES (?, 'DLV1', 'Plum', 'ADDRESS_ISSUE', 'en', 'offered', 'now', '2026-12-24', 'morning')",
-                       [case])
-    return pretend_tms
-
-
-@pytest.fixture
-def jobs():
+            db.execute("INSERT INTO cases (id, awb, brand, reason, language, stage, opened_at) "
+                       "VALUES (?, 'DLV1', 'Plum', 'ADDRESS_ISSUE', 'en', 'offered', 'now')", [case])
     day, _ = suggest(india_clock.now())
     return {"morning": Booking(awb="DLV1", day=day, slot="morning"),
             "evening": Booking(awb="DLV1", day=day, slot="evening"),

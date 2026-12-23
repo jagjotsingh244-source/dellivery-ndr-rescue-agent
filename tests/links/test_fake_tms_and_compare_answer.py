@@ -1,9 +1,9 @@
 """Fake TMS + Compare the answer: an old ticket gets OK with the old slot. We notice, and use a new one."""
 from app.write_back import right_order, save_first
-from tests.write_back.conftest import jobs, tms, writes  # noqa: F401
+from tests.write_back.save_first import writes
 
 
-def test_an_ok_with_the_old_slot_is_noticed_and_fixed(tms, jobs, monkeypatch):  # noqa: F811
+def test_an_ok_with_the_old_slot_is_noticed_and_fixed(tms, jobs, monkeypatch):
     right_order.do("c1", [jobs["morning"]])
     old = writes()[0]["ticket"]
     real, sent = save_first.call, []

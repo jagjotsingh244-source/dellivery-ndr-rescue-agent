@@ -7,19 +7,19 @@ model {
       description '''
         **What does it do?**
 
-        First, we book the tomorrow evening slot. Then we stop messaging.
+        First, we will book the tomorrow evening slot, then we will stop messaging.
 
         **Why this way?**
 
-        If we stop messaging first, the tomorrow evening slot cannot be booked.
+        If we first stop messaging, the tomorrow evening slot cannot be booked.
 
         **How can it fail?**
 
-        If the STOP goes first, the TMS refuses the booking.
+        If we first stop messaging, the tomorrow evening slot cannot be booked.
 
         **What does it need and give?**
 
-        It needs everything the customer asked for. It gives the jobs in the right order.
+        First, we will book the tomorrow evening slot, then we will stop messaging.
       '''
     }
     one_ticket = mechanic "One ticket per decision" {
@@ -49,19 +49,19 @@ model {
       description '''
         **What does it do?**
 
-        Before sending, we save it in our records.
+        Before sending, we must save it in our logs.
 
         **Why this way?**
 
-        Even after a restart, it survives.
+        We must save it in our logs so even after it restarts, it survives.
 
         **How can it fail?**
 
-        If we don't save it before sending, it can't survive a restart.
+        Not answered yet.
 
         **What does it need and give?**
 
-        It needs the booking and its ticket number. It gives us a saved copy that survives a restart.
+        Before sending, we must save it in our logs so even after it restarts, it survives.
       '''
     }
     compare_answer = mechanic "Compare the answer" {
@@ -70,19 +70,19 @@ model {
       description '''
         **What does it do?**
 
-        It checks whether the evening slot is really booked.
+        OK is not enough, because it doesn't tell us whether the evening slot is booked or not, so we must check it.
 
         **Why this way?**
 
-        OK is not enough, because it doesn't tell us whether the evening slot is booked or not.
+        It doesn't tell us whether the evening slot is booked or not, so we must check it.
 
         **How can it fail?**
 
-        If we don't check, we don't know whether the evening slot is booked or not.
+        It doesn't tell us whether the evening slot is booked or not.
 
         **What does it need and give?**
 
-        It needs the TMS's answer. It tells us whether the slot we asked for is booked.
+        We must check whether the evening slot is booked or not.
       '''
     }
     give_up = mechanic "Give up safely" {
@@ -91,19 +91,19 @@ model {
       description '''
         **What does it do?**
 
-        We will not tell the customer it's booked until it's confirmed.
+        We will not tell the customer until it's confirmed.
 
         **Why this way?**
 
-        If it's not confirmed, we don't know whether it's booked or not.
+        We will not tell the customer until it's confirmed, because it doesn't tell us whether the evening slot is booked or not.
 
         **How can it fail?**
 
-        If we tell the customer before it's confirmed, it may not be booked.
+        Not answered yet.
 
         **What does it need and give?**
 
-        It needs the confirmation from the TMS. If there isn't one, the customer gets the truth and the desk gets the case.
+        We will not tell the customer until it's confirmed.
       '''
     }
 

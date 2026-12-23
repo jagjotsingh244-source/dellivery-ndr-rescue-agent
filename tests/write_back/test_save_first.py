@@ -8,7 +8,7 @@ from app.conversation import stages
 from app.timeline.event_log import steps
 from app.timeline.one_file import open_file
 from app.write_back import right_order, save_first
-from tests.write_back.conftest import writes
+from tests.write_back.save_first import writes
 
 
 class PowerCut(BaseException):

@@ -7,19 +7,19 @@ model {
       description '''
         **What does it do?**
 
-        It mimics the real TMS and creates the failure scenarios that the real TMS can have.
+        Fake TMS will mimic the real TMS and create the failure scenarios that the real TMS does.
 
         **Why this way?**
 
-        We made a fake TMS so we can test if our agent is doing things correctly.
+        We created a fake TMS so we can test our agent if it's correctly doing things.
 
         **How can it fail?**
 
-        If it doesn't mimic the real TMS, our tests can't show if the agent is doing things correctly. When it goes live, the agent will use the TMS provided by the company.
+        Not answered yet.
 
         **What does it need and give?**
 
-        It needs the failure scenarios of the real TMS. It gives us a place to test our agent.
+        Fake TMS will create the failure scenarios that the real TMS does. When it goes live, it will also use a TMS provided by the company.
       '''
     }
     full_journey = mechanic "Full journeys" {
@@ -57,19 +57,19 @@ model {
       description '''
         **What does it do?**
 
-        GitHub runs all the tests on every push.
+        GitHub runs tests on every push in order to save us from the bugs.
 
         **Why this way?**
 
-        It saves us from bugs.
+        It runs on every push in order to save us from the bugs.
 
         **How can it fail?**
 
-        If the tests don't run on a push, a bug can get through.
+        Not answered yet.
 
         **What does it need and give?**
 
-        It needs all the tests. It tells us if a push has a bug.
+        GitHub runs tests on every push in order to save us from the bugs.
       '''
     }
 

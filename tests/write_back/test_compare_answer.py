@@ -3,7 +3,7 @@ import pytest
 
 from app.write_back import right_order, save_first
 from app.write_back.compare_answer import did_it
-from tests.write_back.conftest import writes
+from tests.write_back.save_first import writes
 
 
 def test_only_the_slot_we_asked_for_counts(jobs):

@@ -4,7 +4,7 @@ from itertools import permutations
 import pytest
 
 from app.write_back import right_order
-from tests.write_back.conftest import writes
+from tests.write_back.save_first import writes
 
 
 @pytest.mark.parametrize("said", list(permutations(["address", "evening", "stop"])))

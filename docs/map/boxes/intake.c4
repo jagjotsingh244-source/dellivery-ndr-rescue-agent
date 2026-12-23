@@ -15,11 +15,11 @@ model {
 
         **How can it fail?**
 
-        If a check fails, we can check again after some time.
+        If it's failed, we can check it after some time.
 
         **What does it need and give?**
 
-        It needs the list from the TMS. It gives the customers we need to contact.
+        We check the list every few minutes because we need to contact the customer within 30 minutes.
       '''
     }
     skip_known = mechanic "Skip what we know" {
@@ -32,15 +32,15 @@ model {
 
         **Why this way?**
 
-        If it already has an action, we don't need to start it again.
+        Not answered yet.
 
         **How can it fail?**
 
-        If we don't skip it, the customer is contacted twice for the same case.
+        Not answered yet.
 
         **What does it need and give?**
 
-        It needs the list and the cases we already have. It gives only the new cases.
+        We check the list every few minutes. We skip a case when it already has any action attached to it.
       '''
     }
     open_case = mechanic "Open a case" {
@@ -70,19 +70,19 @@ model {
       description '''
         **What does it do?**
 
-        It contacts the customer within 30 minutes.
+        We need to contact the customer within 30 minutes.
 
         **Why this way?**
 
-        We check the list every few minutes, so we can contact the customer within 30 minutes.
+        We check the list every few minutes because we need to contact the customer within 30 minutes.
 
         **How can it fail?**
 
-        If a check fails, we check again after some time, so a customer can be contacted late. The desk can see who was late.
+        If it's failed, we can check it after some time.
 
         **What does it need and give?**
 
-        It needs the new cases. It gives the customer their first message.
+        We check the list every few minutes because we need to contact the customer within 30 minutes.
       '''
     }
 

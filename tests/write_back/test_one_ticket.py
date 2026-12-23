@@ -5,7 +5,7 @@ from app.timeline.event_log import steps
 from app.timeline.one_file import open_file
 from app.tms_client.right_key import save_judge_key
 from app.write_back import right_order
-from tests.write_back.conftest import writes
+from tests.write_back.save_first import writes
 
 
 def tickets():

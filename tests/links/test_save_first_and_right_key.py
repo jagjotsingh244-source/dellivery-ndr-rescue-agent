@@ -3,10 +3,9 @@ from app.conversation import stages
 from app.timeline.one_file import open_file
 from app.tms_client.right_key import save_judge_key
 from app.write_back import save_first
-from tests.write_back.conftest import jobs, tms  # noqa: F401
 
 
-def test_the_judges_key_survives_the_restart_and_is_never_shown(tms, jobs):  # noqa: F811
+def test_the_judges_key_survives_the_restart_and_is_never_shown(tms, jobs):
     with open_file() as db:
         save_judge_key(db, "c2", "judge-key")
     with open_file() as db:

@@ -7,7 +7,7 @@ model {
       description '''
         **What does it do?**
 
-        After someone leaves the list, we view the positions again.
+        After someone leaves, we need to view the positions again.
 
         **Why this way?**
 
@@ -15,11 +15,11 @@ model {
 
         **How can it fail?**
 
-        When someone leaves, everyone moves up one position. If we don't view the positions again, we can miss a customer.
+        After someone leaves, we need to view the positions again. That's how we will not miss any customer.
 
         **What does it need and give?**
 
-        It needs the list from the TMS. It gives every customer, without missing any.
+        We need to view the positions again. That's how we will not miss any customer.
       '''
     }
     right_key = mechanic "Right key" {
@@ -49,19 +49,19 @@ model {
       description '''
         **What does it do?**
 
-        A live customer goes first. The background check comes after the live customers.
+        A live customer should be given more priority. Background check can be after the live customers.
 
         **Why this way?**
 
-        A live customer should get more priority because they are sitting with the chat open on their phone. The background check can be done later.
+        A live customer should be given more priority because it's sitting on its phone windows. Background check can be done later.
 
         **How can it fail?**
 
-        If we make too many calls, we can only try again after a minute, when we get permission to call more.
+        If it's too many calls, we can try after a minute when we get permission to call more.
 
         **What does it need and give?**
 
-        It needs to know if a call is for a live customer or a background check. It gives permission to call.
+        If it's too many calls, we can try after a minute when we get permission to call more.
       '''
     }
     retry = mechanic "Try again, slower each time" {
@@ -70,19 +70,19 @@ model {
       description '''
         **What does it do?**
 
-        If the server is not working, we retry to check if it's working again. With every call, our wait time becomes longer.
+        If the server is not working, we will retry to check again if it's working or not. With every call, our wait time will become longer.
 
         **Why this way?**
 
-        Waiting longer prevents putting more stress on the server. We can still check it without putting much pressure on it.
+        We will wait longer because it will prevent putting more stress on the server.
 
         **How can it fail?**
 
-        If there is no answer, we can retry with the same ticket number. If it's too many calls, we can try after a minute, when we get permission to call more.
+        If there is no answer, we can retry with the same ticket number. If it's too many calls, we can try after a minute when we get permission to call more.
 
         **What does it need and give?**
 
-        It needs the same ticket number for every retry, and permission to call. It gives us the answer once the server is working again.
+        If we just send the same ticket again, we will receive an OK, without duplicating anything.
       '''
     }
     clear_errors = mechanic "Clear errors" {
@@ -91,19 +91,19 @@ model {
       description '''
         **What does it do?**
 
-        If the TMS says no to a PIN code, we ask the customer to enter a serviceable PIN code.
+        We need to ask the customer to enter a serviceable PIN code.
 
         **Why this way?**
 
-        We don't retry, because it's a real no from the TMS.
+        We don't retry because it's an error. We need to ask the customer to enter a serviceable PIN code.
 
         **How can it fail?**
 
-        If the server is broken, a retry will help. If we retry a real no, it's an error again.
+        Not answered yet.
 
         **What does it need and give?**
 
-        It needs the error from the TMS. It gives us what to ask the customer.
+        We need to ask the customer to enter a serviceable PIN code.
       '''
     }
 
