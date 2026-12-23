@@ -108,3 +108,43 @@ def test_no_to_our_time_offers_another_one_and_then_asks_if_they_want_it(chat):
     assert "Shall we come Saturday morning?" in say("no", "no")
     assert "Do you still want the parcel?" in say("no", "no")
     assert "send the parcel back" in say("no", "no")
+
+
+def test_who_is_this_gets_an_answer_and_then_our_question(customer):
+    riya = customer()
+    answer = riya.say("who is this and what parcel is it?", "what_parcel")
+    assert answer.startswith("We're the delivery team for your ") and "can't see what is inside" in answer
+    assert "didn't get that" not in answer and "Shall we come tomorrow morning?" in answer and riya.booked == []
+
+
+def test_who_is_this_with_a_time_in_it_does_both(customer):
+    riya = customer()
+    answer = riya.say("what did I order? come friday evening", "what_parcel", "new_slot", day=date(2026, 12, 25), slot="evening")
+    assert "delivery team" in answer and "Shall we come Friday evening?" in answer
+
+
+@pytest.mark.parametrize("reason", ["ADDRESS_ISSUE", "COD_NOT_READY", "CUSTOMER_REFUSED"])
+def test_who_is_this_keeps_every_other_question_open(customer, reason):
+    riya = customer(reason)
+    before = riya.case()["question"]
+    assert "delivery team" in riya.say("which order?", "what_parcel") and riya.case()["question"] == before and riya.did == []
+
+
+def test_somebody_who_asks_what_it_is_has_not_said_yes_yet(customer):
+    riya = customer("CUSTOMER_REFUSED")
+    riya.say("I don't want it", "return")
+    riya.say("yes, but what is in it?", "yes", "what_parcel")
+    assert riya.did == [] and riya.case()["question"] == "return"
+
+
+def test_after_a_booking_who_is_this_keeps_the_booking(customer):
+    riya = customer()
+    riya.say("yes", "yes")
+    answer = riya.say("what parcel was it?", "what_parcel")
+    assert "delivery team" in answer and "already booked for tomorrow morning" in answer and len(riya.booked) == 1
+
+
+def test_asking_it_three_times_still_calls_a_person(customer):
+    riya = customer()
+    answers = [riya.say("who is this", "what_parcel") for _ in range(3)]
+    assert "I've asked a person" in answers[1] + answers[2]

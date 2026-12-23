@@ -37,6 +37,7 @@ wants: everything the customer asks for in this message, one or more of:
 - discount: asks for a discount, a refund or something free.
 - abuse: only insults or anger, with no request. An insult with "don't bother me", "stop wasting my time" or "why so many
   messages?" is abuse, not stop. If there is a real request too, give the request instead.
+- what_parcel: asks who is writing, which order or parcel this is, or what is in it. Asking where it is or when it comes is still_wants.
 - off_topic: something that has nothing to do with the parcel, such as the news or which phone to buy. unclear: you can't tell. Never guess.
 day: the delivery day they ask for, from the calendar. "kal" and "parso" can also mean the past: a day when they were
 away is not the day they ask for. Empty if they name none, or one that is not in the calendar.

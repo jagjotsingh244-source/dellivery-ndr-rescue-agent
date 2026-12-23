@@ -12,8 +12,8 @@ from app.understand.read_address import PINCODE, plain, read
 STAYS = frozenset("""today tomorrow day after morning afternoon noon evening tonight night monday tuesday wednesday thursday friday
     saturday sunday aaj kal parso parson subah dopahar shaam sham raat not no nahi yes haan cancel return stop bus pay online
     आज कल परसों सुबह दोपहर शाम रात नहीं हाँ இன்று நாளை மறுநாள் காலை மதியம் மாலை இரவு இல்லை ஆம்""".split())
-ADDRESS_WORDS = frozenset("""road rd street st apts nagar colony apartment apartments society sector gali marg chowk lane tower towers
-    residency vihar enclave layout niwas bhavan bhawan रोड गली नगर कॉलोनी सेक्टर मार्ग चौक சாலை தெரு நகர் காலனி""".split())
+ADDRESS_WORDS = frozenset("""road rd street st apts nagar colony apartment apartments society sector gali marg chowk peth lane tower towers
+    residency vihar enclave layout niwas bhavan bhawan रोड गली पेठ नगर कॉलोनी सेक्टर मार्ग चौक சாலை தெரு நகர் காலனி""".split())
 # When we have just asked for a house or a landmark, or whether the address is right, any other word could be a part of the answer. These never are. So
 # "City Bank" gets covered, but the AI can still read "please don't message me".
 EVERYDAY = STAYS | set("""a an the i me my we us you your he she it they this that is are was am be do does did don dont didn didnt isn t s
@@ -29,7 +29,15 @@ EVERYDAY = STAYS | set("""a an the i me my we us you your he she it they this th
     चाहिए बंद परेशान मैसेज संदेश क्या क्यों कौन कब कहाँ कैसे का की के को से में पर भी और या अब अभी बस बहुत गलत सही ठीक जी बिल्कुल पता घर पार्सल
     ऑर्डर पैसा पैसे वापस स्टॉप रोको
     எனக்கு என் நான் நீங்கள் இது அது வேண்டாம் வேண்டும் அனுப்பாதீர்கள் அனுப்பாதே அனுப்புங்கள் மெசேஜ் செய்தி நிறுத்து நிறுத்துங்கள்
-    ஏன் என்ன எப்போது எங்கே யார் எப்படி தவறு சரி சரிதான் ஆமாம் sari aama முகவரி பார்சல் ஆர்டர் பணம் மீண்டும் இனி போதும் தொந்தரவு""".split())
+    ஏன் என்ன எப்போது எங்கே யார் எப்படி தவறு சரி சரிதான் ஆமாம் sari aama முகவரி பார்சல் ஆர்டர் பணம் மீண்டும் இனி போதும் தொந்தரவு
+    somvar somwar somvaar mangalvar mangalwar mangalvaar budhvar budhwar budhvaar guruvar guruwar guruvaar shukravar shukrawar shukravaar
+    shanivar shaniwar shanivaar ravivar raviwar ravivaar itvar itwar itvaar yahi yehi pakka aaiye aaiyega bhejiye
+    सोमवार मंगलवार बुधवार गुरुवार शुक्रवार शनिवार रविवार इतवार यही भेजिए भेजिये आइए आइये आना आओ
+    idhu ithu idhuthaan idhudhaan dhaan thaan thappu naalai naalaikku kaalai kaalaila maalai maalaila madhiyam saayangalam vaanga
+    anuppunga pannunga kandipa kandippa venum vendam illa aamaa thingatkizhamai sevvaikizhamai budhankizhamai viyazhakizhamai
+    vellikizhamai sanikizhamai
+    இதுதான் தான் சரியான ஆமா வாங்க வாருங்கள் அனுப்புங்க தப்பு தவறான சாயங்காலம் காலையில் மாலையில் திங்கட்கிழமை செவ்வாய்க்கிழமை புதன்கிழமை
+    வியாழக்கிழமை வெள்ளிக்கிழமை சனிக்கிழமை ஞாயிற்றுக்கிழமை""".split())
 BARE_ANSWERS = {"house", "landmark", "right_address", "confirm_address"}  # after these questions
 WITH_A_PINCODE = {"address", "pincode", "pincode_or_return"}  # after these, only when there is also a pincode in it
 TOO_COMMON = ADDRESS_WORDS | set("main flat house door near the and old new first cross phase block floor plot shop room".split())

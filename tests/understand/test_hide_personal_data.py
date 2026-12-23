@@ -1,4 +1,6 @@
 """Hide personal data: the AI never gets a phone number, a name or an address. All details here are made up."""
+import re
+
 import pytest
 
 from app.understand.hide_personal_data import hide
@@ -112,3 +114,21 @@ def test_an_address_without_a_house_number_is_hidden_when_we_asked_for_an_addres
 def test_a_stop_in_other_words_stays_readable_even_then(text):
     """Covered words would look like an address, and we would write to somebody who told us not to."""
     assert hide(text, RIYA, "landmark") == text
+
+
+@pytest.mark.parametrize("text", [
+    "Aama, idhu dhaan correct address. Friday evening kandipa deliver pannunga.",
+    "haan yahi sahi address hai, shukravar shaam ko bhejo",
+    "हाँ, यही सही पता है। शुक्रवार शाम को भेजिए",
+    "ஆமா, இதுதான் சரியான முகவரி. வெள்ளிக்கிழமை மாலை வாங்க",
+    "nahi, address galat hai, shanivaar subah aana",
+    "illa, address thappu. Friday evening vaanga",
+])
+def test_a_yes_or_a_no_to_the_address_and_the_day_stay_readable(text):
+    """The day got covered as if it were a street, so the AI had to guess it, and guessed a wrong one."""
+    assert hide(text, RIYA, "confirm_address") == text
+
+
+@pytest.mark.parametrize("text", ["Budhwar Peth", "12 Shukrawar Peth, Sharma Bhavan", "बुधवार पेठ"])
+def test_an_area_named_after_a_day_is_still_an_address(text):
+    assert not re.search("budh|shuk|peth|sharma|बुध|पेठ", hide(text, RIYA, "house").lower())

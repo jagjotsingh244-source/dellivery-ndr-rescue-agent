@@ -19,6 +19,8 @@ def read(case, facts, seen, draft, prepaid, now):
     wants, refused = allowed_actions.split(wants, case["brand"])
     if "yes" in wants and (facts.day or facts.slot) and question != "return":
         wants = wants | {"new_slot"}  # "yes, but on Friday"
+    if "what_parcel" in wants:  # "yes, but what is in it?" is not a yes yet. We answer, and ask again
+        wants = wants - {"what_parcel", "yes"}
     wants = wants if seen else wants - {"yes", "no"}  # nobody can say yes to a question they haven't seen
     wish = (have.day, have.slot) if case["stage"] == "booked" else wish_of(case)
     if "new_slot" in wants or (question == "slot" and "no" in wants):

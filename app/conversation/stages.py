@@ -120,7 +120,8 @@ def _decide(db, case, facts, seen, draft):
     if draft.problem:
         what = f"wrong pincode, number {draft.wrong}" if draft.problem in pincode_first.WRONG else "pincode not used"
         step(db, case, what, draft.problem, "decide")
-    sorry = " ".join(filter(None, [no_money, refused and words(case, "not_possible")]))
+    about = "what_parcel" in facts.wants and words(case, "about_parcel", brand=case["brand"])
+    sorry = " ".join(filter(None, [about, no_money, refused and words(case, "not_possible")]))
     if next_.do:
         step(db, case, f"{next_.do} allowed", f"they agreed to the {question} question", "decide")
         return job_for(case), sorry

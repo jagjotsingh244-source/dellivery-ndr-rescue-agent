@@ -185,6 +185,23 @@ STOP_OR_NOT = [
     one("ta", "ini enakku message panna vendaam", [STOP]),
     one("en", "deliver friday morning and after that stop messaging me", [SLOT, STOP], 2, "morning"),
 ]
+# Written with the box "what_parcel": both sides, so a real wish or a STOP doesn't end up in it.
+WHAT_PARCEL = {"what_parcel"}
+WHO_IS_THIS = [
+    one("en", "who is this and what parcel is it", [WHAT_PARCEL]),
+    one("en", "which order are you talking about?", [WHAT_PARCEL]),
+    one("en", "what did I order? come tomorrow evening", [WHAT_PARCEL, SLOT], 1, "evening"),
+    one("hinglish", "kaun bol raha hai? kaunsa parcel?", [WHAT_PARCEL]),
+    one("hi", "आप कौन हैं और पार्सल में क्या है?", [WHAT_PARCEL]),
+    one("ta", "yaaru idhu? enna parcel?", [WHAT_PARCEL]),
+    one("ta", "இது என்ன பார்சல்?", [WHAT_PARCEL]),
+    one("en", "what is this parcel? I never ordered anything", [SENT_BACK]),
+    one("en", "who are you? stop messaging me", [STOP]),
+    one("hinglish", "tum log ho kaun, nahi chahiye parcel", [SENT_BACK]),
+    one("en", "which phone should I buy?", [{"off_topic"}]),
+    one("en", "where is my parcel now?", [WANT], ANY),
+    one("hinglish", "mera parcel kahan hai, kab aayega?", [WANT], ANY),
+]
 
 
 def tricky():
@@ -256,7 +273,7 @@ def main(model, path):
     ask_ai.token = lambda: pass_  # on this computer we use our own Google sign-in. It is never printed.
     with open(path, encoding="utf-8") as file:
         samples = from_samples(json.loads(line) for line in file)
-    for name, chats in (("tricky chats", tricky()), ("fresh chats", FRESH), ("hard chats", HARD), ("wants it chats", WANTS_IT), ("new box chats", NEW_BOX), ("stop or not", STOP_OR_NOT), ("sample chats", samples)):
+    for name, chats in (("tricky chats", tricky()), ("fresh chats", FRESH), ("hard chats", HARD), ("wants it chats", WANTS_IT), ("new box chats", NEW_BOX), ("stop or not", STOP_OR_NOT), ("who is this", WHO_IS_THIS), ("sample chats", samples)):
         score = mark(chats, model)
         print(f"{model}, {name}: {score.right} of {score.chats} right, {score.calls} AI calls, "
               f"Rs {score.rupees:.2f}, by language {score.by_language}")

@@ -137,6 +137,12 @@ SENTENCES = {
         "hinglish": "Maine hamari team ke ek vyakti se yeh chat dekhne ko kaha hai.",
         "hi": "मैंने हमारी टीम के एक व्यक्ति से यह चैट देखने को कहा है।",
         "ta": "இந்த உரையாடலைப் பார்க்கும்படி எங்கள் குழுவைச் சேர்ந்த ஒருவரிடம் கேட்டுள்ளேன்."},
+    # "Who is this, and what is in the parcel?" The brand is all we know.
+    "about_parcel": {
+        "en": "We're the delivery team for your {brand} order. We can't see what is inside the parcel.",
+        "hinglish": "Hum aapke {brand} order ki delivery team hain. Parcel ke andar kya hai, yeh hum nahi dekh sakte.",
+        "hi": "हम आपके {brand} ऑर्डर की डिलीवरी टीम हैं। पार्सल के अंदर क्या है, यह हम नहीं देख सकते।",
+        "ta": "நாங்கள் உங்கள் {brand} ஆர்டரின் டெலிவரி குழு. பார்சலுக்குள் என்ன இருக்கிறது என்று எங்களால் பார்க்க முடியாது."},
     "off_topic": {
         "en": "Good question, but we can only help with your delivery here.",
         "hinglish": "Achha sawaal hai, par hum yahan sirf aapki delivery mein madad kar sakte hain.",
