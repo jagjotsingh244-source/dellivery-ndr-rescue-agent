@@ -19,6 +19,8 @@ Open [ndr-rescue-agent.vercel.app](https://ndr-rescue-agent.vercel.app), start a
 </picture>
 </a>
 
+**[Open the clickable map](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/)** in your browser, with nothing to install. Point at a box and click the small magnifier to see what's inside it.
+
 *Click the picture to see it full size.* Everything inside the dashed frame is our agent. The blue boxes do the work, and the two grey ones, Foundation and Proof, support them. The grey boxes outside the frame are people and other systems. Each arrow starts at the one who asks, and the words on it say what is asked for or handed over.
 
 The AI only reads messages. Our own code makes every decision.
