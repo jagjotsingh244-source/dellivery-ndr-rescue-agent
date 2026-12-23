@@ -1,7 +1,10 @@
 """Suggest an answer: every question offers a slot that a plain "yes" accepts, and only an allowed one."""
 from datetime import date, datetime
 
-from app.conversation.suggest_answer import in_words, suggest, why_not_theirs
+import pytest
+
+from app.conversation.suggest_answer import agreed, in_words, suggest, why_not_theirs
+from app.foundation.handover_shapes import Facts
 from app.foundation.india_clock import INDIA
 
 
@@ -47,3 +50,44 @@ def test_why_it_is_another_time():
     assert why_not_theirs(WEDNESDAY, date(2026, 12, 23), "morning") == "already_passed"
     assert why_not_theirs(WEDNESDAY, date(2026, 12, 23), None) is None  # the afternoon is still free
     assert why_not_theirs(WEDNESDAY, None, "evening") is None
+
+
+OFFER = {"offer_day": "2026-12-24", "offer_slot": "morning"}
+THURSDAY, FRIDAY = date(2026, 12, 24), date(2026, 12, 25)
+
+
+@pytest.mark.parametrize("wants, day, slot, yes", [
+    (("yes",), None, None, True),
+    (("new_slot",), THURSDAY, "morning", True),             # "haan, kal subah bhejo": our own time in their words
+    (("yes", "new_slot"), THURSDAY, "morning", True),
+    (("new_slot", "still_wants"), THURSDAY, "morning", True),
+    (("new_slot",), THURSDAY, None, False),                 # they named only half of it, so we ask
+    (("new_slot",), None, "morning", False),
+    (("yes", "new_slot"), FRIDAY, "morning", False),
+    (("yes", "new_slot"), THURSDAY, "evening", False),
+    (("no", "new_slot"), THURSDAY, "morning", False),       # "no, not tomorrow morning"
+    (("no",), THURSDAY, "morning", False),
+    (("new_slot", "prepaid"), THURSDAY, "morning", False),  # something else to do first
+    (("still_wants",), None, None, False),
+])
+def test_our_own_time_in_their_words_is_a_yes_and_any_other_time_is_not(wants, day, slot, yes):
+    assert agreed(OFFER, Facts(wants=wants, day=day, slot=slot)) is yes
+
+
+def test_a_yes_in_their_own_words_books_at_once(customer):
+    riya = customer()
+    assert "is booked for tomorrow morning" in riya.say("tomorrow morning is good", "new_slot", day=THURSDAY, slot="morning")
+    assert riya.booked == [(24, "morning")]
+
+
+def test_their_first_wish_is_still_read_back_before_it_is_booked(customer):
+    riya = customer()
+    assert "Shall we come Friday evening" in riya.say("come friday evening", "new_slot", day=FRIDAY, slot="evening")
+    assert riya.booked == []
+    riya.say("yes, friday evening", "yes", "new_slot", day=FRIDAY, slot="evening")
+    assert riya.booked == [(25, "evening")]
+
+
+def test_naming_our_time_answers_only_the_question_about_the_time(customer):
+    arjun = customer("COD_NOT_READY")
+    assert arjun.say("kal subah bhejo", "new_slot", day=THURSDAY, slot="morning") and arjun.did == []

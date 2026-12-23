@@ -11,11 +11,12 @@ from datetime import timedelta
 from typing import get_args
 
 from app.foundation import india_clock
-from app.foundation.handover_shapes import Slot, Want
+from app.foundation.handover_shapes import Facts, Slot, Want
 from app.foundation.keys_and_switches import read_settings
 from app.timeline.one_file import open_file
 from app.understand.check_ai import Busy, NotUsable, checked
 from app.understand.count_cost import PRICES, add, limit_reached
+from app.understand.stop_check import plain_words
 
 URL = "https://aiplatform.googleapis.com/v1/projects/ndr-rescue/locations/global/publishers/google/models/{}:generateContent"
 WAIT = 8  # seconds. The customer is waiting.
@@ -40,6 +41,8 @@ wants: everything the customer asks for in this message, one or more of:
 day: the delivery day they ask for, from the calendar. "kal" and "parso" can also mean the past: a day when they were
 away is not the day they ask for. Empty if they name none, or one that is not in the calendar.
 slot: morning, afternoon (from 12) or evening (from 4 PM, also "after office" and night). Empty if they name none."""
+# A message that is only this is a yes to our question. We read it ourselves, so it also works when Google is busy.
+YES = {"yes", "yes please", "haan", "haan ji", "हाँ", "हाँ जी", "हां", "हां जी", "aama", "aamaa", "ஆம்", "ஆமா"}
 FORM = {"type": "OBJECT", "required": ["wants", "day", "slot"], "properties": {
     "wants": {"type": "ARRAY", "minItems": 1, "items": {"type": "STRING", "enum": list(get_args(Want))}},
     "day": {"type": "STRING", "nullable": True, "description": "YYYY-MM-DD"},
@@ -49,6 +52,8 @@ _pass = {"token": None, "until": 0}
 
 def read(case_id, text, question):
     """What the customer wants, and how we know. Without an answer it gives None, and a person has to read the message."""
+    if is_yes(text):
+        return Facts(wants=("yes",)), "a plain yes, read by our own code"
     settings, now = read_settings(), india_clock.now()
     with open_file() as db:
         if limit_reached(db, settings.ai_daily_rupees):
@@ -59,6 +64,10 @@ def read(case_id, text, question):
             add(db, case_id, *cost)
     facts = checked(lambda: ask(text, question, now, settings.ai_model, count), now.date())
     return facts, "read by the AI" if facts else "the AI gave no usable answer"
+
+
+def is_yes(text):
+    return "?" not in text and " ".join(plain_words(text)) in YES
 
 
 def ask(text, question, now, model, count, google=None):

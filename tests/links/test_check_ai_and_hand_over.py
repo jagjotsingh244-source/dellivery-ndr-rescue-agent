@@ -25,6 +25,6 @@ def test_so_does_the_daily_limit(tms, monkeypatch):
     with open_file() as db:
         case = open_case(db, tms.failures[0]).id
     stages.start(case)
-    assert stages.reply(case, "yes") == []
+    assert stages.reply(case, "please come then") == []
     with open_file() as db:
         assert hand_over.waiting(db) == {case: "nobody has read their last message: today's AI limit is reached"}

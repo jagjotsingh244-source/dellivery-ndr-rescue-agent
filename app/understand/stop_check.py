@@ -13,11 +13,11 @@ STOP_WORDS = {
 
 
 def is_stop(text):
-    words = _words(text)
+    words = plain_words(text)
     return len(words) == 1 and words[0] in STOP_WORDS
 
 
-def _words(text):
+def plain_words(text):
     """The words in small letters, without punctuation or emoji."""
     text = unicodedata.normalize("NFKC", text).lower()
     # Keep letters, numbers and the vowel signs of Hindi and Tamil. Anything else becomes a space.

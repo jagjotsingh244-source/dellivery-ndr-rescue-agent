@@ -61,7 +61,7 @@ def play(site, pretend_tms, monkeypatch, tmp_path, caplog, capfd):
             after(text, answer)
         site(path, {"text": "STOP"})
         site(path, {"text": chat[0]})  # also after a STOP
-        assert len(ai_got) == len(chat)
+        assert len(ai_got) == sum(text != "yes" for text in chat)  # our own code reads a plain yes, the AI all the others
         out, err = capfd.readouterr()
         saved = "\n".join(file.read_bytes().decode(errors="ignore") for file in tmp_path.glob("records.db*"))
         return {"the AI": "\n".join(ai_got), "our file": saved, "the logs": caplog.text + out + err}

@@ -22,9 +22,12 @@ def offered(case):
 
 
 def agreed(case, facts):
-    """A yes to exactly the slot we offered. "Yes, but come on Friday" is not."""
-    return (facts.wants == ("yes",) and facts.slot in (None, case["offer_slot"])
-            and (facts.day is None or facts.day.isoformat() == case["offer_day"]))
+    """A yes to exactly the slot we offered. "Yes, but come on Friday" is not.
+    Naming our own day and slot is a yes too: "kal subah aayein?" "kal subah bhejo". Half of it is not enough."""
+    named = (facts.day and facts.day.isoformat(), facts.slot)
+    if named == (case["offer_day"], case["offer_slot"]):
+        return set(facts.wants) <= {"yes", "new_slot", "still_wants"}
+    return facts.wants == ("yes",) and named[0] in (None, case["offer_day"]) and named[1] in (None, case["offer_slot"])
 
 
 def last_day(now, but_not=None):
