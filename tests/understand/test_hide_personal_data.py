@@ -85,3 +85,9 @@ def test_an_empty_or_very_long_message_is_no_problem():
     assert hide("", RIYA) == ""
     for piece in ("near ", "1, ", "nine ", "- ", "a@", "9 "):
         hide(piece * 700, RIYA)
+
+
+def test_bus_stop_stays_whole_so_the_ai_cannot_mistake_it_for_stop():
+    """With only "Bus" covered, the AI saw "landmark [address] Stop" and read it as STOP."""
+    assert hide("landmark Bus Stop", {"customer": {}, "address": {}}) == "landmark Bus Stop"
+    assert hide("bus stop karo ye messages", {"customer": {}, "address": {}}) == "bus stop karo ye messages"

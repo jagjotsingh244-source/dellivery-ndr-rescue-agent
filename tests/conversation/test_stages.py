@@ -57,9 +57,35 @@ def test_an_answer_it_cannot_read_repeats_the_question(chat):
 @pytest.mark.parametrize("wants", [("yes", "new_slot"), ("yes", "discount"), ("no",)])
 def test_a_yes_with_something_else_in_it_does_not_book_our_slot(chat, monkeypatch, wants):
     _, booked, say = chat
-    monkeypatch.setattr(stages.understand, "read", lambda text: Facts(wants=wants))
+    monkeypatch.setattr(stages.understand, "read", lambda *_: (Facts(wants=wants), "read by the AI"))
     say("yes, but come on Friday")
     assert booked == []
+
+
+def test_a_yes_with_another_day_in_it_is_not_a_yes_to_our_slot(chat, monkeypatch):
+    _, booked, say = chat
+    monkeypatch.setattr(stages.understand, "read", lambda *_: (Facts(wants=("yes",), day=date(2026, 12, 25)), "read by the AI"))
+    say("yes, friday")
+    assert booked == []
+
+
+def test_when_the_ai_is_down_we_write_nothing_and_a_person_has_to_read_it(chat, monkeypatch):
+    """The message could be a STOP in other words, so even "please wait" could be wrong."""
+    _, booked, say = chat
+    monkeypatch.setattr(stages.understand, "read", lambda *_: (None, "the AI gave no usable answer"))
+    assert say("yes") == [] and booked == []
+    with open_file() as db:
+        assert steps(db, "DLV1")[-1]["what"] == "a person has to read this message"
+
+
+def test_a_stop_while_the_ai_is_still_reading_wins(chat, monkeypatch):
+    _, booked, say = chat
+
+    def slow(*_):
+        say("STOP")
+        return Facts(wants=("yes",)), "read by the AI"
+    monkeypatch.setattr(stages.understand, "read", slow)
+    assert say("yes please") == [] and not any(isinstance(job, Booking) for _, job in booked)
 
 
 def test_a_second_yes_does_not_book_again(chat):

@@ -11,6 +11,7 @@ ELSEWHERE = {("foundation", "live_server"): "deploy/ndr-rescue.service",
              ("proof", "fake_tms"): "tests/proof/fake_tms.py",
              ("proof", "full_journey"): "tests/proof/test_full_journey.py",
              ("proof", "leak_test"): "tests/proof/test_leak_test.py",
+             ("proof", "scores"): "tests/proof/scores.py",
              ("proof", "auto_checks"): ".github/workflows/checks.yml"}
 # The full journey goes in through the judges' door, and the leak test plays chats through the hider and the mask.
 # So they are their own shared tests.

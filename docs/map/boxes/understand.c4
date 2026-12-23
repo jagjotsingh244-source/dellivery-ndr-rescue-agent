@@ -86,7 +86,7 @@ model {
       '''
     }
     ask_ai = mechanic "Ask the AI" {
-      #step3 #explained
+      #step3 #explained #built
       summary "Gets three things only: what they want, which day, which slot. 'Stop messaging me' is one of the wants."
       description '''
         **What does it do?**

@@ -32,7 +32,7 @@ def test_the_message_is_saved_with_the_private_parts_covered(riya):
 
 def test_what_reads_the_message_gets_the_covered_text_too(riya, monkeypatch):
     got, real = [], stages.understand.read
-    monkeypatch.setattr(stages.understand, "read", lambda text: got.append(text) or real(text))
+    monkeypatch.setattr(stages.understand, "read", lambda case, text, asked: got.append(text) or real(case, text, asked))
     stages.reply(riya, TEXT)
     assert got == [SAFE]
 

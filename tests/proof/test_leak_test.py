@@ -41,8 +41,9 @@ def play(site, pretend_tms, monkeypatch, tmp_path, caplog, capfd):
     pretend_tms.failures[0]["address"].update(line1="7 Sunflower Road")
 
     def run(door):
-        ai_got, read = [], stages.understand.read
-        monkeypatch.setattr(stages.understand, "read", lambda text: ai_got.append(text) or read(text))
+        ai_got, google = [], stages.understand.send
+        monkeypatch.setattr(stages.understand, "send", lambda model, body: ai_got.append(json.dumps(body, ensure_ascii=False))
+                            or google(model, body))
         if door == "judges":
             chat = json.loads(site("/api/eval/conversations", {"awb": "DLV1", "tms_api_key": "judge-key"})[1])["conversation_id"]
             path = f"/api/eval/conversations/{chat}/messages"

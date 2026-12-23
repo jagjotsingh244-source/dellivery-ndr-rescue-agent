@@ -15,11 +15,20 @@ os.environ.update(TMS_API_KEY="our-key", TEST_DOOR="on", TIMER="off",
 pytest_plugins = ["tests.write_back.save_first"]  # one open case, and jobs to do for it
 
 
+def pretend_google(model, body):
+    """An AI that knows only "yes". No test may reach the real one, because that costs money."""
+    said = json.loads(body["contents"][0]["parts"][0]["text"])["customer_message"].strip(" .!").lower()
+    words = json.dumps({"wants": ["yes" if said == "yes" else "unclear"]})
+    return {"candidates": [{"content": {"parts": [{"text": words}]}, "finishReason": "STOP"}]}
+
+
 @pytest.fixture(autouse=True)
 def quick_and_fresh(monkeypatch):
     """Short waits, and no calls counted yet, so tests don't slow each other down."""
     from app.timeline import mask_saved
     from app.tms_client import retry, speed_limit
+    from app.understand import ask_ai
+    monkeypatch.setattr(ask_ai, "send", pretend_google)
     monkeypatch.setattr(retry, "FIRST_WAIT", 0.01)
     monkeypatch.setattr(retry, "GIVE_UP_AFTER", {"live": 0.5, "background": 1})
     speed_limit._sent.clear()

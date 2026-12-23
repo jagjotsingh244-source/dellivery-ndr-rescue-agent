@@ -2,14 +2,15 @@
 
 It covers what the TMS told us about this customer, and anything that looks like a number, a name or an address.
 If it isn't sure, it hides. Hiding too much can be fixed by asking again, a leak can't be taken back.
-Words like "tomorrow" and "evening" always stay, because the AI needs them.
+Words like "tomorrow" and "evening" always stay, because the AI needs them. So does "bus": with only that covered,
+"landmark Bus Stop" would look like STOP.
 """
 import re
 
 from app.understand.read_address import plain, read
 
 STAYS = frozenset("""today tomorrow day after morning afternoon noon evening tonight night monday tuesday wednesday thursday friday
-    saturday sunday aaj kal parso parson subah dopahar shaam sham raat not no nahi yes haan cancel return stop pay online
+    saturday sunday aaj kal parso parson subah dopahar shaam sham raat not no nahi yes haan cancel return stop bus pay online
     आज कल परसों सुबह दोपहर शाम रात नहीं हाँ இன்று நாளை மறுநாள் காலை மதியம் மாலை இரவு இல்லை ஆம்""".split())
 ADDRESS_WORDS = frozenset("""road rd street st apts nagar colony apartment apartments society sector gali marg chowk lane tower towers
     residency vihar enclave layout niwas bhavan bhawan रोड गली नगर कॉलोनी सेक्टर मार्ग चौक சாலை தெரு நகர் காலனி""".split())

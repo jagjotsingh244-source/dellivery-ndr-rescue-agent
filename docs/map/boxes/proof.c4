@@ -44,7 +44,7 @@ model {
       '''
     }
     scores = mechanic "Score the chats" {
-      #step3 #explained
+      #step3 #explained #built
       summary "300 samples plus tricky chats: how often it is right and rupees per rescue, for each AI model."
       description '''
         **What does it do?**

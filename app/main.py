@@ -11,9 +11,11 @@ from app.conversation import stages
 from app.foundation.keys_and_switches import read_settings
 from app.intake import timer
 from app.ops_console import stand_in as ops_console
+from app.understand.count_cost import PRICES
 from app.write_back.save_first import unfinished
 
-read_settings()  # stops here if a key is missing
+if read_settings().ai_model not in PRICES:  # read_settings stops here if a key is missing
+    raise SystemExit("AI_MODEL is not a model we know the price of. Fix it in the settings file.")
 
 
 @asynccontextmanager

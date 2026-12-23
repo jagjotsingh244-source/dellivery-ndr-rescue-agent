@@ -12,7 +12,7 @@ from app.foundation import india_clock
 from app.foundation.handover_shapes import Booking, Event, Result, Stop
 from app.timeline import event_log, mask_saved, opt_out_list
 from app.timeline.one_file import open_file
-from app.understand import stand_in as understand
+from app.understand import ask_ai as understand
 from app.understand.language import spot
 from app.understand.stop_check import is_stop
 from app.write_back import right_order, save_first
@@ -37,7 +37,6 @@ def reply(case_id, text, do=right_order.do):
     if is_stop(text):  # before anything else, so it works even when the AI is down
         return _stop(case_id, text, do)
     text = mask_saved.mask(case_id, text)  # from here on, nobody sees the private parts
-    now = india_clock.now()
     with open_file() as db:
         case = _find(db, case_id)
         _say(db, case_id, "customer", text)
@@ -47,20 +46,58 @@ def reply(case_id, text, do=right_order.do):
         if language != case["language"]:
             db.execute("UPDATE cases SET language = ? WHERE id = ?", [language, case_id])
             _step(db, case, "understand", f"language is now {language}", f"it was {case['language']}")
-        facts = understand.read(text)
-        _step(db, case, "understand", f"read as {', '.join(facts.wants)}", "stand-in: knows only the word yes")
-        if case["stage"] == "booked":
+        asked = db.execute("SELECT text FROM messages WHERE case_id = ? AND who = 'agent' ORDER BY id DESC LIMIT 1",
+                           [case_id]).fetchone()
+    # The AI takes a second or two. Our file is closed meanwhile, so other chats don't have to wait.
+    facts, how = understand.read(case_id, text, asked["text"] if asked else "")
+    with open_file() as db:
+        case = _find(db, case_id)
+        if opt_out_list.stopped(db, case_id):  # they said STOP while the AI was reading
+            return _stay_silent(db, case)
+        if facts is None:  # it could be a STOP in other words, so we write nothing
+            _step(db, case, "conversation", "a person has to read this message", how)
+            return []
+        _step(db, case, "understand", f"read as {', '.join(facts.wants)}", how)
+        if "stop" in facts.wants:
+            booking = _booking_before_stop(case, facts)
+            _never_again(db, case)
+            jobs = [booking, Stop(awb=case["awb"])] if booking else [Stop(awb=case["awb"])]
+        elif case["stage"] == "booked":
             return _answer(db, case_id, f"Your delivery is already booked for {case['offer_day']}, {case['offer_slot']}.")
-        if facts.wants != ("yes",):  # "yes, but come on Friday" is not a yes to our slot
+        elif not _agreed(case, facts):
             return _offer(db, case, "Sorry, I didn't get that. ", "answer not clear")
-        booking = Booking(awb=case["awb"], day=date.fromisoformat(case["offer_day"]), slot=case["offer_slot"])
-        problem = why_not(booking.day, booking.slot, now)
-        if problem:
-            _step(db, case, "decide", "slot refused", problem)
-            return _offer(db, case, "Sorry, that time is no longer available. ", problem)
-        _step(db, case, "decide", "slot allowed", "within 3 days, not a Sunday, not passed")
+        else:
+            booking = _offered(case)
+            problem = why_not(booking.day, booking.slot, india_clock.now())
+            if problem:
+                _step(db, case, "decide", "slot refused", problem)
+                return _offer(db, case, "Sorry, that time is no longer available. ", problem)
+            _step(db, case, "decide", "slot allowed", "within 3 days, not a Sunday, not passed")
+            jobs = [booking]
+    result = do(case_id, jobs)
+    return [] if "stop" in facts.wants else _tell(case, booking, result)
 
-    return _tell(case, booking, do(case_id, [booking]))
+
+def _offered(case):
+    return Booking(awb=case["awb"], day=date.fromisoformat(case["offer_day"]), slot=case["offer_slot"])
+
+
+def _agreed(case, facts):
+    """A yes to exactly our slot. "Yes, but come on Friday" is not."""
+    return (facts.wants == ("yes",) and facts.slot in (None, case["offer_slot"])
+            and (facts.day is None or facts.day.isoformat() == case["offer_day"]))
+
+
+def _booking_before_stop(case, facts):
+    """"Come tomorrow evening, then stop messaging me." We can't ask anything back, so only a clear slot is booked."""
+    if "new_slot" in facts.wants and facts.day and facts.slot:
+        booking = Booking(awb=case["awb"], day=facts.day, slot=facts.slot)
+    elif _agreed(case, facts.model_copy(update={"wants": tuple(w for w in facts.wants if w != "stop")})):
+        booking = _offered(case)
+    else:
+        return None
+    too_late = case["stage"] == "booked" or why_not(booking.day, booking.slot, india_clock.now())
+    return None if too_late else booking
 
 
 def _stop(case_id, text, do):
@@ -70,11 +107,16 @@ def _stop(case_id, text, do):
         _say(db, case_id, "customer", text)
         if opt_out_list.stopped(db, case_id):
             return _stay_silent(db, case)
-        opt_out_list.add(db, case_id)
-        db.execute("UPDATE cases SET stage = 'stopped' WHERE id = ?", [case_id])
         _step(db, case, "understand", "read as stop", "the whole message is a stop word")
+        _never_again(db, case)
     do(case_id, [Stop(awb=case["awb"])])
     return []
+
+
+def _never_again(db, case):
+    """On our own list, so we are silent from now on, whatever the TMS does."""
+    opt_out_list.add(db, case["id"])
+    db.execute("UPDATE cases SET stage = 'stopped' WHERE id = ?", [case["id"]])
 
 
 def _stay_silent(db, case):
