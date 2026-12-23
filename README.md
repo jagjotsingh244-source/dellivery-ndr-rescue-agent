@@ -150,7 +150,7 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 - **Mask before saving:** Events and logs never hold a full phone number or address.
 - **Every step, in order:** Each event has its box, what happened and why. Nothing is changed or deleted.
 - **One database file:** Cases, chats and events in a single SQLite file that survives restarts.
-- **The desk's numbers:** Contacted, resolved, rescued %, time to resolve and rupees per rescue, all counted from what is saved. Rescued needs the TMS's yes.
+- **The desk's numbers:** Contacted, resolved, rescued %, time to resolve and rupees per rescue, all counted from what is saved. Rescued needs the TMS's yes, and test parcels are counted apart.
 - **STOP list:** Checked before every message and call. Blocks the phone number, also in the judges' tests. Only the one phone all fresh test shipments share is blocked by shipment.
 
 </details>

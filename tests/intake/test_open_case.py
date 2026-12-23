@@ -62,3 +62,21 @@ def test_asks_the_tms_for_only_that_shipment(monkeypatch):
     with pytest.raises(intake.NoSuchShipment):
         intake.read_failed_delivery("X&page=2", "key")
     assert asked == ["/v1/ndr?awb=DLV1", "/v1/ndr?awb=X%26page%3D2"]
+
+
+@pytest.mark.parametrize("how, test", [({}, None), ({"test": True}, "1"), ({"judge_key": "their-key"}, "1")])
+def test_it_remembers_which_parcels_are_only_tests(tms, how, test):
+    with open_file() as db:
+        case = intake.open_case(db, tms.failures[0], **how)
+        assert db.execute("SELECT test FROM cases WHERE id = ?", [case.id]).fetchone()["test"] == test
+
+
+def test_a_fresh_test_parcel_that_our_timer_finds_is_a_test_too(tms, monkeypatch):
+    """Somebody made it in the TMS without our button. All of those share one phone."""
+    monkeypatch.setenv("SHARED_TEST_PHONE", "0123456789")
+    for phone, test in (("+91 0123456789", "1"), ("0123456780", None)):
+        failed = tms.add()
+        failed["customer"]["phone"] = phone
+        with open_file() as db:
+            case = intake.open_case(db, failed)
+            assert db.execute("SELECT test FROM cases WHERE id = ?", [case.id]).fetchone()["test"] == test

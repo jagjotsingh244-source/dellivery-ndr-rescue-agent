@@ -12,10 +12,10 @@ def test_chats_that_failed_also_cost_money(customer):
     with open_file() as db:
         for chat in (rescued, silent):
             count_cost.add(db, chat.id, "gemini-3.1-flash-lite", 1_000_000, 0)  # Rs 25 each
-        assert numbers.count(db)["rupees_per_rescue"] == pytest.approx(50)
+        assert numbers.count(db)["real"]["rupees_per_rescue"] == pytest.approx(50)
 
 
 def test_money_spent_without_a_rescue_is_never_shown_as_free(customer):
     with open_file() as db:
         count_cost.add(db, customer().id, "gemini-3.1-flash-lite", 1000, 10)
-        assert numbers.count(db)["rupees_per_rescue"] is None
+        assert numbers.count(db)["real"]["rupees_per_rescue"] is None

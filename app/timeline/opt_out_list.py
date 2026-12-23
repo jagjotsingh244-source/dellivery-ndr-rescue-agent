@@ -13,14 +13,23 @@ from app.foundation.keys_and_switches import read_settings
 
 def label(failed, judge_key=None, test=False):
     """The same customer always gets the same label."""
-    phone = re.sub(r"\D", "", failed["customer"].get("phone") or "")[-10:]  # without +91 or spaces
-    if test or len(phone) < 10 or phone == read_settings().shared_test_phone:
+    phone = _phone(failed)
+    if test or len(phone) < 10 or shares_test_phone(failed):
         who = f"shipment {failed['awb']}"
     else:
         who = f"phone {phone}"
     if judge_key:
         who += f" {judge_key}"  # each judge has their own TMS, with a copy of the same customers
     return hashlib.sha256(who.encode()).hexdigest()
+
+
+def shares_test_phone(failed):
+    """True for a fresh test parcel, also one that was made without our button."""
+    return _phone(failed) != "" and _phone(failed) == read_settings().shared_test_phone
+
+
+def _phone(failed):
+    return re.sub(r"\D", "", failed["customer"].get("phone") or "")[-10:]  # without +91 or spaces
 
 
 def remember(db, case_id, label):

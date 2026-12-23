@@ -13,17 +13,17 @@
   h1 { font-size: 22px; margin: 0; }
   button, select { font: inherit; padding: 8px 14px; border: 1px solid #b9c4ce; border-radius: 8px; background: #fff; color: inherit; }
   button.main { background: #0b5c53; border-color: #0b5c53; color: #fff; }
-  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
-  dl div { background: #fff; border: 1px solid #dde3e8; border-radius: 10px; padding: 12px 14px; }
-  dt { font-size: 14px; color: #4a5a68; }
-  dd { margin: 2px 0 0; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .numbers { margin: 20px 0 8px; }
+  .numbers td { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .numbers tbody th { font-size: 16px; color: inherit; }
+  .numbers tr:last-child th { border-bottom: 0; }
   form.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
   .scroll { overflow-x: auto; background: #fff; border: 1px solid #dde3e8; border-radius: 10px; }
   table { border-collapse: collapse; width: 100%; white-space: nowrap; }
   th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #e8ecf0; }
   th { font-size: 14px; color: #4a5a68; font-weight: 500; }
   tr:last-child td { border-bottom: 0; }
-  td:nth-child(2) { white-space: normal; min-width: 220px; }
+  .cases td:nth-child(2) { white-space: normal; min-width: 220px; }
   tr.stuck td { background: #fff5e6; }
   tr.stuck td:first-child { box-shadow: inset 4px 0 #c2570c; }
   td a { color: #0b5c53; }
@@ -37,8 +37,11 @@
     <h1>Dellivery NDR Rescue: the desk</h1>
     <form method="post" action="/test-chat"><button class="main">Start a test chat</button></form>
   </header>
-  <dl id="numbers"></dl>
-  <p class="note">Rescued means the customer agreed to a new slot and the TMS accepted it.</p>
+  <div class="scroll numbers"><table>
+    <thead><tr><th></th><th>Contacted</th><th>Resolved</th><th>Rescued</th><th>Rescued %</th><th>Time to resolve (median)</th><th>AI cost per rescue</th></tr></thead>
+    <tbody id="numbers"></tbody>
+  </table></div>
+  <p class="note">Rescued means the customer agreed to a new slot and the TMS accepted it. Test parcels are counted apart, so they can't make the real number look better.</p>
   <form class="filters" id="filters">
     <label><input type="checkbox" name="needs_person" value="true"> Needs a person</label>
     <select name="brand" aria-label="Brand"><option value="">All brands</option></select>
@@ -53,7 +56,7 @@
     <span class="note" id="total" role="status"></span>
   </form>
   <div id="problem" role="alert"></div>
-  <div class="scroll"><table>
+  <div class="scroll"><table class="cases">
     <thead><tr><th>Shipment</th><th>Status</th><th>Stuck for</th><th>Reason</th><th>Brand</th><th>Language</th><th>Last message</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
@@ -74,24 +77,18 @@ function add(parent, tag, text) {               // text only, so nothing from ou
   return item;
 }
 
-function showNumbers(n) {
-  const minutes = n.minutes_to_resolve, none = "–";
-  $("numbers").replaceChildren();
-  for (const [name, value] of [
-    ["Contacted", n.contacted], ["Resolved", n.resolved], ["Rescued", n.rescued],
-    ["Rescued %", n.rescued_percent === null ? none : n.rescued_percent + "%"],
-    ["Time to resolve (middle)", minutes === null ? none : minutes < 120 ? minutes + " min" : Math.round(minutes / 60) + " h"],
-    ["AI cost per rescue", n.rupees_per_rescue === null ? none : "₹" + n.rupees_per_rescue.toFixed(2)]]) {
-    const box = $("numbers").appendChild(document.createElement("div"));
-    add(box, "dt", name);
-    add(box, "dd", value);
-  }
+function showNumbers(name, n) {
+  const minutes = n.minutes_to_resolve, none = "–", row = $("numbers").appendChild(document.createElement("tr"));
+  add(row, "th", name).scope = "row";
+  for (const value of [n.contacted, n.resolved, n.rescued, n.rescued_percent === null ? none : n.rescued_percent + "%",
+    minutes === null ? none : minutes < 120 ? minutes + " min" : Math.round(minutes / 60) + " h",
+    n.rupees_per_rescue === null ? none : "₹" + n.rupees_per_rescue.toFixed(2)]) add(row, "td", value);
 }
 
 function showRow(c) {
   const row = document.createElement("tr");
   row.className = c.needs_person ? "stuck" : "";
-  const late = c.late ? " (started late)" : "";
+  const late = (c.test ? " (test)" : "") + (c.late ? " (started late)" : "");
   add(row.appendChild(document.createElement("td")), "a", c.awb).href = `/desk/${c.number}`;
   for (const text of [c.status + late, c.waiting_since ? ago(c.waiting_since) : "", REASONS[c.reason] || c.reason,
                       c.brand, LANGUAGES[c.language] || c.language, ago(c.last) + " ago"]) add(row, "td", text);
@@ -106,7 +103,9 @@ async function load() {
     if (!r.ok) throw new Error();
     const found = await r.json();
     if (mine !== newest) return;                // a newer filter was chosen meanwhile
-    showNumbers(found.numbers);
+    $("numbers").replaceChildren();
+    showNumbers("From the TMS", found.numbers.real);
+    showNumbers("Test parcels", found.numbers.test);
     const brand = filters.brand.value;
     filters.brand.replaceChildren(new Option("All brands", ""), ...found.brands.map(b => new Option(b, b)));
     filters.brand.value = brand;

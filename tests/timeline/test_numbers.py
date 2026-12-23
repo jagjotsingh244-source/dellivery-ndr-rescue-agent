@@ -6,9 +6,9 @@ from app.timeline import numbers
 from app.timeline.one_file import open_file
 
 
-def count():
+def count(kind="real"):
     with open_file() as db:
-        return numbers.count(db)
+        return numbers.count(db)[kind]
 
 
 def test_with_no_chats_there_are_no_percentages_to_show(tms):
@@ -87,6 +87,19 @@ def test_a_person_taking_the_chat_changes_no_number(customer):
     before = count()
     hand_over.take(riya.id, "Asha")
     assert count() == before
+
+
+def test_ten_rescued_test_parcels_do_not_make_the_real_number_look_better(customer, tms):
+    from app.conversation import stages
+    from app.intake.open_case import open_case
+    customer()  # a real one, who hasn't answered
+    for kind in ({"test": True}, {"judge_key": "their-key"}):
+        with open_file() as db:
+            case = open_case(db, tms.add(), **kind)
+        stages.start(case.id)
+        stages.reply(case.id, "yes")  # the pretend AI knows "yes"
+    assert (count("real")["contacted"], count("real")["rescued_percent"]) == (1, 0)
+    assert (count("test")["contacted"], count("test")["rescued_percent"]) == (2, 100)
 
 
 def test_a_case_we_have_not_written_to_is_not_contacted(tms, clock):

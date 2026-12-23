@@ -59,7 +59,7 @@ def cases(db, brand="", reason="", needs_person=False):
 def _row(case, why, since):
     return {"number": case["number"], "awb": case["awb"], "brand": case["brand"], "reason": case["reason"],
             "language": case["language"], "status": status(case, why), "needs_person": why is not None,
-            "waiting_since": since, "last": case["last"] or case["opened_at"], "late": is_late(case)}
+            "waiting_since": since, "last": case["last"] or case["opened_at"], "late": is_late(case), "test": case["test"] is not None}
 
 
 def status(case, why):

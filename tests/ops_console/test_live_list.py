@@ -95,7 +95,7 @@ def test_the_page_and_its_numbers_load_and_no_private_link_is_in_them(site):
     assert status == 200 and "<table" in page
     status, answer, _ = site("/desk/cases")
     found = json.loads(answer)
-    assert status == 200 and found["numbers"]["contacted"] == 1 and found["cases"][0]["awb"].startswith("DLVF")
+    assert status == 200 and found["numbers"]["test"]["contacted"] == 1 and found["numbers"]["real"]["contacted"] == 0 and found["cases"][0]["test"] and found["cases"][0]["awb"].startswith("DLVF")
     assert link.split("/")[2] not in answer + page
 
 

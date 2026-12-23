@@ -2,6 +2,8 @@
 
 Rescued means the customer agreed to a new slot and the TMS accepted it. A yes alone is not enough, because without the
 TMS no driver comes. Each number is counted from what is saved in our file, and the timeline has the step that proves it.
+
+Test parcels are counted apart. Anybody can make ten and rescue them all, and that says nothing about real customers.
 """
 from datetime import datetime
 from statistics import median
@@ -19,20 +21,25 @@ CONFIRMED = """SELECT w.case_id, COALESCE(started_at, opened_at) AS started,
 
 
 def count(db):
-    contacted = db.execute("SELECT COUNT(DISTINCT case_id) FROM messages WHERE who = 'agent'").fetchone()[0]
-    done = db.execute(DONE).fetchall()
-    resolved, saved = {row["case_id"] for row in done}, len(rescued(db))
-    rupees = db.execute("SELECT TOTAL(rupees) FROM ai_calls").fetchone()[0]
-    minutes = _minutes(db)
+    tests = {row["id"] for row in db.execute("SELECT id FROM cases WHERE test IS NOT NULL")}
+    return {"real": _count(db, lambda case_id: case_id not in tests), "test": _count(db, lambda case_id: case_id in tests)}
+
+
+def _count(db, ours):
+    """The numbers for the chats that `ours` says yes to."""
+    contacted = sum(ours(row["case_id"]) for row in db.execute("SELECT DISTINCT case_id FROM messages WHERE who = 'agent'"))
+    done = [row for row in db.execute(DONE) if ours(row["case_id"])]
+    resolved, saved = {row["case_id"] for row in done}, len(_rescued(done))
+    rupees = sum(row["rupees"] for row in db.execute("SELECT case_id, rupees FROM ai_calls") if ours(row["case_id"]))
+    minutes = [took for case_id, took in _minutes(db).items() if ours(case_id)]
     return {"contacted": contacted, "resolved": len(resolved), "rescued": saved,
             "rescued_percent": round(100 * saved / contacted) if contacted else None,
             "minutes_to_resolve": round(median(minutes)) if minutes else None,
             "rupees_per_rescue": rupees / saved if saved else None}
 
 
-def rescued(db):
+def _rescued(done):
     """The chats with a delivery slot that the TMS has confirmed, and that were not sent back afterwards."""
-    done = db.execute(DONE).fetchall()
     return ({row["case_id"] for row in done if row["action"] == "reattempt"}
             - {row["case_id"] for row in done if row["action"] == "rto"})
 
@@ -44,4 +51,4 @@ def _minutes(db):
         if row["done"]:  # tickets from step 1 have no such step
             took = datetime.fromisoformat(row["done"]) - datetime.fromisoformat(row["started"])
             first[row["case_id"]] = min(first.get(row["case_id"], took), took)
-    return [max(took.total_seconds(), 0) / 60 for took in first.values()]
+    return {case_id: max(took.total_seconds(), 0) / 60 for case_id, took in first.items()}

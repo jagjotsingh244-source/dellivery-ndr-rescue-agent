@@ -32,10 +32,11 @@ def open_case(db, failed, judge_key=None, test=False):
                 awb=failed["awb"], brand=failed["brand"], reason=failed["reason_code"],
                 language=failed["customer"].get("preferred_language") or "en")
     failed_at = india_clock.in_india(datetime.fromisoformat(failed["attempted_at"])).isoformat()
-    db.execute("INSERT INTO cases (id, awb, brand, reason, language, stage, opened_at, ndr_id, failed_at) "
-               "VALUES (?, ?, ?, ?, ?, 'new', ?, ?, ?)",
+    db.execute("INSERT INTO cases (id, awb, brand, reason, language, stage, opened_at, ndr_id, failed_at, test) "
+               "VALUES (?, ?, ?, ?, ?, 'new', ?, ?, ?, ?)",
                [case.id, case.awb, case.brand, case.reason, case.language, india_clock.now().isoformat(),
-                failed["ndr_id"], failed_at])
+                failed["ndr_id"], failed_at,
+                "1" if test or judge_key or opt_out_list.shares_test_phone(failed) else None])
     opt_out_list.remember(db, case.id, opt_out_list.label(failed, judge_key, test))
     mask_saved.remember(case.id, failed)
     if judge_key:

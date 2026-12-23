@@ -83,3 +83,19 @@ def test_a_file_from_before_the_change_of_mind_keeps_its_bookings_and_gets_the_n
             assert [tuple(row) for row in db.execute("SELECT stage, booked_day, booked_slot, reminded_at, with_person, needs_person "
                                                      "FROM cases ORDER BY id")] == [
                 ("booked", "2026-12-24", "morning", None, None, None), ("offered", None, None, None, None, None)]
+
+
+def test_an_older_file_learns_which_of_its_chats_were_tests(tmp_path):
+    """By then the phone is unknown, but the STOP label tells: only test parcels are labelled by their shipment."""
+    import hashlib
+    path = tmp_path / "older.db"
+    with open_file(path) as db:
+        for case in ("real", "fresh", "judge", "no_label"):
+            db.execute("INSERT INTO cases (id, awb, brand, reason, language, stage, opened_at) "
+                       "VALUES (?, ?, 'Plum', 'ADDRESS_ISSUE', 'en', 'new', 'now')", [case, case.upper()])
+        for case, who in (("real", "phone 0123456789"), ("fresh", "shipment FRESH")):
+            db.execute("INSERT INTO stop_labels VALUES (?, ?)", [case, hashlib.sha256(who.encode()).hexdigest()])
+        db.execute("INSERT INTO judge_keys VALUES ('judge', 'their-key')")
+        db.execute("ALTER TABLE cases DROP COLUMN test")
+    with open_file(path) as db:
+        assert dict(db.execute("SELECT id, test FROM cases").fetchall()) == {"real": None, "fresh": "1", "judge": "1", "no_label": None}
