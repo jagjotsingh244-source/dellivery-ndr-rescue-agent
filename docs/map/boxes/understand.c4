@@ -44,8 +44,25 @@ model {
       '''
     }
     hide_personal_data = mechanic "Hide personal data" {
-      #step3
+      #step3 #explained #built
       summary "Takes out phone numbers, names and addresses before the AI sees the text."
+      description '''
+        **What does it do?**
+
+        We must only hide the phone number and personal address, and the rest of the things should be visible to the AI. Sending the name to the AI will not help us in any way.
+
+        **Why this way?**
+
+        We do not need to send it to the AI due to privacy reasons. It can violate the policy.
+
+        **How can it fail?**
+
+        I'm still not sure how a code can do it accurately. If it's not sure, it should hide it. The problem can be fixed if we ask again.
+
+        **What does it need and give?**
+
+        It needs the message. It must hide the phone number and personal address, and the rest of the things should be visible to the AI.
+      '''
     }
     language = mechanic "Spot the language" {
       #step3

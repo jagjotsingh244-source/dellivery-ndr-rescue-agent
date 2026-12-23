@@ -66,11 +66,15 @@ def read(text, so_far=Found(), asked=None):
     return Found(*(getattr(new, f.name) or getattr(so_far, f.name) for f in fields(Found)))
 
 
+def plain(text):
+    """The same text with ordinary digits: ４, ४ and ௪ all become 4."""
+    text = unicodedata.normalize("NFKC", text)
+    return "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text)
+
+
 def _take_out_numbers(text):
     """(the text, the numbers that could be a pincode, whether the word "pincode" stood next to one)"""
-    text = unicodedata.normalize("NFKC", text).replace("\n", ", ")  # people press Enter instead of a comma
-    text = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text)  # ४ and ௪ become 4
-    text = NOISE.sub("", text)
+    text = NOISE.sub("", plain(text).replace("\n", ", "))  # people press Enter instead of a comma
     found = list(PINCODE.finditer(text))
     numbers = [m["number"].replace(" ", "") for m in found]
     return PINCODE.sub("\n", text), numbers, any(m["word"] for m in found)
