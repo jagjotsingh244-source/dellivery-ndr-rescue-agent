@@ -179,6 +179,16 @@ def test_a_yes_and_a_stop_books_nothing_when_we_had_not_asked_about_a_slot(chat_
     assert [type(job).__name__ for job in booked] == ["Stop"]
 
 
+@pytest.mark.parametrize("text, stopped", [
+    ("deliver saturday evening to 42 sector 12 near metro station pincode 110012 stop asking to change it", False),
+    ("deliver saturday evening to 42 sector 12, stop asking me and no more texting", True)])
+def test_tired_of_our_question_is_not_silenced_but_a_real_stop_is(chat, monkeypatch, text, stopped):
+    """An address covers the words next to it, so the AI sees only "stop". Our code looks at what they really wrote."""
+    monkeypatch.setattr(stages.understand, "read", lambda *_: (Facts(wants=("new_slot", "stop")), "read by the AI"))
+    answer = stages.reply("c1", text, lambda *_: Result(done=True))
+    assert (answer == []) is stopped
+
+
 def test_10_percent_off_is_refused_and_the_question_stays_open(chat_about):
     _, booked, say = chat_about("COD_NOT_READY")
     answer = say("give me 10% off, then I will take it", "discount")

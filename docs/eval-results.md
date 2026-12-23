@@ -32,21 +32,24 @@ Each chat is played to the end through the same two endpoints a test script uses
 
 | Where | Rescued | AI cost | Per rescue |
 |---|---|---|---|
-| The 300 samples | 128 | ₹13.68 | **about 11 paise** |
+| The 300 samples | 128 | ₹14.06 | **about 11 paise** |
 | Test parcels on the live link | 91, and growing | about ₹5.35 | **about 6 paise** |
 
 - The cost counts every chat, also those that were not rescued.
 - 128 looks low, but most of the others were never meant to be rescued: they want a return, say STOP, or never reply. The 55 address chats end before a time is agreed.
 - This is only the AI's cost. The server and real WhatsApp messages are not in it.
-- Many samples use the same sentence. The test sends each different question to the AI once, so the run itself cost ₹4.62. The ₹13.68 is what 300 separate customers would cost.
+- Many samples use the same sentence. The test sends each different question to the AI once, so the run itself cost ₹4.82. The ₹14.06 is what 300 separate customers would cost.
 
-## Our own harder chats: 28 of 29
+## Our own harder chats: 31 of 31
 
-The miss: "come tomorrow evening and then stop messaging me". It holds two wishes, and the agent heard only the delivery. A message that only says stop was never missed in these chats.
+An earlier run on the same day got 28 of 29. The miss was "come tomorrow evening and then stop messaging me": it holds two wishes, and the agent heard only the delivery. We then changed the AI's rule for STOP, and added a check in our own code for people who only say "stop asking me that".
+
+We tried the new rule on 23 new messages that were never used for tuning, with real stops and lookalikes on both sides. All 23 were read right.
 
 ## What this doesn't show
 
 - **The samples are easy, and they helped us tune the agent.** So 300 of 300 is not proof for new chats. The other tests in the [README](../README.md#results) say more about those.
+- **How a chat feels.** These numbers check what was booked, not whether a reply was clear or friendly.
 - **One run.** The AI can answer a little differently next time.
 
 ## Run it again

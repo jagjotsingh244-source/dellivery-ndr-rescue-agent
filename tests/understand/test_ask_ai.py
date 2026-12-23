@@ -7,7 +7,7 @@ from typing import get_args
 
 import pytest
 
-from app.foundation.handover_shapes import Want
+from app.foundation.handover_shapes import Facts, Want
 from app.foundation.india_clock import INDIA
 from app.foundation.keys_and_switches import read_settings
 from app.timeline.one_file import open_file
@@ -171,3 +171,27 @@ def test_a_plain_yes_needs_no_ai_so_it_also_works_when_google_is_busy(text, monk
 @pytest.mark.parametrize("text", ["yes but friday", "ok", "yes yes bus stop", "haan nahi", "no", "yes?", "", "👍"])
 def test_anything_more_than_a_plain_yes_goes_to_the_ai(text):
     assert not ask_ai.is_yes(text)
+
+
+BOTH = Facts(wants=("new_slot", "stop"), slot="evening")
+
+
+@pytest.mark.parametrize("text", [
+    "i said deliver on saturday evening to 42 sector 12 stop asking to change it", "Stop asking me that! Saturday evening.",
+    "saturday evening, stop asking me the same thing again and again", "stop asking the same question, come saturday evening"])
+def test_tired_of_our_question_is_not_a_stop_even_when_the_ai_says_so(text):
+    assert ask_ai.really_stop(text, BOTH).wants == ("new_slot",)
+
+
+@pytest.mark.parametrize("text", [
+    "come saturday evening and then stop messaging me", "saturday evening. stop asking me that and stop messaging me",
+    "stop asking me things, saturday evening and no more texts", "saturday evening, stop asking me and leave me alone",
+    "stop asking me that, shanivaar shaam ko aana, phir message band karo", "stop asking me, saturday evening, இனி மெசேஜ் வேண்டாம்",
+    "stop asking me that, near the bus stop, saturday evening", "stop asking me, saturday evening, don't write again"])
+def test_when_in_doubt_the_stop_wins(text):
+    assert ask_ai.really_stop(text, BOTH).wants == ("new_slot", "stop")
+
+
+def test_only_stop_asking_with_no_other_wish_stays_a_stop():
+    assert ask_ai.really_stop("stop asking me", Facts(wants=("stop",))).wants == ("stop",)
+    assert ask_ai.really_stop("stop asking me", None) is None

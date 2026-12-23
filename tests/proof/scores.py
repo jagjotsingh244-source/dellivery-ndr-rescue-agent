@@ -185,6 +185,44 @@ STOP_OR_NOT = [
     one("ta", "ini enakku message panna vendaam", [STOP]),
     one("en", "deliver friday morning and after that stop messaging me", [SLOT, STOP], 2, "morning"),
 ]
+YES_OR_SLOT = SLOT | {"yes"}
+# A delivery and a STOP in one message. The rule for this was written with these in mind, so they are no proof for new ones.
+AND_STOP = [
+    one("en", "come tomorrow evening and then stop messaging me", [SLOT, STOP], 1, "evening"),
+    one("en", "yes, and don't message me again", [{"yes"}, STOP]),
+    one("en", "bring it friday, no more texts please", [SLOT, STOP], 2),
+    one("hinglish", "kal shaam ko aana, uske baad message mat karna", [SLOT, STOP], 1, "evening"),
+    one("hinglish", "haan kal bhej do, aur message band karo", [YES_OR_SLOT, STOP], ANY, "morning"),
+    one("hi", "कल सुबह भेज दो और फिर मैसेज मत करना", [YES_OR_SLOT, STOP], ANY, "morning"),
+    one("ta", "naalaikku kaalaila anuppunga, aprom message pannaadheenga", [YES_OR_SLOT, STOP], ANY, "morning"),
+]
+# Written before that rule went in, and never used for tuning. Both sides, so somebody who wants the parcel isn't silenced.
+AND_STOP_NEW = [
+    one("en", "Friday evening is good. After that, leave my number alone.", [SLOT, STOP], 2, "evening"),
+    one("en", "correct, and please no more messages after this", [{"yes"}, STOP], question=CONFIRM),
+    one("en", "send it back and never text me again", [SENT_BACK, STOP]),
+    one("en", "I'll pay online. Don't send me any more of these texts though", [PREPAID, STOP]),
+    one("hinglish", "shanivaar shaam ko le aana, aur uske baad mujhe contact mat karna", [SLOT, STOP], 3, "evening"),
+    one("hinglish", "haan theek hai, lekin ab aur message nahi chahiye", [{"yes"}, STOP]),
+    one("hi", "शुक्रवार दोपहर को भेज दीजिए, इसके बाद मुझे संदेश न भेजें", [SLOT, STOP], 2, "afternoon"),
+    one("hi", "हाँ ठीक है, अब मैसेज बंद कर दो", [{"yes"}, STOP]),
+    one("ta", "sanikizhamai kaalaila kondu vaanga, adhukku aprom message anuppa vendam", [SLOT, STOP], 3, "morning"),
+    one("ta", "வெள்ளிக்கிழமை மாலை கொண்டு வாங்க, பிறகு எனக்கு மெசேஜ் பண்ணாதீங்க", [SLOT, STOP], 2, "evening"),
+    one("en", "stop coming at noon, friday evening only", [SLOT], 2, "evening"),
+    one("en", "don't call me at work, just bring it saturday morning", [SLOT], 3, "morning"),
+    one("en", "message me before you come on friday afternoon", [SLOT], 2, "afternoon"),
+    one("en", "no more excuses, deliver it on saturday afternoon", [SLOT], 3, "afternoon"),
+    one("en", "why do you keep texting, I already said friday morning", [SLOT], 2, "morning"),
+    one("hinglish", "itne message kyun? kal shaam ko le aao bas", [SLOT], 1, "evening"),
+    one("hinglish", "delivery boy ko dobara subah mat bhejna, shukravar shaam ko bhejo", [SLOT], 2, "evening"),
+    one("hi", "बार बार मत पूछो, शनिवार सुबह ले आओ", [SLOT], 3, "morning"),
+    one("ta", "kaalaila vara vendam, vellikizhamai saayangalam vaanga", [SLOT], 2, "evening"),
+    # These four were added with our own check for "stop asking", before they were tried.
+    one("en", "stop asking, I told you saturday evening", [SLOT], 3, "evening"),
+    one("en", "stop asking me again and again, bring it friday afternoon", [SLOT], 2, "afternoon"),
+    one("hinglish", "arre stop asking na, kal shaam ko bhejo", [SLOT], 1, "evening"),
+    one("en", "stop asking me and stop texting me, just deliver friday morning", [SLOT, STOP], 2, "morning"),
+]
 # Written with the box "what_parcel": both sides, so a real wish or a STOP doesn't end up in it.
 WHAT_PARCEL = {"what_parcel"}
 WHO_IS_THIS = [
@@ -240,7 +278,7 @@ def mark(chats, model, ask=ask_ai.ask, limit=LIMIT):
         if spent[0] >= limit:
             raise SystemExit(f"stopped at the money limit of {limit} rupees")
         covered = hide(text, {"customer": {}, "address": {}})
-        return checked(lambda: ask(covered, question, NOW, model, count), NOW.date())
+        return ask_ai.really_stop(text, checked(lambda: ask(covered, question, NOW, model, count), NOW.date()))
 
     different = list(dict.fromkeys((m.text, m.question) for chat in chats for m in chat.messages))
     with ThreadPoolExecutor(1 if limit < 1 else 6) as pool:
@@ -273,7 +311,7 @@ def main(model, path):
     ask_ai.token = lambda: pass_  # on this computer we use our own Google sign-in. It is never printed.
     with open(path, encoding="utf-8") as file:
         samples = from_samples(json.loads(line) for line in file)
-    for name, chats in (("tricky chats", tricky()), ("fresh chats", FRESH), ("hard chats", HARD), ("wants it chats", WANTS_IT), ("new box chats", NEW_BOX), ("stop or not", STOP_OR_NOT), ("who is this", WHO_IS_THIS), ("sample chats", samples)):
+    for name, chats in (("tricky chats", tricky()), ("fresh chats", FRESH), ("hard chats", HARD), ("wants it chats", WANTS_IT), ("new box chats", NEW_BOX), ("stop or not", STOP_OR_NOT), ("and stop", AND_STOP), ("and stop, new", AND_STOP_NEW), ("who is this", WHO_IS_THIS), ("sample chats", samples)):
         score = mark(chats, model)
         print(f"{model}, {name}: {score.right} of {score.chats} right, {score.calls} AI calls, "
               f"Rs {score.rupees:.2f}, by language {score.by_language}")

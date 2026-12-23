@@ -4,6 +4,7 @@ The AI gets the covered message, the question we had just asked, and a small cal
 without today's date. It may only fill in our form. It never writes a reply and never decides anything.
 """
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -32,8 +33,9 @@ wants: everything the customer asks for in this message, one or more of:
 - new_address: gives or corrects an address, landmark or pincode, or says the address is wrong.
 - prepaid: wants to pay online instead of cash.
 - return: doesn't want the parcel any more. never_ordered: says they didn't order it.
-- stop: tells us not to message or contact them again, in any wording. A bus stop is an address.
-  "Stop asking me that" or "stop asking to change it", from somebody who wants the parcel, is not stop: give what they want instead.
+- stop: tells us not to message or contact them again, in any wording and any language, also when the same message asks for
+  a delivery: "bring it tomorrow and stop messaging me" is new_slot and stop. A bus stop is an address.
+  Only being tired of one question, "stop asking me that" or "stop asking to change it", is not stop: give what they want instead.
 - discount: asks for a discount, a refund or something free.
 - abuse: only insults or anger, with no request. An insult with "don't bother me", "stop wasting my time" or "why so many
   messages?" is abuse, not stop. If there is a real request too, give the request instead.
@@ -49,6 +51,11 @@ FORM = {"type": "OBJECT", "required": ["wants", "day", "slot"], "properties": {
     "wants": {"type": "ARRAY", "minItems": 1, "items": {"type": "STRING", "enum": list(get_args(Want))}},
     "day": {"type": "STRING", "nullable": True, "description": "YYYY-MM-DD"},
     "slot": {"type": "STRING", "nullable": True, "enum": list(get_args(Slot))}}}
+# "Stop asking to change it, come on Saturday" is about our question. The AI sometimes takes it for a STOP, so our code looks too.
+STOP_ASKING = re.compile(r"\bstop asking\b")
+# With any of these in the rest of the message, or any Hindi or Tamil letters, the stop counts. In doubt it always wins.
+ABOUT_MESSAGES = re.compile(r"\b(?:stop|quit|end|no more|never|don'?t|do not|leave me|alone|again (?:contact|write)|unsubscribe|spam|band|bandh|mat|"
+                            r"vendam|vendaam|\w*(?:messag|msg|mesej|text|sms|contact|whatsapp|call|bother|disturb|write|writing)\w*)\b")
 _pass = {"token": None, "until": 0}
 
 
@@ -70,6 +77,17 @@ def read(case_id, text, question):
 
 def is_yes(text):
     return "?" not in text and " ".join(plain_words(text)) in YES
+
+
+def really_stop(text, facts):
+    """Takes a stop out only when they want something else too, say "stop asking", and write nothing else about messages.
+    `text` is what they really wrote. The AI's copy can have these words covered, and then "stop" is all it sees."""
+    if facts is None or "stop" not in facts.wants or len(facts.wants) == 1:
+        return facts
+    rest, found = STOP_ASKING.subn(" ", text.lower().replace("’", "'"))
+    if not found or not rest.isascii() or ABOUT_MESSAGES.search(rest):
+        return facts
+    return facts.model_copy(update={"wants": tuple(want for want in facts.wants if want != "stop")})
 
 
 def ask(text, question, now, model, count, google=None):

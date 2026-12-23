@@ -36,7 +36,7 @@ Measured on 23 and 24 December 2026, with Google's `gemini-3.1-flash-lite`. Resu
 |---|---|
 | The client's 300 sample chats, played to the end on our fake TMS | 300 of 300 ended right |
 | 30 of those on the live link, with the real TMS sandbox | 30 of 30 |
-| Our own 29 harder chats, such as a change of mind after booking | 28 of 29. The miss: a delivery and a stop in one message |
+| Our own 31 harder chats, such as a change of mind after booking | 31 of 31 |
 | 100 Hindi and Tamil messages the agent was never tuned on | 100 of 100 read right |
 | 200 bookings through a fake TMS that loses answers | Exactly 200 booked |
 | Customers played by another AI, on the fake TMS: three rounds, with fixes in between | 92 of 100, 94 of 100, then 38 of 40 ended right |

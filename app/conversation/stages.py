@@ -72,6 +72,7 @@ def reply(case_id, text, do=right_order.do, asked=None):
     # The AI and the pincode check take a second or two. Our file is closed meanwhile, so other chats don't have to wait.
     asked = last_said(case) if asked is None else asked
     facts, how = understand.read(case_id, safe, asked)
+    facts = understand.really_stop(text, facts)
     draft = facts and pincode_first.look(case, text, question_of(case) if asked == last_said(case) else None, set(facts.wants))
     with open_file() as db:
         case = find(db, case_id)
