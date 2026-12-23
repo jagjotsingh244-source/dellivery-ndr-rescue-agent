@@ -17,6 +17,20 @@ views {
     exclude rescue.ops_console -> rescue.tms_client
     autoLayout LeftRight 60 30
   }
+
+  // The picture in the README. Same boxes and arrows as above, from top to bottom.
+  view readme {
+    title "The whole journey, top to bottom"
+    include
+      desk, customer, judges, ai, tms,
+      rescue, rescue.*
+    exclude * -> * where kind is fits
+    exclude rescue.ops_console -> rescue.tms_client
+    rank same { ai, tms }
+    rank same { rescue.channels, rescue.ops_console }
+    rank same { rescue.intake, rescue.foundation, rescue.proof }
+    autoLayout TopBottom 50 25
+  }
 }
 
 views "2. Inside each box" {
