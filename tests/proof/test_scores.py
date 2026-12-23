@@ -49,6 +49,18 @@ def test_a_yes_to_the_slot_we_offered_is_right_when_they_name_the_same_slot():
         assert scores.mark(chats, "gemini-3.1-flash-lite", pretend({"Yes, come tomorrow morning": {"wants": ["yes"]}})).right == right
 
 
+@pytest.mark.parametrize("wants, right", [(["still_wants"], 1), (["new_slot"], 1), (["yes"], 0), (["return"], 0)])
+def test_wanting_the_parcel_is_not_a_yes_to_our_time(wants, right):
+    chats = [scores.one("en", "I still want it", [scores.WANT], scores.ANY)]
+    assert scores.mark(chats, "gemini-3.1-flash-lite", pretend({"I still want it": {"wants": wants}})).right == right
+
+
+def test_a_yes_counts_only_when_our_code_would_book_on_it():
+    chats = [scores.one("en", "ok then", [{"yes"}])]
+    for wants, right in ((["yes"], 1), (["yes", "still_wants"], 0)):
+        assert scores.mark(chats, "gemini-3.1-flash-lite", pretend({"ok then": {"wants": wants}})).right == right
+
+
 def test_a_pincode_on_its_own_is_read_by_our_code_not_the_ai():
     chat = [{"language": "en", "customer_turns": ["Wrong address, it is near the temple", "Sorry, it is 400013", "Yes, correct"],
              "gold": {"action": "address_update"}}]

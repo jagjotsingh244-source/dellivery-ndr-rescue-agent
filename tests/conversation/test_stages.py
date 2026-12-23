@@ -54,7 +54,7 @@ def test_an_answer_it_cannot_read_repeats_the_question(chat):
     assert booked == []
 
 
-@pytest.mark.parametrize("wants", [("yes", "new_slot"), ("yes", "discount"), ("no",)])
+@pytest.mark.parametrize("wants", [("yes", "new_slot"), ("yes", "discount"), ("no",), ("still_wants",)])
 def test_a_yes_with_something_else_in_it_does_not_book_our_slot(chat, monkeypatch, wants):
     _, booked, say = chat
     monkeypatch.setattr(stages.understand, "read", lambda *_: (Facts(wants=wants), "read by the AI"))

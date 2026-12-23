@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 Text = Annotated[str, Field(min_length=1)]
 Slot = Literal["morning", "afternoon", "evening"]
 # Everything a customer can want. One message can hold more than one, such as a new slot and a discount.
-Want = Literal["yes", "no", "new_slot", "new_address", "prepaid", "return", "never_ordered",
+Want = Literal["yes", "no", "still_wants", "new_slot", "new_address", "prepaid", "return", "never_ordered",
                "stop", "discount", "abuse", "off_topic", "unclear"]
 Language = Literal["en", "hinglish", "hi", "ta"]
 Reason = Literal["ADDRESS_ISSUE", "CUSTOMER_NOT_REACHABLE", "CUSTOMER_REFUSED",
