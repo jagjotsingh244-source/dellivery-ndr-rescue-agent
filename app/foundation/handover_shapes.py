@@ -16,7 +16,8 @@ Want = Literal["yes", "no", "still_wants", "new_slot", "new_address", "prepaid",
 Language = Literal["en", "hinglish", "hi", "ta"]
 Reason = Literal["ADDRESS_ISSUE", "CUSTOMER_NOT_REACHABLE", "CUSTOMER_REFUSED",
                  "FUTURE_DELIVERY_REQUESTED", "COD_NOT_READY"]
-Question = Literal["slot", "address", "pay_online", "want_it", "return"]
+Question = Literal["slot", "address", "pay_online", "want_it", "return",
+                   "house", "landmark", "pincode", "right_address", "confirm_address", "pincode_or_return"]
 Box = Literal["channels", "intake", "conversation", "understand", "decide",
               "write_back", "tms_client", "timeline", "ops_console"]
 
@@ -44,7 +45,7 @@ class Facts(Shape):
 
 class Step(Shape):
     """Decide to Conversation: the next step. Something to do in the TMS, or a question to ask, or neither."""
-    do: Literal["prepaid", "return"] | None = None
+    do: Literal["new_address", "prepaid", "return"] | None = None
     ask: Question | None = None
     lead: Text | None = None  # the name of the sentence that comes first
 

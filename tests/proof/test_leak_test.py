@@ -24,6 +24,8 @@ CHAT = [
     "मेरा नाम Riya है, नंबर ०१२३४५६७८९",
     "yes",
 ]
+# A whole address, in pieces. The last piece has no word that looks like an address.
+ADDRESS_CHAT = ["the address is wrong", "Flat 12, Rose Apartments", "Temple Gate", "400013", "yes", "yes", "yes"]
 
 
 def leaks(text):
@@ -40,24 +42,26 @@ def play(site, pretend_tms, monkeypatch, tmp_path, caplog, capfd):
     pretend_tms.failures[0]["customer"].update(name="Riya Kapoor", phone=PHONE)
     pretend_tms.failures[0]["address"].update(line1="7 Sunflower Road")
 
-    def run(door):
-        ai_got, google = [], stages.understand.send
+    def run(door, chat=CHAT, google=stages.understand.send, after=lambda text, answer: None):
+        ai_got = []
         monkeypatch.setattr(stages.understand, "send", lambda model, body: ai_got.append(json.dumps(body, ensure_ascii=False))
                             or google(model, body))
         if door == "judges":
-            chat = json.loads(site("/api/eval/conversations", {"awb": "DLV1", "tms_api_key": "judge-key"})[1])["conversation_id"]
-            path = f"/api/eval/conversations/{chat}/messages"
+            chat_id = json.loads(site("/api/eval/conversations", {"awb": "DLV1", "tms_api_key": "judge-key"})[1])["conversation_id"]
+            path = f"/api/eval/conversations/{chat_id}/messages"
         else:
             from app.intake.timer import look
             look()  # finds the failed delivery and opens the chat
             from app.timeline.one_file import open_file
             with open_file() as db:
                 path = f"/c/{db.execute('SELECT id FROM cases').fetchone()['id']}/messages"
-        for text in CHAT:
-            assert site(path, {"text": text})[0] == 200
+        for text in chat:
+            status, answer, _ = site(path, {"text": text})
+            assert status == 200
+            after(text, answer)
         site(path, {"text": "STOP"})
-        site(path, {"text": CHAT[0]})  # also after a STOP
-        assert len(ai_got) == len(CHAT)
+        site(path, {"text": chat[0]})  # also after a STOP
+        assert len(ai_got) == len(chat)
         out, err = capfd.readouterr()
         saved = "\n".join(file.read_bytes().decode(errors="ignore") for file in tmp_path.glob("records.db*"))
         return {"the AI": "\n".join(ai_got), "our file": saved, "the logs": caplog.text + out + err}
@@ -70,11 +74,49 @@ def test_nothing_private_reaches_the_ai_our_file_or_the_logs(play, door):
 
 
 def test_the_alarm_rings_when_the_hider_is_broken(play, monkeypatch):
-    monkeypatch.setattr(mask_saved, "hide", lambda text, failed: text)
+    monkeypatch.setattr(mask_saved, "hide", lambda text, *_: text)
     found = {place: leaks(text) for place, text in play("judges").items()}
     assert set(found["the AI"]) == set(found["our file"]) == set(PRIVATE)
 
 
 def test_the_alarm_rings_when_the_hider_forgets_only_names(play, monkeypatch):
-    monkeypatch.setattr(mask_saved, "hide", lambda text, failed: hide(text, {**failed, "customer": {}}))
+    monkeypatch.setattr(mask_saved, "hide", lambda text, failed, question: hide(text, {**failed, "customer": {}}, question))
     assert {"riya", "kapoor"} <= set(leaks(play("judges")["our file"]))
+
+
+@pytest.fixture
+def play_an_address(play, pretend_tms):
+    """A whole address chat. The first yes comes while the TMS is down, so that write fails. Then the slot is booked."""
+    def google(model, body):
+        said = json.loads(body["contents"][0]["parts"][0]["text"])["customer_message"]
+        words = json.dumps({"wants": ["yes" if said == "yes" else "new_address"]})
+        return {"candidates": [{"content": {"parts": [{"text": words}]}, "finishReason": "STOP"}]}
+
+    def run(door, stays_down=False):
+        answers = []
+
+        def after(text, answer):
+            answers.append(answer)
+            pretend_tms.down = len(answers) == 4 or stays_down and len(answers) > 4  # the read-back has just gone out
+        pretend_tms.failures[0]["reason_code"] = "ADDRESS_ISSUE"
+        return answers, play(door, ADDRESS_CHAT, google, after)
+    return run
+
+
+@pytest.mark.parametrize("door", ["judges", "our own"])
+def test_a_whole_address_chat_leaves_no_trace_and_only_the_customer_sees_it(play_an_address, pretend_tms, door):
+    answers, found = play_an_address(door)
+    assert "Flat 12, Rose Apartments, Temple Gate, Mumbai 400013" in answers[3] and "couldn't do that" in answers[4]
+    assert pretend_tms.shipments["DLV1"]["address"]["landmark"] == "Temple Gate" and len(pretend_tms.bookings) == 1
+    assert {place: leaks(text) for place, text in found.items()} == {"the AI": [], "our file": [], "the logs": []}
+
+
+def test_an_address_that_never_arrives_leaves_no_trace_either(play_an_address):
+    assert leaks(play_an_address("judges", stays_down=True)[1]["our file"]) == []
+
+
+@pytest.mark.parametrize("part, stays_down", [("give_up", True), ("save_first", False)])
+def test_the_alarm_rings_when_an_address_is_not_wiped(play_an_address, monkeypatch, part, stays_down):
+    import importlib
+    monkeypatch.setattr(importlib.import_module(f"app.write_back.{part}"), "WIPE", "body = body")
+    assert {"rose", "temple gate", "400013"} <= set(leaks(play_an_address("judges", stays_down)[1]["our file"]))

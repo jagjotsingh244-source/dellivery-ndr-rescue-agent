@@ -8,12 +8,14 @@ from app.foundation.brand_settings import for_brand
 # What the customer wants -> the action it needs. Anything else, such as "yes", needs none.
 NEEDS = {"new_address": "new_address", "prepaid": "pay_online", "return": "return", "never_ordered": "return"}
 # The questions we can start with -> the action a "yes" leads to.
-LEADS_TO = {"address": "new_address", "pay_online": "pay_online", "return": "return"}
+LEADS_TO = {"address": "new_address", "pay_online": "pay_online", "return": "return", "pincode_or_return": "return"}
 
 
 def may_ask(question, brand):
-    """The question itself, or the slot question if this one leads to something the brand doesn't allow."""
-    return question if LEADS_TO.get(question) in (None, *for_brand(brand).actions) else "slot"
+    """The question itself, or a simpler one if this one leads to something the brand doesn't allow."""
+    if LEADS_TO.get(question) in (None, *for_brand(brand).actions):
+        return question
+    return "pincode" if question == "pincode_or_return" else "slot"
 
 
 def split(wants, brand):

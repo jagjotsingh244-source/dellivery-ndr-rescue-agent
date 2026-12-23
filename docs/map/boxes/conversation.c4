@@ -86,7 +86,7 @@ model {
       '''
     }
     read_back = mechanic "Read back, then write" {
-      #step4 #explained
+      #step4 #explained #built
       summary "Repeats the whole decision. Nothing is written until the customer says yes."
       description '''
         **What does it do?**
@@ -107,7 +107,7 @@ model {
       '''
     }
     change_of_mind = mechanic "Change of mind" {
-      #step4 #explained
+      #step4 #explained #built
       summary "A new wish after a booking counts as a new decision."
       description '''
         **What does it do?**
@@ -128,7 +128,7 @@ model {
       '''
     }
     one_reminder = mechanic "One reminder" {
-      #step4 #explained
+      #step4 #explained #built
       summary "No reply: remind once, then pass the case to the desk."
       description '''
         **What does it do?**
@@ -170,7 +170,7 @@ model {
       '''
     }
     hand_over = mechanic "Hand over to a person" {
-      #step4 #explained
+      #step4 #explained #built
       summary "The desk can take any chat. The agent stays silent until they hand it back."
       description '''
         **What does it do?**

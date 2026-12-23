@@ -85,3 +85,34 @@ def test_when_the_tms_does_not_answer_we_do_not_say_it_is_done(meena):
     assert "couldn't do that" in meena("yes", "yes")
     meena.result = Result(done=True)
     assert "sending the parcel back" in meena("yes", "yes")  # the same question is still open
+
+
+def test_a_new_chat_about_a_parcel_that_is_going_back_books_nothing(customer):
+    first, open_too = customer(), customer()  # two chats about the same shipment
+    first.say("I don't want it", "return")
+    first.say("yes", "yes")
+    later = customer()
+    assert "already going back to the seller" in later.first and "Shall we come" not in later.first
+    for chat in (open_too, later):
+        assert "can't change it any more" in chat.say("yes", "yes")
+    assert later.say("come tomorrow, then stop messaging me", "new_slot", "stop", day=date(2026, 12, 24), slot="evening") == ""
+    assert first.did == ["RTO_CONFIRMED", "OPTED_OUT"] and first.booked == []
+
+
+def test_a_return_with_one_key_says_nothing_about_another_judges_tms(customer):
+    from app.tms_client.right_key import save_judge_key
+    ours, judges = customer(), customer()
+    with open_file() as db:
+        save_judge_key(db, judges.id, "judge-key")
+    ours.say("I don't want it", "return")
+    ours.say("yes", "yes")
+    assert "is booked for" in judges.say("yes", "yes")
+
+
+def test_a_return_that_failed_does_not_count(customer, tms):
+    riya = customer()
+    riya.say("I don't want it", "return")
+    tms.down = True
+    riya.say("yes", "yes")
+    tms.down = False
+    assert "Shall we come" in riya.say("oh, my brother ordered it", "still_wants")

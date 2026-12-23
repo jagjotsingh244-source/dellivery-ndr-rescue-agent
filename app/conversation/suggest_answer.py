@@ -27,8 +27,8 @@ def agreed(case, facts):
             and (facts.day is None or facts.day.isoformat() == case["offer_day"]))
 
 
-def last_day(now):
-    return max(day for day, _ in _allowed(now))
+def last_day(now, but_not=None):
+    return max(day for day, _ in _allowed(now) if day != but_not)
 
 
 def why_not_theirs(now, day, slot):

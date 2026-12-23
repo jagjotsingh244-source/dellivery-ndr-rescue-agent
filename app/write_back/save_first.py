@@ -15,7 +15,7 @@ from app.tms_client.retry import call
 from app.tms_client.right_key import TmsSaidNo, key_for
 from app.write_back.compare_answer import did_it
 from app.write_back.give_up import give_up
-from app.write_back.one_ticket import ticket_for
+from app.write_back.one_ticket import WIPE, ticket_for
 
 
 def send(case_id, job, give_up_at):
@@ -32,8 +32,7 @@ def send(case_id, job, give_up_at):
             if did_it(job, answer):
                 with open_file() as db:
                     # The address was only kept until it was sent. The TMS has it now, so we wipe ours.
-                    db.execute("UPDATE writes SET state = 'done', reason = NULL, "
-                               "body = CASE action WHEN 'address' THEN NULL ELSE body END WHERE ticket = ?", [ticket])
+                    db.execute(f"UPDATE writes SET state = 'done', reason = NULL, {WIPE} WHERE ticket = ?", [ticket])
                     _step(db, job, f"done: {words}", "the TMS's answer matches")
                 return Result(done=True, link=answer["payment_link"] if isinstance(job, Prepaid) else None)
         except (TmsSaidNo, OSError) as no:

@@ -58,3 +58,18 @@ def test_empty_and_huge_messages_are_refused(site, chat, text):
 def test_the_private_links_are_not_on_the_public_page(site, chat):
     page = site("/")[1]
     assert "DLVF" in page and chat.split("/")[2] not in page
+
+
+def test_their_new_address_is_shown_on_their_own_page_until_it_is_saved(site, pretend_tms, monkeypatch):
+    from app.conversation import stages
+    from app.foundation.handover_shapes import Facts
+    chat = site("/test-chat", {})[2]
+
+    def say(text, want):
+        monkeypatch.setattr(stages.understand, "read", lambda *_: (Facts(wants=(want,)), "test"))
+        site(chat + "/messages", {"text": text})
+        return messages(site, chat)[-1][1]
+    asked = say("Flat 12, Test Towers, near City Bank, 400013", "new_address")
+    assert "Flat 12, Test Towers, City Bank, Mumbai 400013" in asked
+    assert "address is saved" in say("yes", "yes")
+    assert not any("Test Towers" in text for _, text in messages(site, chat))  # our records never had it

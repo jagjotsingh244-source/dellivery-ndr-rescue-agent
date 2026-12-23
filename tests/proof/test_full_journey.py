@@ -52,6 +52,15 @@ def test_the_runner_moves_the_clock_for_the_whole_chat():
     assert play_all([monday]).problems == [[]]
 
 
+def test_the_runner_plays_a_chat_without_a_reply_through_the_real_reminder(monkeypatch):
+    from tests.proof.full_journey import End, Journey, one_reminder, play_all
+    chats = [Journey("nobody answers", [], End()), Journey("returned", [("back", ("return",)), ("yes", ("yes",))], End(returned=True))]
+    assert play_all(chats).problems == [[], []]
+    monkeypatch.setattr(one_reminder, "look", lambda: None)
+    assert play_all(chats).problems == [["messages after 0, 1, 2 and 24 hours: [1, 1, 1, 1], not one reminder",
+                                         "the desk did not get it one hour after the reminder"], []]
+
+
 def test_the_runner_never_calls_the_real_ai_past_its_money_limit(monkeypatch):
     from tests.proof import full_journey
     monkeypatch.setattr(full_journey, "LIMIT", 0.01)

@@ -4,12 +4,11 @@ from html import escape
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from app.conversation import stages
+from app.conversation import hand_over, stages
 from app.foundation.keys_and_switches import read_settings
 from app.intake import open_case, start_in_time
 from app.timeline.one_file import open_file
 from app.tms_client.retry import TmsSaidNo, call
-from app.write_back.give_up import needs_a_person
 
 router = APIRouter()
 
@@ -17,7 +16,7 @@ router = APIRouter()
 @router.get("/", response_class=HTMLResponse)
 def home():
     with open_file() as db:
-        stuck = {case: f"needs a person: {why}" for case, why in needs_a_person(db).items()}
+        stuck = {case: f"needs a person: {why}" for case, why in hand_over.waiting(db).items()}
         rows = [(c["awb"], c["brand"], c["reason"], stuck.get(c["id"], c["stage"]), "late" * start_in_time.is_late(c))
                 for c in db.execute("SELECT * FROM cases ORDER BY rowid DESC LIMIT 50")]
     lines = "".join("<tr>" + "".join(f"<td>{escape(cell)}</td>" for cell in row) + "</tr>" for row in rows)

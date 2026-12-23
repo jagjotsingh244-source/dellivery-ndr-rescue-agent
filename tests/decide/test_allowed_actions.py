@@ -63,3 +63,7 @@ def test_in_a_chat_the_customer_hears_that_it_is_not_possible(strict, tmp_path, 
         assert ("not allowed: pay_online", "it is not on the brand's list") in [(s["what"], s["why"]) for s in steps(db, "DLV1")]
     say("yes")
     assert [type(job) for job in jobs] == [Booking]
+
+
+def test_a_brand_without_returns_only_asks_for_another_pincode(strict):
+    assert may_ask("pincode_or_return", "Strict") == "pincode" and may_ask("pincode_or_return", "Plum") == "pincode_or_return"

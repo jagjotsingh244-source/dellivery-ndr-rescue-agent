@@ -12,7 +12,7 @@ from tests.proof.fake_tms import FakeTms, serve
 
 os.environ.update(TMS_API_KEY="our-key", TEST_DOOR="on", TIMER="off",
                   TMS_URL="http://127.0.0.1:9")  # nobody answers there, so a test can never reach the real TMS
-pytest_plugins = ["tests.write_back.save_first"]  # one open case, and jobs to do for it
+pytest_plugins = ["tests.write_back.save_first", "tests.conversation.read_back"]  # an open case with jobs, and a customer
 
 
 def pretend_google(model, body):
@@ -24,15 +24,16 @@ def pretend_google(model, body):
 
 @pytest.fixture(autouse=True)
 def quick_and_fresh(monkeypatch):
-    """Short waits, and no calls counted yet, so tests don't slow each other down."""
+    """Short waits, and an empty memory, so tests don't slow each other down or know each other's customers."""
+    from app.decide import pincode_first
     from app.timeline import mask_saved
     from app.tms_client import retry, speed_limit
     from app.understand import ask_ai
     monkeypatch.setattr(ask_ai, "send", pretend_google)
     monkeypatch.setattr(retry, "FIRST_WAIT", 0.01)
     monkeypatch.setattr(retry, "GIVE_UP_AFTER", {"live": 0.5, "background": 1})
-    speed_limit._sent.clear()
-    mask_saved._known.clear()
+    for memory in (speed_limit._sent, mask_saved._known, pincode_first._answers, pincode_first._drafts):
+        memory.clear()
 
 
 @pytest.fixture
@@ -61,8 +62,7 @@ def site(pretend_tms, monkeypatch, tmp_path):
     from app.main import app
     monkeypatch.setenv("RECORDS_FILE", str(tmp_path / "records.db"))
     server = uvicorn.Server(uvicorn.Config(app, port=0, log_level="error"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
+    (thread := threading.Thread(target=server.run, daemon=True)).start()
     while not server.started:
         time.sleep(0.01)
     base = "http://127.0.0.1:%d" % server.servers[0].sockets[0].getsockname()[1]

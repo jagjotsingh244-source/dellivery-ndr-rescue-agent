@@ -109,3 +109,10 @@ def test_a_booking_from_before_the_return_is_never_sent(tms, jobs, power_cut):
     assert tms.bookings == [] and tms.shipments["DLV1"]["status"] == "RTO_CONFIRMED"
     assert {w["action"]: w["reason"] for w in writes()} == {"reattempt": "going_back", "rto": None}
     assert save_first.unfinished() == {}
+
+
+def test_an_address_is_also_wiped_when_we_give_up_or_when_a_newer_one_takes_over(tms, jobs, power_cut):
+    power_cut("before", "c1", [jobs["address"]])
+    right_order.do("c1", [jobs["far_address"]])  # the TMS refuses this one
+    assert [(w["state"], w["reason"], w["body"]) for w in writes()] == [
+        ("gave_up", "replaced", None), ("gave_up", "pincode_not_served", None)]

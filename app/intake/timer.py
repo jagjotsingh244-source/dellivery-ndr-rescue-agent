@@ -2,10 +2,12 @@
 
 The TMS can also send an alert, but it drops some. A dropped alert would be a customer nobody
 contacts, so we look ourselves. If one look fails, the next one finds the same cases.
+After each look, the same timer sends the reminders that are due.
 """
 import logging
 import time
 
+from app.conversation import one_reminder
 from app.foundation.keys_and_switches import read_settings
 from app.intake.open_case import open_case
 from app.intake.skip_known import only_new
@@ -32,8 +34,9 @@ def look():
 
 def keep_looking():
     while True:
-        try:
-            look()
-        except Exception as problem:  # only the kind of problem, because its text could hold personal data
-            logging.error("a look at the open list failed: %s", type(problem).__name__)
+        for job, name in ((look, "a look at the open list"), (one_reminder.look, "a round of reminders")):
+            try:
+                job()
+            except Exception as problem:  # only the kind of problem, because its text could hold personal data
+                logging.error("%s failed: %s", name, type(problem).__name__)
         time.sleep(PAUSE)

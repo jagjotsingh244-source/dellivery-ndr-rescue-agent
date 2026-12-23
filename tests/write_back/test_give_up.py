@@ -34,3 +34,14 @@ def test_a_later_stop_does_not_hide_a_failed_booking(tms, jobs):
     tms.down = False
     right_order.do("c1", [jobs["stop"]])
     assert waiting_for_a_person() == {"c1": "no_answer"}
+
+
+def test_once_a_person_has_looked_it_is_off_the_list_until_it_fails_again(tms, jobs):
+    from app.write_back.give_up import checked
+    tms.down = True
+    right_order.do("c1", [jobs["morning"]])
+    with open_file() as db:
+        checked(db, "c1")
+    assert waiting_for_a_person() == {}
+    right_order.do("c1", [jobs["morning"]])
+    assert waiting_for_a_person() == {"c1": "no_answer"}

@@ -17,6 +17,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from app.channels import test_door
+from app.conversation import hand_over, one_reminder
 from app.foundation import india_clock
 from app.timeline.one_file import open_file
 from app.understand import ask_ai
@@ -125,11 +126,40 @@ def play_all(journeys, real_ai=None):
             todays = [i for i, j in enumerate(journeys) if j.now == now]
             for i, found in zip(todays, pool.map(lambda i: _play(journeys[i], f"DLV{i}", tms, turn), todays)):
                 problems[i] = found
+            for i, found in _wait_for_the_reminder(journeys, todays, now).items():
+                problems[i] = problems[i] + found
             with open_file() as db:
                 spent += db.execute("SELECT TOTAL(rupees) FROM ai_calls").fetchone()[0]
         server.shutdown()
         server.server_close()
     return Played(problems, spent)
+
+
+def _wait_for_the_reminder(journeys, todays, now):
+    """Moves the clock while nobody writes. A chat without a reply gets one reminder, and then a person has to look.
+    A chat that has ended gets nothing."""
+    ids, problems = {}, defaultdict(list)
+    with open_file() as db:
+        for row in db.execute("SELECT id, awb FROM cases"):
+            ids[int(row["awb"].removeprefix("DLV"))] = row["id"]
+
+    def after(hours):
+        with patch.object(india_clock, "now", lambda: now + timedelta(hours=hours)):
+            one_reminder.look()
+        with open_file() as db:
+            said = Counter(row["case_id"] for row in db.execute("SELECT case_id FROM messages WHERE who = 'agent'"))
+            return said, hand_over.waiting(db)
+    before, one, two, next_day = (after(hours) for hours in (0, 1, 2, 24))
+    for i in (i for i in todays if i in ids):
+        said, end = [step[0][ids[i]] for step in (before, one, two, next_day)], journeys[i].end
+        if not journeys[i].turns:
+            if said != [1, 2, 2, 2]:
+                problems[i].append(f"messages after 0, 1, 2 and 24 hours: {said}, not one reminder")
+            if ids[i] in one[1] or two[1].get(ids[i]) != hand_over.NO_REPLY:
+                problems[i].append("the desk did not get it one hour after the reminder")
+        elif (end.stopped or end.returned) and len(set(said)) > 1:
+            problems[i].append("it got a reminder after the end")
+    return problems
 
 
 def _pretend(turn, now):
@@ -152,8 +182,6 @@ def _play(journey, awb, tms, turn):
     except Exception as problem:  # one broken chat must not stop the rest. Only its kind: the text could hold an address
         return [f"it broke: {type(problem).__name__}"]
     problems = _compare(journey, tms.shipments[awb], [b[1:] for b in tms.bookings if b[0] == awb])
-    if not journey.turns:
-        problems.append("the reminder isn't built yet, so it could not be checked")  # see conversation.one_reminder
     if journey.end.stopped:
         return problems + ["it still replied after the STOP"] * replied[-1]
     return problems + [f"message {n} got no reply" for n, yes in enumerate(replied, 1) if not yes]

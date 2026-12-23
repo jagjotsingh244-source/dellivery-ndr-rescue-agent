@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, StringConstraints
 
 from app.channels import one_at_a_time
+from app.conversation.read_back import for_customer
 from app.timeline.one_file import open_file
 
 PAGE = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
@@ -30,7 +31,10 @@ def page(case_id: str):
 def messages(case_id: str):
     _check(case_id)
     with open_file() as db:
-        return [dict(m) for m in db.execute("SELECT who, text, at FROM messages WHERE case_id = ? ORDER BY id", [case_id])]
+        saved = [dict(m) for m in db.execute("SELECT who, text, at FROM messages WHERE case_id = ? ORDER BY id", [case_id])]
+    if saved and saved[-1]["who"] == "agent":  # it may be the question about their new address, which we save covered
+        saved[-1]["text"] = for_customer(case_id, saved[-1]["text"])
+    return saved
 
 
 @router.post("/c/{case_id}/messages")

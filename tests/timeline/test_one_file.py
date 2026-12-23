@@ -67,3 +67,19 @@ def test_a_file_from_before_step_4_gets_the_new_column_and_keeps_its_chats(tmp_p
             return tuple(db.execute("SELECT stage, offer_day, started_at, question, wish_day FROM cases").fetchone())
     with ThreadPoolExecutor(8) as pool:  # many visitors at once, right after the release
         assert set(pool.map(look, range(20))) == {("offered", "2026-12-24", "now", None, None)}
+
+
+def test_a_file_from_before_the_change_of_mind_keeps_its_bookings_and_gets_the_new_columns(tmp_path):
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE cases (id TEXT PRIMARY KEY, awb TEXT NOT NULL, brand TEXT NOT NULL, reason TEXT NOT NULL, "
+                   "language TEXT NOT NULL, stage TEXT NOT NULL, opened_at TEXT NOT NULL, offer_day TEXT, offer_slot TEXT, "
+                   "ndr_id TEXT, failed_at TEXT, started_at TEXT, question TEXT, wish_day TEXT, wish_slot TEXT)")
+        db.executemany("INSERT INTO cases VALUES (?, 'DLV1', 'Plum', 'COD_NOT_READY', 'en', ?, 'now', '2026-12-24', 'morning', "
+                       "'N1', 'then', 'now', 'slot', NULL, NULL)", [("c1", "booked"), ("c2", "offered")])
+    db.close()
+    for _ in range(2):  # opening it again changes nothing
+        with open_file(path) as db:
+            assert [tuple(row) for row in db.execute("SELECT stage, booked_day, booked_slot, reminded_at, with_person, needs_person "
+                                                     "FROM cases ORDER BY id")] == [
+                ("booked", "2026-12-24", "morning", None, None, None), ("offered", None, None, None, None, None)]

@@ -65,7 +65,55 @@ SENTENCES = {
         "hi": "क्या हम पार्सल विक्रेता को लौटा दें? पक्का करने के लिए हाँ लिखें।",
         "ta": "பார்சலை விற்பனையாளருக்குத் திருப்பி அனுப்பலாமா? உறுதி செய்ய ஆம் என்று அனுப்புங்கள்."},
 
+    # A new address, one missing part at a time. "[address]" stays covered in our records. read_back.py shows the
+    # customer the real words.
+    "ask_house": {
+        "en": "Please send your house number and street.",
+        "hinglish": "Please apna house number aur street bhejein.",
+        "hi": "कृपया अपना मकान नंबर और सड़क का नाम भेजें।",
+        "ta": "உங்கள் வீட்டு எண்ணையும் தெருவின் பெயரையும் அனுப்புங்கள்."},
+    "ask_landmark": {
+        "en": "Please send a landmark near your house.",
+        "hinglish": "Please apne ghar ke paas ka koi landmark bhejein.",
+        "hi": "कृपया अपने घर के पास का कोई लैंडमार्क भेजें।",
+        "ta": "உங்கள் வீட்டுக்கு அருகில் உள்ள ஒரு லேண்ட்மார்க்கை அனுப்புங்கள்."},
+    "ask_pincode": {
+        "en": "Please send your 6-digit pincode.",
+        "hinglish": "Please apna 6 digit ka pincode bhejein.",
+        "hi": "कृपया अपना 6 अंकों का पिनकोड भेजें।",
+        "ta": "உங்கள் 6 இலக்கப் பின்கோடை அனுப்புங்கள்."},
+    "ask_right_address": {
+        "en": "Please send the right house number, landmark or pincode.",
+        "hinglish": "Please sahi house number, landmark ya pincode bhejein.",
+        "hi": "कृपया सही मकान नंबर, लैंडमार्क या पिनकोड भेजें।",
+        "ta": "சரியான வீட்டு எண், லேண்ட்மார்க் அல்லது பின்கோடை அனுப்புங்கள்."},
+    "ask_confirm_address": {
+        "en": "Is this your new address: [address]? Reply yes to confirm.",
+        "hinglish": "Kya yeh aapka naya address hai: [address]? Confirm karne ke liye haan likhein.",
+        "hi": "क्या यह आपका नया पता है: [address]? पक्का करने के लिए हाँ लिखें।",
+        "ta": "இது உங்கள் புதிய முகவரியா: [address]? உறுதி செய்ய ஆம் என்று அனுப்புங்கள்."},
+    "ask_pincode_or_return": {
+        "en": "Would you like to try another pincode, or shall we send the parcel back?",
+        "hinglish": "Kya aap koi doosra pincode dena chahenge, ya hum parcel wapas bhej dein?",
+        "hi": "क्या आप कोई दूसरा पिनकोड देना चाहेंगे, या हम पार्सल लौटा दें?",
+        "ta": "வேறு பின்கோடு தருகிறீர்களா, அல்லது பார்சலைத் திருப்பி அனுப்பலாமா?"},
+
     # What we say before a question.
+    "reminder": {
+        "en": "Hi again! We're still waiting for your answer about your {brand} order.",
+        "hinglish": "Namaste! Aapke {brand} order ke baare mein humein abhi bhi aapke jawab ka intezaar hai.",
+        "hi": "नमस्ते! आपके {brand} ऑर्डर के बारे में हमें अब भी आपके जवाब का इंतज़ार है।",
+        "ta": "வணக்கம்! உங்கள் {brand} ஆர்டர் பற்றிய உங்கள் பதிலுக்காக இன்னும் காத்திருக்கிறோம்."},
+    "address_lost": {
+        "en": "Sorry, we need your new address once more.",
+        "hinglish": "Maaf kijiye, aapka naya address humein ek baar phir chahiye.",
+        "hi": "माफ़ कीजिए, आपका नया पता हमें एक बार फिर चाहिए।",
+        "ta": "மன்னிக்கவும், உங்கள் புதிய முகவரி எங்களுக்கு மீண்டும் ஒருமுறை தேவை."},
+    "pincode_unchecked": {
+        "en": "Sorry, we couldn't check that pincode just now.",
+        "hinglish": "Maaf kijiye, hum abhi woh pincode check nahi kar paaye.",
+        "hi": "माफ़ कीजिए, हम अभी वह पिनकोड जाँच नहीं पाए।",
+        "ta": "மன்னிக்கவும், அந்தப் பின்கோடை இப்போது சரிபார்க்க முடியவில்லை."},
     "thanks": {"en": "Thank you.", "hinglish": "Shukriya.", "hi": "धन्यवाद।", "ta": "நன்றி."},
     "thanks_friendly": {"en": "Great, thanks!", "hinglish": "Badhiya, shukriya!", "hi": "बढ़िया, धन्यवाद!", "ta": "அருமை, நன்றி!"},
     "not_understood": {
@@ -121,6 +169,11 @@ SENTENCES = {
         "ta": "மன்னிக்கவும், அந்த நேரம் இப்போது இல்லை."},
 
     # How it ended.
+    "address_saved": {
+        "en": "Thank you, your new address is saved.",
+        "hinglish": "Shukriya, aapka naya address save ho gaya hai.",
+        "hi": "धन्यवाद, आपका नया पता सेव हो गया है।",
+        "ta": "நன்றி, உங்கள் புதிய முகவரி சேமிக்கப்பட்டது."},
     "booked": {
         "en": "Done! Your delivery is booked for {when}.",
         "hinglish": "Ho gaya! Aapki delivery {when} ke liye book ho gayi hai.",
@@ -169,15 +222,15 @@ SENTENCES = {
         "hi": "माफ़ कीजिए, कूरियर उस समय नहीं आ सकता। हमने अपनी टीम को दूसरा समय देखने के लिए कहा है।",
         "ta": "மன்னிக்கவும், அந்த நேரத்தில் கூரியர் வர முடியாது. வேறு நேரம் பார்க்க எங்கள் குழுவிடம் சொல்லியுள்ளோம்."},
     "pincode_not_served": {
-        "en": "Sorry, we don't deliver to that pincode. Please check it and send it again.",
-        "hinglish": "Maaf kijiye, hum us pincode par delivery nahi karte. Please check karke dobara bhejein.",
-        "hi": "माफ़ कीजिए, हम उस पिनकोड पर डिलीवरी नहीं करते। कृपया जाँचकर दोबारा भेजें।",
-        "ta": "மன்னிக்கவும், அந்தப் பின்கோடுக்கு நாங்கள் டெலிவரி செய்வதில்லை. சரிபார்த்து மீண்டும் அனுப்புங்கள்."},
+        "en": "Sorry, we can't deliver to that pincode. We need one that we can deliver to.",
+        "hinglish": "Maaf kijiye, hum us pincode par delivery nahi kar sakte. Humein aisa pincode chahiye jahan hum delivery karte hain.",
+        "hi": "माफ़ कीजिए, हम उस पिनकोड पर डिलीवरी नहीं कर सकते। हमें ऐसा पिनकोड चाहिए जहाँ हम डिलीवरी करते हैं।",
+        "ta": "மன்னிக்கவும், அந்தப் பின்கோடுக்கு எங்களால் டெலிவரி செய்ய முடியாது. நாங்கள் டெலிவரி செய்யும் பின்கோடு தேவை."},
     "pincode_wrong": {
-        "en": "Sorry, that pincode doesn't look right. Please send the 6-digit pincode.",
-        "hinglish": "Maaf kijiye, woh pincode sahi nahi lag raha. Please 6 digit ka pincode bhejein.",
-        "hi": "माफ़ कीजिए, वह पिनकोड सही नहीं लग रहा। कृपया 6 अंकों का पिनकोड भेजें।",
-        "ta": "மன்னிக்கவும், அந்தப் பின்கோடு சரியாகத் தெரியவில்லை. 6 இலக்கப் பின்கோடை அனுப்புங்கள்."},
+        "en": "Sorry, that pincode doesn't look right.",
+        "hinglish": "Maaf kijiye, woh pincode sahi nahi lag raha.",
+        "hi": "माफ़ कीजिए, वह पिनकोड सही नहीं लग रहा।",
+        "ta": "மன்னிக்கவும், அந்தப் பின்கோடு சரியாகத் தெரியவில்லை."},
     "address_incomplete": {
         "en": "Sorry, that address is not complete. Please send the house number, a landmark and the pincode.",
         "hinglish": "Maaf kijiye, address adhoora hai. Please house number, landmark aur pincode bhejein.",

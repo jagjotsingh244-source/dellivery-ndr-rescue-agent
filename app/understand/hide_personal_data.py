@@ -7,13 +7,31 @@ Words like "tomorrow" and "evening" always stay, because the AI needs them. So d
 """
 import re
 
-from app.understand.read_address import plain, read
+from app.understand.read_address import PINCODE, plain, read
 
 STAYS = frozenset("""today tomorrow day after morning afternoon noon evening tonight night monday tuesday wednesday thursday friday
     saturday sunday aaj kal parso parson subah dopahar shaam sham raat not no nahi yes haan cancel return stop bus pay online
     आज कल परसों सुबह दोपहर शाम रात नहीं हाँ இன்று நாளை மறுநாள் காலை மதியம் மாலை இரவு இல்லை ஆம்""".split())
 ADDRESS_WORDS = frozenset("""road rd street st apts nagar colony apartment apartments society sector gali marg chowk lane tower towers
     residency vihar enclave layout niwas bhavan bhawan रोड गली नगर कॉलोनी सेक्टर मार्ग चौक சாலை தெரு நகர் காலனி""".split())
+# When we have just asked for a house or a landmark, or whether the address is right, any other word could be a part of the answer. These never are. So
+# "City Bank" gets covered, but the AI can still read "please don't message me".
+EVERYDAY = STAYS | set("""a an the i me my we us you your he she it they this that is are was am be do does did don dont didn didnt isn t s
+    can could will won would should please pls want need have has give send sent come came call message messages msg sms yeah yep sure fine good great perfect done confirm confirmed exactly all it's its text contact
+    write tell ask say said leave alone enough disturb bother spam unsubscribe remove block quit end never any more anymore again
+    why what when where who how which wrong right correct same change new old address landmark house pincode parcel order ordered
+    delivery deliver package money cash refund discount offer sorry thanks thank ok okay hi hello sir madam and or but if so then to
+    of in on at for from with already still just only now later time idiot idiots stupid useless service bad angry
+    mujhe mera meri mere hum humein aap tum ye yeh wo woh hai hain ho hoon tha thi mat na karo kar karna karen kijiye bhejo bhejna
+    bhej do dena lo lena chahiye nahin band bandh pareshan aana aao aa jao kya kyu kyun kaun kab kahan kaise ka ki ke ko se mein par
+    bhi aur ya phir ab abhi bas bahut galat sahi theek thik ha haanji ji bilkul pata ghar paisa paise wapas mangwaya
+    मुझे मेरा मेरी मेरे हम आप तुम यह ये वो वह है हैं हो हूँ था थी मत ना न करो कर करना करें कीजिए भेजो भेजना भेजें भेज दो देना दे
+    चाहिए बंद परेशान मैसेज संदेश क्या क्यों कौन कब कहाँ कैसे का की के को से में पर भी और या अब अभी बस बहुत गलत सही ठीक जी बिल्कुल पता घर पार्सल
+    ऑर्डर पैसा पैसे वापस स्टॉप रोको
+    எனக்கு என் நான் நீங்கள் இது அது வேண்டாம் வேண்டும் அனுப்பாதீர்கள் அனுப்பாதே அனுப்புங்கள் மெசேஜ் செய்தி நிறுத்து நிறுத்துங்கள்
+    ஏன் என்ன எப்போது எங்கே யார் எப்படி தவறு சரி சரிதான் ஆமாம் sari aama முகவரி பார்சல் ஆர்டர் பணம் மீண்டும் இனி போதும் தொந்தரவு""".split())
+BARE_ANSWERS = {"house", "landmark", "right_address", "confirm_address"}  # after these questions
+WITH_A_PINCODE = {"address", "pincode", "pincode_or_return"}  # after these, only when there is also a pincode in it
 TOO_COMMON = ADDRESS_WORDS | set("main flat house door near the and old new first cross phase block floor plot shop room".split())
 DIGIT_WORDS = """zero oh one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen
     eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety double triple
@@ -31,13 +49,16 @@ SAYS_A_NAME = re.compile(rf"(?:\bname is|\bnaam|नाम|பெயர்)\s+({L
                          r"|M(?:r|rs|s)\.?|brother|sister|husband|wife|neighbou?r)\s+([A-Z][a-z]+)")
 
 
-def hide(text, failed):
+def hide(text, failed, question=None):
     """The message with private parts covered. `failed` is the failed delivery from the TMS. If it's None, we can't
-    check for the customer's own name and address, so only the words that always stay are left."""
+    check for the customer's own name and address, so only the words that always stay are left. `question` is the one
+    that is open."""
     text = plain(text)
     if failed is None:
         return _one_cover(WORD.sub(lambda m: m[0] if m[0].lower() in STAYS else "[hidden]", text))
     names, address = _names(text, failed), _address(text, failed)
+    if question in BARE_ANSWERS or (question in WITH_A_PINCODE and PINCODE.search(plain(text))):
+        address.update(word for word in _words(text) if word not in EVERYDAY)
     text = EMAIL_OR_UPI.sub("[number]", text)
     text = NUMBER_IN_WORDS.sub(lambda m: "[number]" if re.search(r"[^\W\d]", m[0]) else m[0], text)
     text = DIGITS.sub(_cover_digits, text)

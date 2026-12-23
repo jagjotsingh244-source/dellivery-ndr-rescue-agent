@@ -5,6 +5,7 @@ memory, never in the file. After a restart the memory is empty, and we ask the T
 """
 import time
 
+from app.foundation import india_clock
 from app.foundation.keys_and_switches import read_settings
 from app.timeline.one_file import open_file
 from app.tms_client.right_key import TmsSaidNo, key_for
@@ -18,9 +19,15 @@ def remember(case_id, failed):
     _known[case_id] = failed
 
 
-def mask(case_id, text):
+def mask(case_id, text, question=None):
     """The safe text, for our records and for the AI. If we can't get the details, only safe words stay."""
-    return hide(text, _known[case_id] if case_id in _known else _ask_the_tms(case_id))
+    return hide(text, _known[case_id] if case_id in _known else _ask_the_tms(case_id), question)
+
+
+def save(db, case_id, who, text):
+    """The only way a message gets into our records. `text` is already covered."""
+    db.execute("INSERT INTO messages (case_id, who, text, at) VALUES (?, ?, ?, ?)",
+               [case_id, who, text, india_clock.now().isoformat(timespec="seconds")])
 
 
 def _ask_the_tms(case_id):

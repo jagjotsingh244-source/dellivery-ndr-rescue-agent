@@ -142,7 +142,7 @@ def test_an_unknown_chat_is_refused(chat):
         stages.reply("nobody", "yes", None)
 
 
-@pytest.mark.parametrize("reason", ["ADDRESS_ISSUE", "COD_NOT_READY", "CUSTOMER_REFUSED"])
+@pytest.mark.parametrize("reason", ["COD_NOT_READY", "CUSTOMER_REFUSED"])
 def test_a_yes_to_another_question_never_books_a_slot(chat_about, reason):
     """"Would you like to pay online?" "Yes." That is not a yes to tomorrow morning."""
     first, booked, say = chat_about(reason)
@@ -153,12 +153,18 @@ def test_a_yes_to_another_question_never_books_a_slot(chat_about, reason):
     assert "is booked for" in say("yes", "yes") and booked == [*fixed, ("c1", TOMORROW)]
 
 
-@pytest.mark.parametrize("reason, wants", [("ADDRESS_ISSUE", "no"), ("ADDRESS_ISSUE", "new_address"), ("COD_NOT_READY", "no"),
+@pytest.mark.parametrize("reason, wants", [("ADDRESS_ISSUE", "no"), ("ADDRESS_ISSUE", "new_slot"), ("COD_NOT_READY", "no"),
                                            ("COD_NOT_READY", "prepaid"), ("CUSTOMER_REFUSED", "still_wants"),
                                            ("CUSTOMER_REFUSED", "new_slot")])
 def test_other_answers_that_settle_the_question_also_go_on_to_the_slot(chat_about, reason, wants):
     _, booked, say = chat_about(reason)
     assert "Shall we come" in say("...", wants) and not any(isinstance(job, Booking) for _, job in booked)
+
+
+@pytest.mark.parametrize("wants", ["yes", "new_address"])
+def test_an_address_that_is_wrong_is_fixed_before_we_talk_about_a_slot(chat_about, wants):
+    _, booked, say = chat_about("ADDRESS_ISSUE")
+    assert say("yes, it is wrong", wants) == "Please send your house number and street." and booked == []
 
 
 def test_an_unclear_answer_repeats_the_question_that_is_open(chat_about):

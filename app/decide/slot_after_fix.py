@@ -11,8 +11,7 @@ def step(question, wants, prepaid):
         if prepaid:
             return Step(ask="slot", lead="already_prepaid")
         return Step(do="prepaid") if question == "pay_online" else Step(ask="pay_online")
-    if question == "address" and wants & {"yes", "no", "new_address", "new_slot"}:
-        # TO CONNECT: decide.pincode_first checks and saves the new address here. Until then we don't say it is saved.
+    if question == "address" and wants & {"no", "new_slot"}:  # nothing is wrong with it. A new one is up to pincode_first
         return Step(ask="slot", lead="thanks")
     return None
 

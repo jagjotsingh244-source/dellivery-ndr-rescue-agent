@@ -44,7 +44,7 @@ model {
       '''
     }
     pincode_first = mechanic "Pincode check first" {
-      #step4 #explained
+      #step4 #explained #built
       summary "Asks the TMS if the area is served before saving an address, and works out the city."
       description '''
         **What does it do?**

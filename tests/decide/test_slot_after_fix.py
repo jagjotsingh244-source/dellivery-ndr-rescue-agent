@@ -20,8 +20,8 @@ def test_it_is_never_switched_twice():
     assert step("pay_online", {"yes"}, True) == step("slot", {"prepaid"}, True) == Step(ask="slot", lead="already_prepaid")
 
 
-def test_after_the_address_question_comes_the_slot():
-    assert step("address", {"new_address"}, False).ask == step("address", {"no"}, False).ask == "slot"
+def test_when_nothing_is_wrong_with_the_address_comes_the_slot():
+    assert step("address", {"new_slot"}, False).ask == step("address", {"no"}, False).ask == "slot"
     assert step("address", {"unclear"}, False) is None and step("slot", {"yes"}, False) is None
 
 

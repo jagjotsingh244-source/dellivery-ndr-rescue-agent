@@ -91,3 +91,24 @@ def test_bus_stop_stays_whole_so_the_ai_cannot_mistake_it_for_stop():
     """With only "Bus" covered, the AI saw "landmark [address] Stop" and read it as STOP."""
     assert hide("landmark Bus Stop", {"customer": {}, "address": {}}) == "landmark Bus Stop"
     assert hide("bus stop karo ye messages", {"customer": {}, "address": {}}) == "bus stop karo ye messages"
+
+
+@pytest.mark.parametrize("question, text, safe", [
+    ("landmark", "City Bank", "[address]"), ("landmark", "it is the Old Mill", "it is the old [address]"),
+    ("house", "Green Villa, 2nd lane", "[address]"), ("right_address", "Lotus Hall, not City Bank", "[address], not [address]")])
+def test_a_bare_answer_to_our_question_about_the_address_is_hidden(question, text, safe):
+    assert hide(text, RIYA, question).lower() == safe
+    assert "[address]" not in hide("Lotus Hall, not City Bank", RIYA, "slot")  # nobody asked, so it could be anything
+
+
+def test_an_address_without_a_house_number_is_hidden_when_we_asked_for_an_address():
+    assert hide("Lotus Villa, Baner, 411045", RIYA, "address") == "[address], [number]"
+    assert hide("who won the match?", RIYA, "address") == "who won the match?"
+
+
+@pytest.mark.parametrize("text", [
+    "please don't message me again", "leave me alone", "mujhe message mat bhejo", "stop", "I don't want it, cancel the order",
+    "मुझे मैसेज मत भेजो", "எனக்கு மெசேஜ் அனுப்பாதீர்கள்"])
+def test_a_stop_in_other_words_stays_readable_even_then(text):
+    """Covered words would look like an address, and we would write to somebody who told us not to."""
+    assert hide(text, RIYA, "landmark") == text
