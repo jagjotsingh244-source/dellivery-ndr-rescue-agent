@@ -43,7 +43,8 @@ day: the delivery day they ask for, from the calendar. "kal" and "parso" can als
 away is not the day they ask for. Empty if they name none, or one that is not in the calendar.
 slot: morning, afternoon (from 12) or evening (from 4 PM, also "after office" and night). Empty if they name none."""
 # A message that is only this is a yes to our question. We read it ourselves, so it also works when Google is busy.
-YES = {"yes", "yes please", "haan", "haan ji", "हाँ", "हाँ जी", "हां", "हां जी", "aama", "aamaa", "ஆம்", "ஆமா"}
+YES = {"yes", "yes please", "haan", "haan ji", "हाँ", "हाँ जी", "हां", "हां जी", "aama", "aamaa", "aam",
+       "aamaam", "amaam", "ஆம்", "ஆமா", "ஆமாம்"}
 FORM = {"type": "OBJECT", "required": ["wants", "day", "slot"], "properties": {
     "wants": {"type": "ARRAY", "minItems": 1, "items": {"type": "STRING", "enum": list(get_args(Want))}},
     "day": {"type": "STRING", "nullable": True, "description": "YYYY-MM-DD"},

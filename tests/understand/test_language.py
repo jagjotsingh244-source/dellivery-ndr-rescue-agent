@@ -31,6 +31,16 @@ def test_a_short_word_everyone_uses_does_not_switch(text, before):
     assert spot(text, before) == before
 
 
+@pytest.mark.parametrize("text", ["yes please do", "yes do it", "ok do that", "please do", "do that please", "Hi!"])
+def test_the_english_do_is_not_the_hindi_do(text):
+    assert spot(text, "en") == "en"
+
+
+def test_the_hindi_do_still_counts_next_to_another_hindi_word():
+    assert spot("bhej do", "en") == spot("return kar do", "en") == "hinglish"
+    assert spot("do", "hinglish") == "hinglish"
+
+
 def test_we_follow_the_customer_each_time_they_switch():
     language = "en"
     seen = []

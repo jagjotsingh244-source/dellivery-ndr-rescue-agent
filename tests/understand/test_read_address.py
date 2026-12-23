@@ -84,6 +84,8 @@ WHOLE = Found(house="Flat 12, Rose Apartments", landmark="City Mall", pincode="4
     ("Hill School nu sonnen la, adhukku aprm Tuesday morning ku than parcel varanum.", "Hill School"),
     ("Hill School है, और पार्सल कल सुबह भेजिए", "Hill School"),
     ("Hill School, please deliver on Friday evening", "Hill School"),
+    ("Landmark toh pehle hi bataya tha, Hill School hai.", "Hill School"),
+    ("I told you the landmark already, it is Hill School", "Hill School"),
 ])
 def test_what_they_say_about_the_parcel_is_not_part_of_the_landmark(text, landmark):
     assert read(text, Found(house="Flat 12", pincode="400013"), asked="landmark").landmark == landmark
@@ -96,6 +98,10 @@ def test_what_they_say_about_the_parcel_is_not_part_of_the_landmark(text, landma
     "Flat 12, Rose Apartments, லேண்ட்மார்க் City Mall, 400013",
     "Flat 12, Rose Apartments, City Mall, 400013",  # nobody writes "landmark", but a mall is one
     "Flat 12, Rose Apartments, near City Mall, 400013, come friday evening",
+    "Flat 12, Rose Apartments, paas mein City Mall hai, aur pincode hai 400013.",
+    "Flat 12, Rose Apartments, पास में City Mall है, और पिनकोड है 400013।",
+    "Flat 12, Rose Apartments, tomorrow by 5 is fine, near City Mall, 400013",
+    "Flat 12, Rose Apartments, evening at 6 please, near City Mall, 400013",
 ])
 def test_a_full_address_without_the_words_around_it(text):
     assert read(text) == WHOLE
@@ -104,6 +110,11 @@ def test_a_full_address_without_the_words_around_it(text):
 @pytest.mark.parametrize("text", ["i already gave it its B-204, Lake Road", "मेरा मकान नंबर और सड़क का नाम B-204, Lake Road है"])
 def test_the_words_before_the_house_number_are_left_out(text):
     assert read(text, asked="house").house == "B-204, Lake Road"
+
+
+@pytest.mark.parametrize("name", ["Bata Showroom", "Bola Temple", "Paas Wali Dukaan"])
+def test_a_landmark_that_sounds_like_told_you_stays(name):
+    assert read(f"Flat 12, Rose Apartments, near {name}, 400013").landmark == name
 
 
 def test_a_whole_new_address_replaces_the_old_one():

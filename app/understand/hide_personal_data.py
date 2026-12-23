@@ -29,7 +29,7 @@ EVERYDAY = STAYS | set("""a an the i me my we us you your he she it they this th
     चाहिए बंद परेशान मैसेज संदेश क्या क्यों कौन कब कहाँ कैसे का की के को से में पर भी और या अब अभी बस बहुत गलत सही ठीक जी बिल्कुल पता घर पार्सल
     ऑर्डर पैसा पैसे वापस स्टॉप रोको
     எனக்கு என் நான் நீங்கள் இது அது வேண்டாம் வேண்டும் அனுப்பாதீர்கள் அனுப்பாதே அனுப்புங்கள் மெசேஜ் செய்தி நிறுத்து நிறுத்துங்கள்
-    ஏன் என்ன எப்போது எங்கே யார் எப்படி தவறு சரி சரிதான் ஆமாம் sari aama முகவரி பார்சல் ஆர்டர் பணம் மீண்டும் இனி போதும் தொந்தரவு
+    ஏன் என்ன எப்போது எங்கே யார் எப்படி தவறு சரி சரிதான் ஆமாம் sari aama aam aamaam amaam முகவரி பார்சல் ஆர்டர் பணம் மீண்டும் இனி போதும் தொந்தரவு
     somvar somwar somvaar mangalvar mangalwar mangalvaar budhvar budhwar budhvaar guruvar guruwar guruvaar shukravar shukrawar shukravaar
     shanivar shaniwar shanivaar ravivar raviwar ravivaar itvar itwar itvaar yahi yehi pakka aaiye aaiyega bhejiye
     सोमवार मंगलवार बुधवार गुरुवार शुक्रवार शनिवार रविवार इतवार यही भेजिए भेजिये आइए आइये आना आओ

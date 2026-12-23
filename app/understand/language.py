@@ -20,6 +20,7 @@ ENGLISH = frozenset("""the is are was were am i my me you your it this that and 
     will would can could please come deliver delivery bring send give sorry tomorrow today evening morning afternoon day after before at on in
     for from of to with never ordered order cancel return wrong correct missing address when where what who why how have had get pay instead
     now later again back home there here""".split())
+ENGLISH_TOO = {"do", "hi", "main"}  # "yes please do" is English, "bhej do" is not. So these need another Hindi word
 SAYS_NOTHING = frozenset("i no to do at on in is am me order return cancel address delivery sorry".split())  # in every language
 
 
@@ -32,6 +33,8 @@ def spot(text, before):
     words = re.findall(r"[a-z']+", text.lower().replace("’", "'"))
     found = {"hinglish": sum(w in HINGLISH for w in words), "ta": sum(w in TAMIL for w in words),
              "en": sum(w in ENGLISH for w in words)}
+    if all(w in ENGLISH_TOO for w in words if w in HINGLISH):
+        found["hinglish"] = 0
     best = max(found, key=lambda language: (found[language], language != "en"))  # Hinglish borrows many English words
     if not found[best] or (best == "en" and all(w in SAYS_NOTHING for w in words if w in ENGLISH)):
         return before

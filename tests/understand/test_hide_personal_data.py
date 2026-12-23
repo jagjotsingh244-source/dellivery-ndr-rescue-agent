@@ -134,3 +134,8 @@ def test_a_yes_or_a_no_to_the_address_and_the_day_stay_readable(text):
 @pytest.mark.parametrize("text", ["Budhwar Peth", "12 Shukrawar Peth, Sharma Bhavan", "बुधवार पेठ"])
 def test_an_area_named_after_a_day_is_still_an_address(text):
     assert not re.search("budh|shuk|peth|sharma|बुध|पेठ", hide(text, RIYA, "house").lower())
+
+
+@pytest.mark.parametrize("text", ["aam", "aamaam", "amaam", "ஆமாம்"])
+def test_every_tamil_yes_stays_readable_while_an_address_is_open(text):
+    assert hide(text, RIYA, "confirm_address") == text

@@ -23,7 +23,7 @@ def missing(found):
 
 # Numbers that are not an address: phone numbers and money.
 NOISE = re.compile(r"(?:\+?91[ -]?)?(?<!\d)[6-9]\d{4}[ -]?\d{5}(?!\d)|(?:₹|\brs\.?|\binr)\s*\d[\d,]*|\d[\d,]*\s*(?:rupees|rs\b)", re.I)
-PINCODE = re.compile(r"(?P<word>pin ?code|\bpin|पिन ?कोड|पिन|பின் ?கோடு|பின்)?[\s:.-]*(?:is |no\.? )?"
+PINCODE = re.compile(r"(?P<word>pin ?code|\bpin|पिन ?कोड|पिन|பின் ?கோடு|பின்)?[\s:.-]*(?:is |hai |है |no\.? )?"
                      r"(?<![\w/-])(?P<number>\d{3} \d{3}|\d{5,7})(?![\w%])", re.I)
 SENTENCE_END = re.compile(r"\n|।|(?<=[^\s.]{3})(?<!\bopp)[.!?](?=\s|$)", re.I)  # not the dots in "H.No. 7" or "opp."
 
@@ -32,7 +32,7 @@ HOUSE = re.compile(r"(?:\b(?:flat|house|h\.? ?no|door|plot|room|shop|makan|ghar|
 # "C-4" or "12" alone could mean anything, so they count only next to a landmark or a pincode.
 ONLY_A_NUMBER = re.compile(r"(?:[A-Z]{1,2}[-/ ]?)?\d{1,4}[A-Z]?(?:[/-]\w+)*(?!\w)(?!\s*(?:am|pm|baje|bje|din|days?|min|%))")
 
-LANDMARK_AFTER = re.compile(r"(?:\b(?:landmark|near(?: to| by)?|opposite|opp|behind|beside|next to|in front of)\b|लैंडमार्क)"
+LANDMARK_AFTER = re.compile(r"(?:\b(?:landmark|near(?: to| by)?|opposite|opp|behind|beside|next to|in front of|(?<!ke )(?<!mere )pa+s me(?:in)?)\b|लैंडमार्क|(?<!के )(?<!मेरे )पास में)"
                             r"[\s:.-]*(?:is |the )*(?P<name>.+)|லேண்ட் ?மார்க்[\s:.-]+(?P<tamil>.+)", re.I)
 LANDMARK_BEFORE = re.compile(r"(?P<name>.+?)\s+(?:ke (?:paas|pas|saamne|samne|peeche)\b|के (?:पास|सामने|पीछे)"
                              r"|அருகில்|எதிரில்|பின்னால்)", re.I)
@@ -42,11 +42,12 @@ LANDMARK_WORD_LAST = re.compile(r"(?P<name>.+?)\s*(?:\bis (?:the|my|a)\b|தா�
 A_PLACE = re.compile(r"(?:temple|mandir|masjid|church|gurudwara|school|college|bank|hospital|mall|petrol pump|post office|metro station"
                      r"|bus stop|medical store|water tank|मंदिर|मस्जिद|स्कूल|बैंक|अस्पताल|கோவில்|கோயில்|பள்ளி|வங்கி)$", re.I)
 # A piece with one of these is about the parcel or the time, not about the place.
-NOT_A_PLACE = re.compile(r"\b(?:parcel|deliver\w*|(?:today|tomorrow|morning|afternoon|evening|(?:mon|tues|wednes|thurs|fri|satur)day)(?= *$| (?:at|by|in|ku|only|morning|afternoon|evening)\\b)"
+NOT_A_PLACE = re.compile(r"\b(?:parcel|deliver\w*|(?:today|tomorrow|morning|afternoon|evening|(?:mon|tues|wednes|thurs|fri|satur)day)(?= *$| (?:at|by|in|ku|only|morning|afternoon|evening)\b)"
                          r"|(?:subah|dopahar|shaam) ?(?:ko|tak|$)|bhej\w*|naalaikku|innaikku|varanum|vaanga(?= *$)|anuppunga|sonnen|told you|already)\b"
                          r"|पार्सल|डिलीवरी|भेज|सुबह|दोपहर|शाम को|பார்சல்|டெலிவரி|காலை|மதிய|மாலை|கொடுங்க|வாங்க|சொன்னே", re.I)
 LAST_WORDS = re.compile(r"(?:\s+(?:hai|hain|aur|and|nu|la|sonnen|sonna|dhaan|only|please|है|हैं|और)|(?<=[a-z])\s*[\u0B80-\u0BFF]{1,5})+$", re.I)
 BEFORE_THE_NUMBER = re.compile(r".*\b(?:its|it's|it is|naam|नाम)\s+(?=(?:[A-Z]{1,2}[-/ ]?)?\d)", re.I)
+TOLD_YOU = re.compile(r"\b(?:told|already|pehle|bataya|batayi|(?:bola|kaha) (?:tha|na))\b|बताया|पहले|சொன்னே", re.I)  # "landmark toh pehle hi bataya tha"
 PEOPLE = re.compile(r"(?:^|\s)(?:aap|un|unke|us|is|kis|आप|उन|उस|इस|किस)$", re.I)  # "aap ke paas" means "do you have"
 
 
@@ -74,7 +75,7 @@ def read(text, so_far=Found(), asked=None):
     if asked == "house" and not house:
         house = other       # a house without a number, such as "Sharma Niwas, MG Road"
     if asked == "landmark" and not (landmark or house):
-        landmark = ", ".join(other) or None
+        landmark = re.sub(r"^(?:it is|it's|its) ", "", ", ".join(other), flags=re.I) or None
     good = [n for n in numbers if len(n) == 6 and n[0] != "0"]
     if not (good or house or landmark or said_pincode or asked == "pincode"):
         numbers = []        # a 5-digit number alone could be anything
@@ -102,6 +103,8 @@ def _landmark(piece):
     """(the landmark, what is left of the piece)"""
     after, before = LANDMARK_AFTER.search(piece), LANDMARK_WORD_LAST.match(piece) or LANDMARK_BEFORE.search(piece)
     name = after and LAST_WORDS.sub("", " " + (after["name"] or after["tamil"])).strip(" -:.")
+    if name and TOLD_YOU.search(name):
+        return None, piece[:after.start()].strip(" -:.")
     if name:
         return name, piece[:after.start()].strip(" -:.")
     if before and not PEOPLE.search(before["name"]):
