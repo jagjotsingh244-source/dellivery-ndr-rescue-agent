@@ -2,8 +2,25 @@
 model {
   extend rescue.understand {
     stop_check = mechanic "STOP check" {
-      #step3
+      #step3 #explained #built
       summary "Runs first. Only a message that is exactly 'stop', in any of the four languages, counts here. The AI reads the rest."
+      description '''
+        **What does it do?**
+
+        In code, we just stop sending the user messages when it detects just a single stop word in any of the languages. Everything else will go to AI in order to understand the meaning.
+
+        **Why this way?**
+
+        A single STOP can be handled without the AI. If we look for the word anywhere in the message, "landmark bus stop" will also act as a stop.
+
+        **How can it fail?**
+
+        "Mujhe message mat bhejo" can't be handled here. It needs AI in order to understand it. If AI is down, it will send to the desk so a human can review it.
+
+        **What does it need and give?**
+
+        It needs the customer's message. We need to save that somewhere: do not send messages to this customer.
+      '''
     }
     read_address = mechanic "Read the address ourselves" {
       #step3
