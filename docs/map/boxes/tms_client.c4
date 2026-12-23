@@ -27,8 +27,25 @@ model {
       '''
     }
     speed_limit = mechanic "30 calls a minute" {
-      #step2
+      #step2 #explained #built
       summary "One shared limit per key. Live chats go before background reading."
+      description '''
+        **What does it do?**
+
+        A live customer goes first. The background check comes after the live customers.
+
+        **Why this way?**
+
+        A live customer should get more priority because they are sitting with the chat open on their phone. The background check can be done later.
+
+        **How can it fail?**
+
+        If we make too many calls, we can only try again after a minute, when we get permission to call more.
+
+        **What does it need and give?**
+
+        It needs to know if a call is for a live customer or a background check. It gives permission to call.
+      '''
     }
     retry = mechanic "Try again, slower each time" {
       #step2

@@ -17,10 +17,18 @@ FAILED = {"awb": "DLV1", "brand": "Plum", "reason_code": "CUSTOMER_NOT_REACHABLE
           "address": {"line1": "1 Test Road", "city": "Mumbai", "pincode": "400013"}}
 
 
+@pytest.fixture(autouse=True)
+def fresh(monkeypatch):
+    """No calls counted yet, so tests don't slow each other down."""
+    from app.tms_client import speed_limit
+    speed_limit._sent.clear()
+
+
 @pytest.fixture
 def pretend_tms(monkeypatch):
-    """Like the real one, a ticket it already knows gets the old answer back. `down` makes it fail."""
-    state = SimpleNamespace(bookings=[], keys=set(), down=False)
+    """Like the real one, a ticket it already knows gets the old answer back. `down` makes it fail.
+    `errors` and `lost` do it only that many times: an error, or the work done but no answer."""
+    state = SimpleNamespace(bookings=[], keys=set(), down=False, errors=0, lost=0)
     answers = {}
 
     class Tms(BaseHTTPRequestHandler):
@@ -28,7 +36,8 @@ def pretend_tms(monkeypatch):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or "{}")
             state.keys.add(self.headers["Authorization"])
             status, answer = 200, {"data": [FAILED] if "awb=DLV1" in self.path else []}
-            if state.down:
+            if state.down or state.errors:
+                state.errors = max(state.errors - 1, 0)
                 status, answer = 500, {"error": "down"}
             elif self.path.endswith("/sandbox/ndr"):
                 answer = FAILED
@@ -38,6 +47,10 @@ def pretend_tms(monkeypatch):
                     state.bookings.append((body["date"], body["slot"]))
                     answers[ticket] = {"awb": "DLV1", "next_attempt": body}
                 answer = answers[ticket]
+            if state.lost and status == 200:
+                state.lost -= 1
+                self.close_connection = True
+                return
             self.send_response(status)
             self.end_headers()
             self.wfile.write(json.dumps(answer).encode())
