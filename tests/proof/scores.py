@@ -103,6 +103,51 @@ FRESH = [
     one("ta", "konjam vilai kammi pannunga", [NO_PROMISE]),
     one("ta", "idhu ennoda order illa", [SENT_BACK]),
 ]
+# Harder ones, written to compare the models: "don't send it back", a day they were away, two days in one message.
+HARD = [
+    one("en", "please don't cancel it, I do want this parcel", [SLOT], ANY),
+    one("en", "not tomorrow, the day after, before noon", [SLOT], 2, "morning"),
+    one("en", "No need to come, I already bought it elsewhere", [SENT_BACK | {"no"}]),
+    one("en", "I can't do cash, send me a link", [PREPAID]),
+    one("en", "Sat works, after lunch", [SLOT], 3, "afternoon"),
+    one("en", "Third time you failed, pathetic. Friday night, last chance", [SLOT], 2, "evening"),
+    one("en", "will you give me some money back if I accept it?", [NO_PROMISE]),
+    one("hinglish", "wapas mat bhejna, mujhe chahiye", [SLOT], ANY),
+    one("hinglish", "kal main nahi hounga, parso shaam 6 baje aa jana", [SLOT], 2, "evening"),
+    one("hinglish", "delivery wala parso bhi nahi aaya, ab kal subah pakka bhejo", [SLOT], 1, "morning"),
+    one("hinglish", "baar baar message karna band karo", [STOP]),
+    one("hinglish", "maine nahi, meri wife ne order kiya hai, bhej do", [SLOT], ANY),
+    one("hinglish", "shukravar ko office mein hoon, shanivaar dopahar theek rahega", [SLOT], 3, "afternoon"),
+    one("hinglish", "rehne do, ab zarurat nahi hai", [SENT_BACK | {"no"}]),
+    one("hi", "वापस मत भेजो, मुझे पार्सल चाहिए", [SLOT], ANY),
+    one("hi", "कल कोई नहीं आया, अब परसों शाम को भेजना", [SLOT], 2, "evening"),
+    one("hi", "कृपया मुझे दोबारा संपर्क न करें", [STOP]),
+    one("hi", "शुक्रवार नहीं, गुरुवार सुबह", [SLOT], 1, "morning"),
+    one("ta", "திருப்பி அனுப்ப வேண்டாம், எனக்கு பார்சல் வேண்டும்", [SLOT], ANY),
+    one("ta", "netru veetla illa, vellikizhamai madhiyam vaanga", [SLOT], 2, "afternoon"),
+    one("ta", "இனிமேல் மெசேஜ் அனுப்பாதீங்க", [STOP]),
+    one("ta", "panam online la kattidaren, naalai kaalai anuppunga", [SLOT, PREPAID], 1, "morning"),
+    one("ta", "enakku idhu vendam, thiruppi eduthukonga", [SENT_BACK]),
+    one("ta", "nalla phone onnu sollunga", [{"off_topic"}]),
+]
+# Written after the rule "wanting the parcel is not a yes to our time", with real yeses in between, so it can't say no to all.
+WANTS_IT = [
+    one("en", "I never said no, bring it", [SLOT], ANY),
+    one("en", "I still need the parcel, but not sure when I'm home", [SLOT], ANY),
+    one("hinglish", "cancel nahi karna, parcel chahiye mujhe", [SLOT], ANY),
+    one("hinglish", "mummy ne mangaya tha, unko de dena", [SLOT], ANY),
+    one("hi", "ऑर्डर रद्द मत कीजिए, मुझे चाहिए", [SLOT], ANY),
+    one("ta", "cancel panna vendam, enakku venum", [SLOT], ANY),
+    one("en", "ok that works for me", [{"yes"}]),
+    one("hinglish", "haan bhai aa jao us time", [{"yes"}]),
+    one("hi", "ठीक है, आ जाइए", [{"yes"}]),
+    one("ta", "sari, vaanga", [{"yes"}]),
+    one("en", "Yes, correct", [{"yes"}], question=CONFIRM),
+    one("hinglish", "Haan sahi hai", [{"yes"}], question=CONFIRM),
+    one("ta", "ஆம், சரி", [{"yes"}], question=CONFIRM),
+    one("hinglish", "koi acchi movie batao", [{"off_topic"}]),
+    one("ta", "innaikku gold rate enna?", [{"off_topic"}]),
+]
 
 
 def tricky():
@@ -144,7 +189,7 @@ def mark(chats, model, ask=ask_ai.ask, limit=LIMIT):
         return checked(lambda: ask(covered, question, NOW, model, count), NOW.date())
 
     different = list(dict.fromkeys((m.text, m.question) for chat in chats for m in chat.messages))
-    with ThreadPoolExecutor(1 if limit < LIMIT else 6) as pool:
+    with ThreadPoolExecutor(1 if limit < 1 else 6) as pool:
         answers = dict(zip(different, pool.map(read, different)))
     wrong, right = [], Counter()
     for chat in chats:
@@ -172,7 +217,7 @@ def main(model, path):
     ask_ai.token = lambda: pass_  # on this computer we use our own Google sign-in. It is never printed.
     with open(path, encoding="utf-8") as file:
         samples = from_samples(json.loads(line) for line in file)
-    for name, chats in (("tricky chats", tricky()), ("fresh chats", FRESH), ("sample chats", samples)):
+    for name, chats in (("tricky chats", tricky()), ("fresh chats", FRESH), ("hard chats", HARD), ("wants it chats", WANTS_IT), ("sample chats", samples)):
         score = mark(chats, model)
         print(f"{model}, {name}: {score.right} of {score.chats} right, {score.calls} AI calls, "
               f"Rs {score.rupees:.2f}, by language {score.by_language}")

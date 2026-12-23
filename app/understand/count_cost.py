@@ -7,6 +7,7 @@ from app.foundation import india_clock
 # Google's list price in dollars for a million tokens (about 750,000 English words): what we send, what it writes.
 PRICES = {"gemini-3.1-flash-lite": (0.25, 1.50),
           "gemini-3.5-flash-lite": (0.30, 2.50),
+          "gemini-3.5-flash": (1.50, 9.00),
           "gemini-3.8-flash": (1.50, 7.50)}  # half of this until 31 Dec 2026
 RUPEES_PER_DOLLAR = 100  # rounded up on purpose, so we never count too little
 
