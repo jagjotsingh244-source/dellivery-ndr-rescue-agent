@@ -226,6 +226,29 @@ SMALL_TALK = [
     one("hinglish", "roz roz ye sms bhejna bandh karo", [STOP]),
     one("en", "don't send the boy at night, come saturday morning", [SLOT], 3, "morning"),
 ]
+# Questions about our rules. Asking for a rule must never turn into a job, such as a return or a new address.
+RULES = [
+    one("en", "which days do you guys work?", [{"our_rules"}]),
+    one("en", "what are your delivery timings?", [{"our_rules", "what_time"}]),
+    one("en", "how many days in advance can I book?", [{"our_rules"}]),
+    one("en", "what is your delivery policy?", [{"our_rules"}]),
+    one("en", "do you come on saturdays as well?", [{"our_rules", "new_slot"}, {"our_rules", "new_slot"}], ANY),
+    one("en", "can I reschedule again if something comes up?", [{"change_later"}]),
+    one("en", "will I have to pay extra for the second attempt?", [{"ask_brand"}]),
+    one("en", "how many more times will you attempt?", [{"ask_brand"}]),
+    one("en", "if I send it back, how long does the refund take?", [{"ask_brand", "discount"}], question="Do you still want the parcel?"),
+    one("en", "can I exchange it for a bigger size?", [{"ask_brand"}], question="Do you still want the parcel?"),
+    one("en", "give me my refund right now", [{"discount"}]),
+    one("hinglish", "aap log kaun kaun se din delivery karte ho?", [{"our_rules"}]),
+    one("hinglish", "baad mein time change ho sakta hai kya?", [{"change_later"}]),
+    one("hinglish", "dobara aane ka alag se paisa lagega?", [{"ask_brand"}]),
+    one("hinglish", "paisa kitne din mein wapas aata hai?", [{"ask_brand"}], question="Shall we send the parcel back to the seller?"),
+    one("hi", "आप लोग किन दिनों में डिलीवरी करते हैं?", [{"our_rules"}]),
+    one("hi", "क्या दोबारा डिलीवरी के लिए अलग से पैसे लगेंगे?", [{"ask_brand"}]),
+    one("ta", "எந்தெந்த நாட்களில் டெலிவரி பண்ணுவீங்க?", [{"our_rules"}]),
+    one("ta", "apram time maatha mudiyuma?", [{"change_later"}]),
+    one("ta", "marupadiyum vandha extra kaasu kudukanuma?", [{"ask_brand"}]),
+]
 # Written before that rule went in, and never used for tuning. Both sides, so somebody who wants the parcel isn't silenced.
 AND_STOP_NEW = [
     one("en", "Friday evening is good. After that, leave my number alone.", [SLOT, STOP], 2, "evening"),
@@ -343,7 +366,7 @@ def main(model, path):
     ask_ai.token = lambda: pass_  # on this computer we use our own Google sign-in. It is never printed.
     with open(path, encoding="utf-8") as file:
         samples = from_samples(json.loads(line) for line in file)
-    for name, chats in (("tricky chats", tricky()), ("fresh chats", FRESH), ("hard chats", HARD), ("wants it chats", WANTS_IT), ("new box chats", NEW_BOX), ("stop or not", STOP_OR_NOT), ("and stop", AND_STOP), ("and stop, new", AND_STOP_NEW), ("small talk", SMALL_TALK), ("who is this", WHO_IS_THIS), ("sample chats", samples)):
+    for name, chats in (("tricky chats", tricky()), ("fresh chats", FRESH), ("hard chats", HARD), ("wants it chats", WANTS_IT), ("new box chats", NEW_BOX), ("stop or not", STOP_OR_NOT), ("and stop", AND_STOP), ("and stop, new", AND_STOP_NEW), ("small talk", SMALL_TALK), ("rules", RULES), ("who is this", WHO_IS_THIS), ("sample chats", samples)):
         score = mark(chats, model)
         print(f"{model}, {name}: {score.right} of {score.chats} right, {score.calls} AI calls, "
               f"Rs {score.rupees:.2f}, by language {score.by_language}")

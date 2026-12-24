@@ -20,9 +20,9 @@ def test_every_sentence_exists_in_all_four_languages_with_the_same_blanks(name):
     assert len({frozenset(blanks(text)) for text in SENTENCES[name].values()}) == 1
 
 
-def test_only_the_brand_the_time_and_the_payment_link_can_be_filled_in():
+def test_only_the_brand_the_times_and_the_payment_link_can_be_filled_in():
     """So a name, a phone number or an address can never get into a reply by accident."""
-    assert set().union(*(blanks(text) for texts in SENTENCES.values() for text in texts.values())) == {"brand", "when", "link"}
+    assert set().union(*(blanks(text) for texts in SENTENCES.values() for text in texts.values())) == {"brand", "when", "days", "link"}
 
 
 def test_every_language_has_words_for_each_day_and_slot():

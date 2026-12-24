@@ -6,7 +6,7 @@ A new address is private: our records say "[address]", and only the customer's o
 """
 from datetime import date
 
-from app.conversation.suggest_answer import in_words, offered, suggest, why_not_theirs
+from app.conversation.suggest_answer import free_days, in_words, offered, suggest, why_not_theirs
 from app.decide import allowed_actions, pincode_first, returns
 from app.decide.replies import FOR_TIME, say
 from app.foundation import india_clock
@@ -29,6 +29,7 @@ def find(db, case_id):
 
 def words(case, name, **blanks):
     """A ready-made sentence in the customer's language and the brand's tone."""
+    blanks = {"brand": case["brand"], "days": free_days(india_clock.now(), case["language"]), **blanks}
     return say(name, case["language"], for_brand(case["brand"]).tone, **blanks)
 
 

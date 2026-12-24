@@ -112,7 +112,11 @@ def _decide(db, case, facts, seen, draft):
     """(what to do in the TMS or None, what we say first, the question). What we do is always what we last asked."""
     now, question = india_clock.now(), question_of(case)
     if case["stage"] == "returned":  # the TMS would still say OK to a booking, so this comes before everything else
-        return None, no_promises.answer(facts.wants, case["language"])[0], words(case, "already_returned")
+        money = no_promises.answer(facts.wants, case["language"])[0] or ("ask_brand" in facts.wants and words(case, "ask_brand"))
+        return None, money or "", words(case, "already_returned")
+    if "yes" in facts.wants:  # "ok yes, I'll ask them" right after our answer is a yes, and we don't say it twice
+        told = {name for name in ("our_rules", "ask_brand") if name in facts.wants and _just_told(db, case, name)}
+        facts = facts.model_copy(update={"wants": tuple(want for want in facts.wants if want not in told)})
     prepaid, asks_the_hour, special = already_prepaid(db, case["id"]), "what_time" in facts.wants, "special_wish" in facts.wants
     again = seen and question == "slot" and two_requests.repeats(case, facts)
     yes = seen and question == "slot" and agreed(case, facts) and all(
@@ -166,6 +170,8 @@ def _decide(db, case, facts, seen, draft):
         lead = "other_time"
     elif lead == "thanks" and next_.ask == "slot" and "new_slot" in facts.wants and not (facts.day or facts.slot):
         lead = "slot_too_far"  # another day, but they don't say which, or it's one that the AI could not place
+    if lead == "slot_too_far" and "our_rules" in remarks:  # the rules say it already
+        lead = None
     if lead and not (begins_with_sorry and lead in ("thanks", "not_understood", "other_time")):
         sorry = f"{sorry} {words(case, lead)}".strip()
     if next_.ask == "pincode_or_return" and draft.problem:

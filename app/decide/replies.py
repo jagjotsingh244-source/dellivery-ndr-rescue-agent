@@ -1,7 +1,7 @@
 """Approved replies: every sentence the agent can say is in this table. The AI never writes to a customer.
 
-Code picks a sentence by its name and the customer's language. Only the brand, the delivery time and the
-TMS's own payment link are filled in, so a private detail or a promise can't slip in. A new sentence is added here, in all four languages.
+Code picks a sentence by its name and the customer's language. Only the brand, the delivery time, the free
+days and the TMS's own payment link are filled in, so a private detail or a promise can't slip in. A new sentence is added here, in all four languages.
 A name that ends in "_friendly" is the same sentence for a brand with a friendly tone.
 """
 SENTENCES = {
@@ -168,6 +168,26 @@ SENTENCES = {
                     "ta": "நாங்கள் அனுப்பும் லிங்க் மூலம் ஆன்லைனில் பணம் செலுத்தலாம்."},
     "cannot_promise": {"en": "Sorry, we can't promise that.", "hinglish": "Maaf kijiye, hum iska vaada nahi kar sakte.",
                        "hi": "माफ़ कीजिए, हम इसका वादा नहीं कर सकते।", "ta": "மன்னிக்கவும், அதை எங்களால் உறுதியளிக்க முடியாது."},
+    # The only rules we know. For any other one, such as a refund date, the customer has to ask the brand: we never guess.
+    "our_rules": {
+        "en": "We deliver Monday to Saturday, in the morning, afternoon or evening, within the next 3 days. "
+              "You can change the time later, just write to us here.",
+        "hinglish": "Hum Monday se Saturday tak, subah, dopahar ya shaam ko, agle 3 din ke andar delivery karte hain. "
+                    "Aap time baad mein badal sakte hain, bas yahin likh dein.",
+        "hi": "हम सोमवार से शनिवार तक, सुबह, दोपहर या शाम को, अगले 3 दिनों के अंदर डिलीवरी करते हैं। "
+              "आप समय बाद में बदल सकते हैं, बस यहीं लिख दें।",
+        "ta": "திங்கள் முதல் சனி வரை, காலை, மதியம் அல்லது மாலையில், அடுத்த 3 நாட்களுக்குள் டெலிவரி செய்கிறோம். "
+              "நேரத்தைப் பிறகு மாற்றலாம், இங்கேயே எழுதுங்கள்."},
+    "change_later": {
+        "en": "Yes, you can change the time later, just write to us here.",
+        "hinglish": "Haan, aap time baad mein badal sakte hain, bas yahin likh dein.",
+        "hi": "हाँ, आप समय बाद में बदल सकते हैं, बस यहीं लिख दें।",
+        "ta": "ஆம், நேரத்தைப் பிறகு மாற்றலாம், இங்கேயே எழுதுங்கள்."},
+    "ask_brand": {
+        "en": "Sorry, we don't know that. Please ask {brand}.",
+        "hinglish": "Maaf kijiye, yeh humein nahi pata. Please {brand} se poochhein.",
+        "hi": "माफ़ कीजिए, यह हमें नहीं पता। कृपया {brand} से पूछें।",
+        "ta": "மன்னிக்கவும், அது எங்களுக்குத் தெரியாது. {brand} நிறுவனத்திடம் கேளுங்கள்."},
     "keep_address": {
         "en": "Thank you, we'll keep your address as it is.",
         "hinglish": "Shukriya, hum aapka address waisa hi rakhenge.",
@@ -200,15 +220,15 @@ SENTENCES = {
         "hi": "आप यहाँ ऑनलाइन भुगतान कर सकते हैं: {link}",
         "ta": "நீங்கள் இங்கே ஆன்லைனில் பணம் செலுத்தலாம்: {link}"},
     "slot_sunday": {
-        "en": "Sorry, we don't deliver on Sundays.",
-        "hinglish": "Maaf kijiye, hum Sunday ko delivery nahi karte.",
-        "hi": "माफ़ कीजिए, हम रविवार को डिलीवरी नहीं करते।",
-        "ta": "மன்னிக்கவும், ஞாயிற்றுக்கிழமைகளில் நாங்கள் டெலிவரி செய்வதில்லை."},
+        "en": "Sorry, we don't deliver on Sundays. We can come on {days}.",
+        "hinglish": "Maaf kijiye, hum Sunday ko delivery nahi karte. Hum {days} ko aa sakte hain.",
+        "hi": "माफ़ कीजिए, हम रविवार को डिलीवरी नहीं करते। हम {days} को आ सकते हैं।",
+        "ta": "மன்னிக்கவும், ஞாயிற்றுக்கிழமைகளில் நாங்கள் டெலிவரி செய்வதில்லை. {days} எங்களால் வர முடியும்."},
     "slot_too_far": {
-        "en": "Sorry, we can only come within the next 3 days.",
-        "hinglish": "Maaf kijiye, hum sirf agle 3 din mein aa sakte hain.",
-        "hi": "माफ़ कीजिए, हम केवल अगले 3 दिनों में आ सकते हैं।",
-        "ta": "மன்னிக்கவும், அடுத்த 3 நாட்களுக்குள் மட்டுமே எங்களால் வர முடியும்."},
+        "en": "Sorry, we can only come within the next 3 days: on {days}.",
+        "hinglish": "Maaf kijiye, hum sirf agle 3 din mein aa sakte hain: {days} ko.",
+        "hi": "माफ़ कीजिए, हम केवल अगले 3 दिनों में आ सकते हैं: {days} को।",
+        "ta": "மன்னிக்கவும், அடுத்த 3 நாட்களுக்குள் மட்டுமே எங்களால் வர முடியும்: {days}."},
     "slot_gone": {
         "en": "Sorry, that time is no longer available.",
         "hinglish": "Maaf kijiye, woh time ab available nahi hai.",
@@ -313,6 +333,7 @@ SLOTS = {"en": {"morning": "morning", "afternoon": "afternoon", "evening": "even
          "hinglish": {"morning": "subah", "afternoon": "dopahar", "evening": "shaam"},
          "hi": {"morning": "सुबह", "afternoon": "दोपहर", "evening": "शाम"},
          "ta": {"morning": "காலை", "afternoon": "மதியம்", "evening": "மாலை"}}
+OR = {"en": "or", "hinglish": "ya", "hi": "या", "ta": "அல்லது"}
 
 
 def say(name, language, tone="polite", **blanks):

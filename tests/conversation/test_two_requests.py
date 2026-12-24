@@ -93,7 +93,8 @@ def test_tomorrow_is_sunday_so_we_offer_monday(chat, monkeypatch):
     say, jobs = chat("CUSTOMER_NOT_REACHABLE")
     monkeypatch.setattr(india_clock, "now", lambda: datetime(2026, 12, 26, 10, tzinfo=INDIA))
     answer = say("come tomorrow evening", "new_slot", day=date(2026, 12, 27), slot="evening")
-    assert answer == "Sorry, we don't deliver on Sundays. Shall we come Monday evening? Reply yes to confirm, or tell us a better time."
+    assert answer == ("Sorry, we don't deliver on Sundays. We can come on Saturday, Monday or Tuesday. "
+                      "Shall we come Monday evening? Reply yes to confirm, or tell us a better time.")
     say("yes", "yes")
     assert jobs == [Booking(awb="DLV1", day=date(2026, 12, 28), slot="evening")]
 
@@ -182,7 +183,8 @@ def test_a_time_they_turned_down_is_not_offered_again(chat, wants, time, offer):
 def test_a_day_that_is_too_far_gets_the_reason_also_when_they_turn_ours_down(chat):
     say, _ = chat("CUSTOMER_NOT_REACHABLE")
     answer = say("not tomorrow, monday", "new_slot", day=date(2026, 12, 28), bad_day=THU)
-    assert answer.startswith("Sorry, we can only come within the next 3 days. Shall we come Saturday morning?")
+    assert answer.startswith("Sorry, we can only come within the next 3 days: on Wednesday, Thursday, Friday or Saturday. "
+                             "Shall we come Saturday morning?")
 
 
 def test_not_tomorrow_means_the_next_day_after_it(chat):
@@ -196,8 +198,8 @@ def test_not_tomorrow_means_the_next_day_after_it(chat):
     ("CUSTOMER_NOT_REACHABLE", "nobody called me!!", ("complaint",), "Sorry about that. Shall", "tomorrow, Thursday morning?"),
     ("CUSTOMER_NOT_REACHABLE", "I'll tell you later", ("not_sure",), "No problem, take your time. Shall", "tomorrow, Thursday morning?"),
     ("CUSTOMER_NOT_REACHABLE", "thanks", ("thanks",), "You're welcome. Shall", "tomorrow, Thursday morning?"),
-    ("FUTURE_DELIVERY_REQUESTED", "next week", ("far_day",), "Sorry, we can only come within the next 3 days. Shall", "Saturday morning?"),
-    ("CUSTOMER_NOT_REACHABLE", "can't it be after 2 Jan?", ("new_slot",), "Sorry, we can only come within the next 3 days. Shall", "Saturday morning?"),
+    ("FUTURE_DELIVERY_REQUESTED", "next week", ("far_day",), "Sorry, we can only come within the next 3 days: on Wednesday, Thursday, Friday or Saturday. Shall", "Saturday morning?"),
+    ("CUSTOMER_NOT_REACHABLE", "can't it be after 2 Jan?", ("new_slot",), "Sorry, we can only come within the next 3 days: on Wednesday, Thursday, Friday or Saturday. Shall", "Saturday morning?"),
     ("ADDRESS_ISSUE", "my address is right", ("address_ok",), "Thank you, we'll keep your address as it is. Shall", "tomorrow, Thursday morning?"),
     ("ADDRESS_ISSUE", "address is right, come another day", ("address_ok", "new_slot"), "Thank you, we'll keep your address", "Saturday morning?"),
     ("COD_NOT_READY", "no, cash only", ("no", "keep_cash"), "No problem, you can pay in cash. Shall", "tomorrow, Thursday morning?"),
@@ -216,7 +218,7 @@ def test_what_they_say_gets_an_answer_and_books_nothing(chat, reason, text, want
 @pytest.mark.parametrize("text, wants, starts, offer", [
     ("ok but when", ("yes", "what_time"), "We can't promise an exact hour. Morning means after 9 AM. Shall", "tomorrow, Thursday morning?"),
     ("ok I'll tell you later", ("yes", "not_sure"), "No problem, take your time. Shall", "tomorrow, Thursday morning?"),
-    ("yes, but next week", ("yes", "far_day"), "Sorry, we can only come within the next 3 days. Shall", "Saturday morning?"),
+    ("yes, but next week", ("yes", "far_day"), "Sorry, we can only come within the next 3 days: on Wednesday, Thursday, Friday or Saturday. Shall", "Saturday morning?"),
     ("yes, but leave it with the guard", ("yes", "special_wish"), "Sorry, we can't promise that. Shall", "tomorrow, Thursday morning?"),
     ("yes but not in the morning", ("yes",), "No problem. Shall", "tomorrow, Thursday afternoon?"),
 ])
@@ -311,3 +313,70 @@ def test_answering_their_question_is_not_going_in_circles(customer):
 def test_a_remark_never_hides_a_stop_or_an_insult(chat):
     say, jobs = chat("CUSTOMER_NOT_REACHABLE")
     assert say("nobody called, idiots", "complaint", "abuse").startswith("We're sorry for the trouble.")
+
+
+RULES = ("We deliver Monday to Saturday, in the morning, afternoon or evening, within the next 3 days. "
+         "You can change the time later, just write to us here.")
+LATER = "Yes, you can change the time later, just write to us here."
+ASK_PLUM = "Sorry, we don't know that. Please ask Plum."
+
+
+@pytest.mark.parametrize("reason, wants, starts", [
+    ("CUSTOMER_NOT_REACHABLE", ("our_rules",), f"{RULES} Shall we come tomorrow, Thursday morning?"),
+    ("CUSTOMER_NOT_REACHABLE", ("our_rules", "change_later"), f"{RULES} Shall we come tomorrow, Thursday morning?"),
+    ("CUSTOMER_NOT_REACHABLE", ("change_later",), f"{LATER} Shall we come tomorrow, Thursday morning?"),
+    ("CUSTOMER_NOT_REACHABLE", ("ask_brand",), f"{ASK_PLUM} Shall we come tomorrow, Thursday morning?"),
+    ("CUSTOMER_REFUSED", ("ask_brand",), f"{ASK_PLUM} Do you still want the parcel?"),
+    ("CUSTOMER_NOT_REACHABLE", ("ask_brand", "discount"), "Sorry, we can't promise a discount, a refund or free delivery. Shall"),
+    ("CUSTOMER_NOT_REACHABLE", ("yes", "our_rules"), f"{RULES} Shall we come tomorrow, Thursday morning?"),
+    ("CUSTOMER_NOT_REACHABLE", ("yes", "ask_brand"), f"{ASK_PLUM} Shall we come tomorrow, Thursday morning?"),
+    ("COD_NOT_READY", ("yes", "ask_brand"), f"{ASK_PLUM} Would you like to pay online instead of cash?"),
+])
+def test_a_question_about_the_rules_gets_an_answer_and_does_nothing(chat, reason, wants, starts):
+    say, jobs = chat(reason)
+    assert say("...", *wants).startswith(starts) and jobs == []
+
+
+def test_do_you_deliver_on_sunday_gets_the_reason_once(chat):
+    say, _ = chat("CUSTOMER_NOT_REACHABLE")
+    answer = say("why not sunday?", "our_rules", "new_slot", day=date(2026, 12, 27))
+    assert "Monday to Saturday" not in answer and "3 days" in answer  # on a Wednesday, Sunday is also too far away
+    assert say("do you come on saturday?", "our_rules", "new_slot", day=SAT) == \
+        f"{RULES} Shall we come Saturday morning? Reply yes to confirm, or tell us a better time."
+
+
+@pytest.mark.parametrize("wants, says", [(("our_rules", "new_slot"), "Monday to Saturday"), (("our_rules", "far_day"), "Sorry, we can only come")])
+def test_the_three_days_are_said_only_once(chat, wants, says):
+    say, _ = chat("CUSTOMER_NOT_REACHABLE")
+    answer = say("sunday or monday, which days do you deliver?", *wants)
+    assert says in answer and answer.count("3 days") == 1
+
+
+@pytest.mark.parametrize("wants", [("yes",), ("yes", "ask_brand")])
+def test_a_yes_right_after_we_answered_their_question_is_a_yes(chat, wants):
+    say, jobs = chat("CUSTOMER_NOT_REACHABLE")
+    say("ok, is there any charge?", "yes", "ask_brand")
+    assert say("ok yes", *wants) == "Done! Your delivery is booked for tomorrow, Thursday morning." and len(jobs) == 1
+
+
+def test_yes_and_can_i_change_it_later_books_and_answers(chat):
+    say, jobs = chat("CUSTOMER_NOT_REACHABLE")
+    assert say("yes. can I change it later?", "yes", "change_later") == \
+        f"Done! Your delivery is booked for tomorrow, Thursday morning. {LATER}"
+    assert say("and the day too?", "change_later") == f"{LATER} Your delivery is already booked for tomorrow, Thursday morning."
+    assert len(jobs) == 1
+
+
+def test_a_return_waits_until_their_question_about_the_money_is_answered(customer):
+    riya = customer("CUSTOMER_REFUSED")
+    riya.say("I don't want it", "return")
+    assert "Please ask " in riya.say("yes, when do I get my money?", "yes", "ask_brand") and riya.did == []
+    riya.say("yes", "yes")
+    assert riya.did == ["RTO_CONFIRMED"]
+    answer = riya.say("when do I get my money?", "ask_brand")
+    assert "Please ask " in answer and "already going back" in answer
+
+
+def test_a_question_about_the_rules_is_not_going_in_circles(customer):
+    riya = customer()
+    assert "asked a person" not in "".join(riya.say("which days?", want) for want in ("our_rules", "change_later", "our_rules"))

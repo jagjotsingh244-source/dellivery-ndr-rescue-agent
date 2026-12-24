@@ -80,7 +80,7 @@ def in_circles(db, case):
             if what == asked and answered:
                 times, answered = times + 1, False
         elif what.startswith("read as "):  # "what time?" is no circle: we answer it, and a person doesn't know more
-            answered = not set(what.removeprefix("read as ").split(", ")) <= {"yes", "what_time", "thanks"}
+            answered = not set(what.removeprefix("read as ").split(", ")) <= {"yes", "what_time", "thanks", "our_rules", "change_later"}
         elif what.endswith((GAVE_BACK, " is done")) or what == "case opened":
             break
     return times >= 3

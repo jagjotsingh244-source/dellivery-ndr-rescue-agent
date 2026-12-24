@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 
 from app.decide.dates_slots import STARTS, why_not
-from app.decide.replies import DAYS, SLOTS
+from app.decide.replies import DAYS, OR, SLOTS
 from app.foundation.handover_shapes import REMARKS, Booking
 
 
@@ -26,8 +26,9 @@ def agreed(case, facts):
     neither is naming our own time again: "come Friday night" could also mean that they think we didn't listen."""
     wants, offer = set(facts.wants) - REMARKS, (case["offer_day"], case["offer_slot"])
     named = (facts.day and facts.day.isoformat(), facts.slot)
+    waits = {"far_day", "not_sure", "our_rules", "ask_brand"} & set(facts.wants)  # we answer first, and ask again
     turned_down = offer[1] in facts.bad_slots or (facts.bad_day and facts.bad_day.isoformat() == offer[0])
-    if "yes" not in wants or {"far_day", "not_sure"} & set(facts.wants) or turned_down:
+    if "yes" not in wants or waits or turned_down:
         return False
     if wants == {"yes"}:
         return named[0] in (None, offer[0]) and named[1] in (None, offer[1])
@@ -57,6 +58,12 @@ def why_not_theirs(now, day, slot):
 def _allowed(now):
     days = [now.date() + timedelta(days=ahead) for ahead in range(4)]
     return [(day, slot) for day in days for slot in STARTS if why_not(day, slot, now) is None]
+
+
+def free_days(now, language):
+    """Every day we can still come, such as "Friday, Saturday or Monday", so they can see what there is to choose from."""
+    *first, last = [DAYS[language][day.weekday()] for day in sorted({day for day, _ in _allowed(now)})]
+    return f"{', '.join(first)} {OR[language]} {last}" if first else last
 
 
 def in_words(day, slot, now, language):

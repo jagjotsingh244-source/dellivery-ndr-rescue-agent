@@ -132,7 +132,7 @@ def riya(tmp_path, monkeypatch):
 
 def test_reading_a_message_adds_its_cost_to_the_chat(riya, monkeypatch):
     monkeypatch.setattr(ask_ai, "send", lambda *_: google('{"wants": ["yes"]}'))
-    facts, why = ask_ai.read(riya, "haan theek hai", "Shall we come?")
+    facts, why = ask_ai.read(riya, "shaam ko aana", "Shall we come?")
     assert facts.wants == ("yes",) and why == "read by the AI"
     with open_file() as db:
         assert chat_total(db, riya) == pytest.approx(rupees(MODEL, 700, 30))
@@ -142,7 +142,7 @@ def test_at_the_daily_limit_the_ai_is_not_asked(riya, monkeypatch):
     asked = []
     monkeypatch.setenv("AI_DAILY_RUPEES", "0")
     monkeypatch.setattr(ask_ai, "send", lambda *a: asked.append(a))
-    assert ask_ai.read(riya, "haan theek hai", "") == (None, "today's AI limit is reached") and asked == []
+    assert ask_ai.read(riya, "shaam ko aana", "") == (None, "today's AI limit is reached") and asked == []
 
 
 def test_when_the_ai_is_down_we_say_so_after_two_tries(riya, monkeypatch):
@@ -152,7 +152,7 @@ def test_when_the_ai_is_down_we_say_so_after_two_tries(riya, monkeypatch):
         asked.append(a)
         raise NotUsable("down")
     monkeypatch.setattr(ask_ai, "send", down)
-    assert ask_ai.read(riya, "haan theek hai", "") == (None, "the AI gave no usable answer") and len(asked) == 2
+    assert ask_ai.read(riya, "shaam ko aana", "") == (None, "the AI gave no usable answer") and len(asked) == 2
 
 
 def test_the_model_is_a_setting():
@@ -161,7 +161,8 @@ def test_the_model_is_a_setting():
     assert read_settings({**env, "AI_MODEL": "gemini-3.8-flash"}).ai_model == "gemini-3.8-flash"
 
 
-@pytest.mark.parametrize("text", ["yes", "Yes!", "haan", "Haan ji 👍", "हाँ", "हां जी।", "ஆம்", "ஆமாம்", "aama", "aam", "Aamaam.", "yes please"])
+@pytest.mark.parametrize("text", ["yes", "Yes!", "haan", "Haan ji 👍", "हाँ", "हां जी।", "ஆம்", "ஆமாம்", "aama", "aam", "Aamaam.", "yes please",
+                                  "Yes, ok", "haan, theek hai", "हाँ, ठीक है", "ஆம், சரி", "aama sari"])
 def test_a_plain_yes_needs_no_ai_so_it_also_works_when_google_is_busy(text, monkeypatch):
     monkeypatch.setattr(ask_ai, "send", lambda *_: pytest.fail("the AI must not be asked"))
     facts, how = ask_ai.read("case", text, "Shall we come tomorrow morning?")

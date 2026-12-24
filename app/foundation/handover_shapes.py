@@ -14,9 +14,10 @@ Slot = Literal["morning", "afternoon", "evening"]
 Want = Literal["yes", "no", "still_wants", "new_slot", "new_address", "prepaid", "return", "never_ordered",
                "stop", "discount", "abuse", "what_parcel", "off_topic", "unclear",
                "what_time", "complaint", "thanks", "not_sure", "far_day", "keep_cash", "address_ok",
-               "how_to_pay", "special_wish"]
+               "how_to_pay", "special_wish", "our_rules", "change_later", "ask_brand"]
 # These get a sentence back, but they are no request: they never change what we do in the TMS.
-REMARKS = {"what_time", "complaint", "thanks", "not_sure", "far_day", "keep_cash", "address_ok", "how_to_pay", "special_wish"}
+REMARKS = {"what_time", "complaint", "thanks", "not_sure", "far_day", "keep_cash", "address_ok", "how_to_pay", "special_wish",
+           "our_rules", "change_later", "ask_brand"}
 Language = Literal["en", "hinglish", "hi", "ta"]
 Reason = Literal["ADDRESS_ISSUE", "CUSTOMER_NOT_REACHABLE", "CUSTOMER_REFUSED",
                  "FUTURE_DELIVERY_REQUESTED", "COD_NOT_READY"]

@@ -7,7 +7,7 @@ from datetime import date
 
 from app.conversation import change_of_mind, stay_polite
 from app.conversation.read_back import wish_of
-from app.conversation.suggest_answer import agreed, another, last_day, offered
+from app.conversation.suggest_answer import agreed, another, last_day, offered, why_not_theirs
 from app.decide import allowed_actions, no_promises, pincode_first, returns, slot_after_fix
 from app.decide.dates_slots import why_not
 from app.decide.pincode_first import FIXING, Draft
@@ -31,6 +31,15 @@ def remarks(case, facts, question, draft, prepaid, now):
         names.append("pay_by_link")
     if "special_wish" in said:
         names.append("cannot_promise")
+    why_not_that_day = "far_day" in said or ("new_slot" in wants and why_not_theirs(now, day, facts.slot))
+    if "our_rules" in said and not why_not_that_day:  # the reason has the rule in it already
+        names.append("our_rules")
+    elif "change_later" in said:
+        names.append("change_later")
+    if "ask_brand" in said and "discount" not in wants:
+        names.append("ask_brand")
+    if said & {"our_rules", "ask_brand"}:  # "yes, but is there a charge?" is not a yes yet. We answer, and ask again
+        wants = wants - {"yes"}
     if "address_ok" in said and "new_address" not in wants and not draft.new:  # an address that our code found always wins
         if question == "confirm_address":
             wants = wants - {"no"} | {"yes"}
