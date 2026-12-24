@@ -210,7 +210,7 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 <summary>What's inside Ops console: 4 parts</summary>
 
 - **Live list:** Every case, with a search and filters. The ones that need a person come first. The results page shows the numbers.
-- **Chat and timeline:** The conversation next to every step the agent took, with take over and reply.
+- **Chat and timeline:** The conversation next to every step the agent took, with take over and reply. It also shows the customer's real name, number and address, straight from the TMS. They are never saved, logged or sent to the AI.
 - **New test shipment:** The front page. One button makes a fresh failed delivery in any language, and you see the chat next to what the agent does.
 - **Light up the path:** Shows which boxes a real case went through, on this map.
 

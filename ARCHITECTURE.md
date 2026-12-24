@@ -171,7 +171,7 @@ The TMS key is in a settings file that only the server's admin can read. There i
 
 - **It must run as one program.** The call counter, the "one message at a time" line and an address that isn't confirmed yet are in memory. A second copy would not know about them.
 - **After a restart** an address that was not confirmed yet has to be asked for again.
-- **The console has no login.** Anyone with the link can open it. It never shows a full phone number.
+- **The console has no login.** Anyone with the link can open it, and each delivery shows the customer's real name, number and address, because the desk team needs them. They come from the TMS when the page opens, and are never saved, logged or sent to the AI. A real rollout needs logins first.
 - **Ten cities.** The TMS wants a city with each address. We work it out from the pincode, for the ten cities in the client's data. Others go to the desk.
 - **Covering personal data isn't perfect.** Another person's name or address, with no usual hint word near it, can still get through.
 - **The voice call uses the browser's own speech tools,** which may send the sound to the browser's maker, also when somebody says a new address. The page says so before the call, and typing it in the chat is always possible. Where the phone can turn voice into text or read aloud by itself, we use that. Our own AI still never sees the address: our code covers it first, as in the chat.

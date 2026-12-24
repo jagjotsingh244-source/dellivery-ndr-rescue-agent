@@ -4,6 +4,7 @@ import json
 import pytest
 
 from app.ops_console import chat_and_timeline
+from app.timeline import mask_saved
 from app.timeline.one_file import open_file
 
 
@@ -87,3 +88,33 @@ def test_steps_of_an_earlier_case_of_the_same_parcel_are_not_mixed_in(customer, 
         number = db.execute("SELECT rowid FROM cases WHERE id = ?", [again.id]).fetchone()[0]
         assert [step["what"] for step in chat_and_timeline.show(db, number)["steps"]][0] == "case opened"
         assert not any(step["box"] == "write_back" for step in chat_and_timeline.show(db, number)["steps"])
+
+
+def test_the_desk_sees_the_real_name_number_and_address(desk, pretend_tms):
+    failed = pretend_tms.failures[-1]
+    failed["customer"].update(name="Riya Kapoor", phone="+91 98765 43210")
+    mask_saved._known.clear()  # as after a restart: the TMS is asked again
+    pretend_tms.shipments[failed["awb"]]["address"] = {"line1": "Flat 12, Rose Apartments", "landmark": "Temple Gate",
+                                                       "city": "Mumbai", "pincode": "400013"}  # changed after the failed delivery
+    assert desk("/customer") == (200, {"name": "Riya Kapoor", "phone": "+91 98765 43210",
+                                       "address": "Flat 12, Rose Apartments, Temple Gate, Mumbai 400013"})
+
+
+def test_the_real_details_are_never_saved_logged_or_part_of_the_chat(desk, pretend_tms, tmp_path, caplog, capfd):
+    caplog.set_level("DEBUG")
+    failed = pretend_tms.failures[-1]
+    failed["customer"].update(name="Riya Kapoor", phone="+91 98765 43210")
+    pretend_tms.shipments[failed["awb"]]["address"]["line1"] = "7 Sunflower Road"
+    mask_saved._known.clear()
+    desk.customer("I am Riya, call me on 98765 43210")
+    assert desk("/customer")[1]["name"] == "Riya Kapoor"
+    saved = "".join(file.read_bytes().decode(errors="ignore") for file in tmp_path.glob("records.db*"))
+    out, err = capfd.readouterr()
+    everything = saved + caplog.text + out + err + json.dumps(desk()[1])
+    assert not [word for word in ("Riya", "Kapoor", "98765", "43210", "Sunflower") if word in everything]
+
+
+def test_when_the_tms_is_down_the_desk_is_told_and_the_page_still_works(desk, pretend_tms, monkeypatch):
+    monkeypatch.setattr(chat_and_timeline, "WAIT", 0.3)
+    pretend_tms.down = True
+    assert desk("/customer")[0] == 503 and desk()[0] == 200

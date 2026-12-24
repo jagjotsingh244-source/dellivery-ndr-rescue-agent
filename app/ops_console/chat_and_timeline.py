@@ -3,10 +3,11 @@
 The steps show how we read a message, what we decided and what the TMS saved, so the desk can see where it went wrong.
 While a person has the chat, the agent is silent until they give it back. No timer brings it back earlier.
 """
+import time
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, StringConstraints
 
@@ -14,9 +15,13 @@ from app.channels.web_chat import Message
 from app.conversation import hand_over
 from app.foundation.brand_settings import ACTIONS, BRANDS, for_brand
 from app.ops_console.live_list import WHY, group, status
-from app.timeline import event_log, opt_out_list
+from app.foundation.keys_and_switches import read_settings
+from app.timeline import event_log, mask_saved, opt_out_list
 from app.timeline.one_file import open_file
+from app.tms_client.retry import call
+from app.tms_client.right_key import TmsSaidNo, key_for
 
+WAIT = 5  # seconds for the TMS. The rest of the page is there already.
 PAGE = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
 router = APIRouter(prefix="/desk/{number}")
 # A name, and not a phone number, because the timeline keeps it for good.
@@ -42,6 +47,25 @@ def answer(number: int):
     _case(number)
     with open_file() as db:
         return show(db, number)
+
+
+@router.get("/customer")
+def customer(number: int, response: Response):
+    """The real name, number and address, for people only. Straight from the TMS: never saved, logged or sent to the AI."""
+    response.headers["Cache-Control"] = "no-store"
+    case = _case(number)
+    failed = mask_saved.known(case["id"])
+    with open_file() as db:
+        key = key_for(db, case["id"], read_settings().tms_key)
+    try:
+        # Not live: opening a page may never use up the calls that a waiting customer needs.
+        now = call(key, "GET", "/v1/shipments/" + case["awb"], live=False, give_up_at=time.monotonic() + WAIT)["address"]
+    except (TmsSaidNo, OSError):
+        failed = None
+    if failed is None:
+        raise HTTPException(503, "The delivery system didn't answer. Open the page again in a minute.")
+    street = [now.get("line1"), now.get("landmark"), f"{now.get('city') or ''} {now.get('pincode') or ''}".strip()]
+    return {"name": failed["customer"].get("name"), "phone": failed["customer"].get("phone"), "address": ", ".join(filter(None, street))}
 
 
 @router.post("/take")
@@ -88,7 +112,7 @@ def settings(brand):
 
 def _case(number):
     with open_file() as db:
-        case = db.execute("SELECT id, with_person FROM cases WHERE rowid = ?", [number]).fetchone()
+        case = db.execute("SELECT id, awb, with_person FROM cases WHERE rowid = ?", [number]).fetchone()
     if case is None:
         raise HTTPException(404, "No such case.")
     return case

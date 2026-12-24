@@ -17,7 +17,8 @@ model {
   rescue.conversation.read_back -[fits]-> rescue.understand.hide_personal_data "our own read-back holds the address too, so hide it as well"
   rescue.write_back.save_first -[fits]-> rescue.timeline.mask_saved "the address waits here until it's sent, then it's wiped"
   rescue.write_back.save_first -[fits]-> rescue.tms_client.right_key "a test chat's key must survive a restart, but never be shown"
-  rescue.ops_console.chat_and_timeline -[fits]-> rescue.timeline.mask_saved "the desk never sees a full phone number"
+  rescue.ops_console.chat_and_timeline -[fits]-> rescue.timeline.mask_saved "saved chats stay covered, and the real details come fresh from the TMS"
+  rescue.ops_console.chat_and_timeline -[fits]-> rescue.tms_client.retry "asks for the customer's current address"
   rescue.proof.leak_test -[fits]-> rescue.understand.hide_personal_data "checks what the AI got"
   rescue.proof.leak_test -[fits]-> rescue.timeline.mask_saved "checks what was saved"
 

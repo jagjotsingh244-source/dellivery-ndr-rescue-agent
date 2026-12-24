@@ -1,4 +1,4 @@
-"""Chat and timeline + Mask before saving: the desk never sees a full phone number or address, whoever wrote it."""
+"""Chat and timeline + Mask before saving: a saved chat never shows a full phone number or address, whoever wrote it."""
 import json
 
 from app.conversation import hand_over

@@ -21,7 +21,12 @@ def remember(case_id, failed):
 
 def mask(case_id, text, question=None):
     """The safe text, for our records and for the AI. If we can't get the details, only safe words stay."""
-    return hide(text, _known[case_id] if case_id in _known else _ask_the_tms(case_id), question)
+    return hide(text, known(case_id), question)
+
+
+def known(case_id):
+    """The failed delivery with the customer's details, from memory or from the TMS. None if the TMS doesn't answer."""
+    return _known[case_id] if case_id in _known else _ask_the_tms(case_id)
 
 
 def save(db, case_id, who, text):

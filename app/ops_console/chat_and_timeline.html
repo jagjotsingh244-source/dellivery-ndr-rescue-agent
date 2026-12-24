@@ -34,7 +34,7 @@
   <nav aria-label="Pages"><a href="/">Try the agent</a><a href="/desk" aria-current="true">Team desk</a><a href="/results">Results</a></nav></header>
 <main class="wrap one">
   <div class="left"><div class="phone">
-    <header><span aria-hidden="true">D</span><div><b>The customer's chat</b><small>Addresses and numbers are hidden</small></div></header>
+    <header><span aria-hidden="true">D</span><div><b>The customer's chat</b><small>Our records hide addresses and numbers</small></div></header>
     <div class="talk" id="messages" tabindex="0" role="log" aria-label="Messages"></div>
     <form id="write" hidden><input id="text" aria-label="Your message" placeholder="Write to the customer" maxlength="1000" autocomplete="off" required><button>Send</button></form>
     <p id="hint"></p>
@@ -52,6 +52,9 @@
         <button class="button go" id="back" hidden>Give it back to the agent</button>
       </div>
     </section>
+    <section class="card"><h2 data-icon="person">The customer <small>From the delivery system</small></h2>
+      <dl class="settings" id="customer" hidden><dt>Name</dt><dd id="name"></dd><dt>Phone</dt><dd id="phone"></dd><dt>Address</dt><dd id="address"></dd></dl>
+      <p class="foot" id="about_customer" role="status">Asking the delivery system…</p></section>
     <section class="card"><h2 data-icon="check">What the agent did <small><a id="path" class="tag" data-icon="path">See its path</a></small></h2>
       <ol class="steps" id="steps" tabindex="0" aria-label="Steps"></ol></section>
     <section class="card"><h2 data-icon="sliders">Brand settings <small id="own"></small></h2>
@@ -88,6 +91,20 @@ async function load() {
   $("messages").scrollTop = $("messages").scrollHeight;
   showSteps($("steps"), c.steps);
   showSettings(c.settings, c.brand);
+  if (c.steps.length !== asked) { asked = c.steps.length; showCustomer(); }   // a new step can mean a new address
+}
+
+let asked = -1;
+async function showCustomer() {
+  let words = "Only people see this. The AI and our records never get it.";
+  try {
+    const r = await fetch(here + "/customer", { cache: "no-store" }), c = await r.json();
+    if (r.ok) {
+      for (const part of ["name", "phone", "address"]) $(part).textContent = c[part] || "Not known";
+      $("customer").hidden = false;
+    } else words = c.detail;
+  } catch { words = "The delivery system didn't answer. Open the page again in a minute."; }
+  $("about_customer").textContent = words;
 }
 
 const MAY = { new_slot: "Change the time", new_address: "Change the address", pay_online: "Take online payment", return: "Send it back" };
