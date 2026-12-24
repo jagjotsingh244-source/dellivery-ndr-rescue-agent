@@ -32,19 +32,28 @@ Each chat is played to the end through the same two endpoints a test script uses
 
 | Where | Rescued | AI cost | Per rescue |
 |---|---|---|---|
-| The 300 samples | 128 | ₹14.06 | **about 11 paise** |
-| Test parcels on the live link | 91, and growing | about ₹5.35 | **about 6 paise** |
+| The 300 samples | 128 | ₹23.10 | **about 18 paise** |
 
 - The cost counts every chat, also those that were not rescued.
 - 128 looks low, but most of the others were never meant to be rescued: they want a return, say STOP, or never reply. The 55 address chats end before a time is agreed.
+- It was 11 paise before 24 December. Now the AI also passes on what people say besides a request, so its instructions are longer.
 - This is only the AI's cost. The server and real WhatsApp messages are not in it.
-- Many samples use the same sentence. The test sends each different question to the AI once, so the run itself cost ₹4.82. The ₹14.06 is what 300 separate customers would cost.
+- Many samples use the same sentence. The test sends each different question to the AI once, so the run itself, with our own 31 chats, cost ₹7.84. The ₹23.10 is what 300 separate customers would cost.
 
 ## Our own harder chats: 31 of 31
 
 An earlier run on the same day got 28 of 29. The miss was "come tomorrow evening and then stop messaging me": it holds two wishes, and the agent heard only the delivery. We then changed the AI's rule for STOP, and added a check in our own code for people who only say "stop asking me that".
 
 We tried the new rule on 23 new messages that were never used for tuning, with real stops and lookalikes on both sides. All 23 were read right.
+
+## Only a clear yes books
+
+On 24 December we chatted with the agent the way real people type, and found what the scores had missed. "Come at Friday night", said twice, was booked without any yes. "What time exactly?" and "nobody called me!!" got no answer.
+
+- Now only a clear yes books. Naming a time, "ok but when?" and "ok, I'll tell you later" don't.
+- The agent answers what people say besides a request: the hour, a complaint, thanks, "next week", "cash only", "my address is right", "leave it with the guard".
+- It doesn't offer a time again that they have just turned down.
+- 27 new messages of this kind, never used for tuning: 27 of 27 read right.
 
 ## What this doesn't show
 
@@ -58,4 +67,4 @@ We tried the new rule on 23 new messages that were never used for tuning, with r
 .venv/bin/python -m tests.proof.full_journey path/to/sample_conversations.jsonl
 ```
 
-This one is free: a pretend AI knows the answers, so it only tests our own code. With `--real-ai` at the end it asks Google, needs a Google Cloud sign-in, and stops by itself at ₹10. The sample file is the client's, so it is not in this repo.
+This one is free: a pretend AI knows the answers, so it only tests our own code. With `--real-ai` at the end it asks Google, needs a Google Cloud sign-in, and stops by itself at ₹14. The sample file is the client's, so it is not in this repo.

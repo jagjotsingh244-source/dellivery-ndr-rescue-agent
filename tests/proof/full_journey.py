@@ -26,8 +26,8 @@ from tests.proof.fake_tms import FakeTms, serve
 from tests.proof.scores import ANY, MEANS, NOW
 
 SATURDAY = NOW + timedelta(days=3)  # tomorrow is Sunday
-LIMIT = 20  # rupees for one list of chats, as if every customer were a new one. The 300 samples come to about 13
-REALLY_PAID = 10  # rupees we really pay for one run. The same question is asked, and paid for, only once
+LIMIT = 30  # rupees for one list of chats, as if every customer were a new one. The 300 samples come to about 23
+REALLY_PAID = 14  # rupees we really pay for one run. The same question is asked, and paid for, only once
 TOGETHER = 12  # chats played at the same time
 
 # What the TMS should have at the end. slot: None, ANY, or (days ahead, slot). address: (house, landmark, pincode).

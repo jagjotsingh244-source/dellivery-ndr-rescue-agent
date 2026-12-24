@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 from app.decide.dates_slots import STARTS, why_not
 from app.decide.replies import DAYS, SLOTS
-from app.foundation.handover_shapes import Booking
+from app.foundation.handover_shapes import REMARKS, Booking
 
 
 def suggest(now, day=None, slot=None):
@@ -22,16 +22,28 @@ def offered(case):
 
 
 def agreed(case, facts):
-    """A yes to exactly the slot we offered. "Yes, but come on Friday" is not.
-    Naming our own day and slot is a yes too: "kal subah aayein?" "kal subah bhejo". Half of it is not enough."""
+    """A clear yes to exactly the slot we offered. "Yes, but come on Friday" is not, nor "ok, I'll tell you later", and
+    neither is naming our own time again: "come Friday night" could also mean that they think we didn't listen."""
+    wants, offer = set(facts.wants) - REMARKS, (case["offer_day"], case["offer_slot"])
     named = (facts.day and facts.day.isoformat(), facts.slot)
-    if named == (case["offer_day"], case["offer_slot"]):
-        return set(facts.wants) <= {"yes", "new_slot", "still_wants"}
-    return facts.wants == ("yes",) and named[0] in (None, case["offer_day"]) and named[1] in (None, case["offer_slot"])
+    turned_down = offer[1] in facts.bad_slots or (facts.bad_day and facts.bad_day.isoformat() == offer[0])
+    if "yes" not in wants or {"far_day", "not_sure"} & set(facts.wants) or turned_down:
+        return False
+    if wants == {"yes"}:
+        return named[0] in (None, offer[0]) and named[1] in (None, offer[1])
+    return named == offer and wants <= {"yes", "new_slot", "still_wants"}
 
 
 def last_day(now, but_not=None):
     return max(day for day, _ in _allowed(now) if day != but_not)
+
+
+def another(now, near, bad_day=None, bad_slots=()):
+    """The allowed (day, slot) nearest to `near` without what doesn't suit them. A later day comes before an earlier one."""
+    order = list(STARTS)
+    free = [(day, slot) for day, slot in _allowed(now) if day != bad_day and slot not in bad_slots]
+    return min(free, default=near, key=lambda option: (option[0] < near[0], abs((option[0] - near[0]).days),
+                                                      abs(order.index(option[1]) - order.index(near[1] or "morning"))))
 
 
 def why_not_theirs(now, day, slot):
@@ -48,6 +60,8 @@ def _allowed(now):
 
 
 def in_words(day, slot, now, language):
-    """The day and slot as the customer would say it: "tomorrow morning", "kal subah"."""
-    name = {0: "today", 1: "tomorrow"}.get((day - now.date()).days, day.weekday())
-    return f"{DAYS[language][name]} {SLOTS[language][slot]}"
+    """The day and slot as the customer would say it: "Saturday morning", "kal, Friday subah". Always with the weekday:
+    at 1 AM, "tomorrow" alone could be either day."""
+    near = {0: "today", 1: "tomorrow"}.get((day - now.date()).days)
+    name = DAYS[language][day.weekday()]
+    return f"{DAYS[language][near]}, {name} {SLOTS[language][slot]}" if near else f"{name} {SLOTS[language][slot]}"

@@ -22,8 +22,8 @@ def test_after_an_hour_the_question_is_asked_once_more(customer, clock):
     clock.later(minutes=1)
     one_reminder.look()
     assert riya.saved()[1] == ("Hi again! We're still waiting for your answer about your Plum order. "
-                               "Shall we come tomorrow morning? Reply yes to confirm. Send STOP to stop these messages.")
-    assert "is booked for tomorrow morning" in riya.say("yes", "yes")
+                               "Shall we come tomorrow, Thursday morning? Reply yes to confirm, or tell us a better time. Send STOP to stop these messages.")
+    assert "is booked for tomorrow, Thursday morning" in riya.say("yes", "yes")
 
 
 def test_then_never_again_and_a_person_looks(customer, clock):
@@ -71,7 +71,7 @@ def test_it_offers_a_new_time_when_the_first_one_has_passed(customer, clock):
     riya = customer()
     clock.later(days=1)
     one_reminder.look()
-    assert "Shall we come tomorrow morning?" in riya.saved()[1]
+    assert "Shall we come tomorrow, Friday morning?" in riya.saved()[1]
     riya.say("yes", "yes")
     assert riya.booked == [(25, "morning")]
 

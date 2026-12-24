@@ -5,7 +5,7 @@ TMS says OK and quietly keeps the old slot.
 """
 from datetime import date
 
-from app.conversation.read_back import ask, question_of, wish_of, words
+from app.conversation.read_back import ask, wish_of, words
 from app.conversation.suggest_answer import in_words, suggest
 from app.decide.pincode_first import FIXING
 from app.foundation import india_clock
@@ -20,11 +20,11 @@ def booked(case):
     return Booking(awb=case["awb"], day=date.fromisoformat(day), slot=case["booked_slot"]) if day else None
 
 
-def step(case, wants, wish, now):
+def step(case, question, wants, wish, now):
     """"Already booked", when nothing changes. None when there is no booking, or when they want something new."""
     if booked(case) is None:
         return None
-    a_no = wants & {"no", "still_wants"} and question_of(case) not in FIXING  # a no to an address means "read it again"
+    a_no = wants & {"no", "still_wants"} and question not in FIXING  # a no to an address means "read it again"
     nothing_new = not wants & CHANGES and (case["stage"] == "booked" or "abuse" in wants or a_no)
     same_time = wants & CHANGES == {"new_slot"} and is_booked(case, wish, now)
     return Step(lead="already_booked") if nothing_new or same_time else None

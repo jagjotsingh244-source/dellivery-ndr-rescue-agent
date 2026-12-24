@@ -15,6 +15,7 @@ NO_REPLY = "no reply after the reminder"
 WRONG_TWICE = "the pincode was wrong twice"
 UNKNOWN_CITY = "we don't know the city of this pincode"
 ONLY_INSULTS = "only insults, twice"
+CASH = "wants to pay cash, after the link to pay online"
 CIRCLES = "we asked the same question 3 times"
 GAVE_BACK = "gave the chat back"
 
@@ -78,8 +79,8 @@ def in_circles(db, case):
             asked = asked or what  # the one we have just asked
             if what == asked and answered:
                 times, answered = times + 1, False
-        elif what.startswith("read as "):
-            answered = True
+        elif what.startswith("read as "):  # "what time?" is no circle: we answer it, and a person doesn't know more
+            answered = not set(what.removeprefix("read as ").split(", ")) <= {"yes", "what_time", "thanks"}
         elif what.endswith((GAVE_BACK, " is done")) or what == "case opened":
             break
     return times >= 3
@@ -93,9 +94,10 @@ def close(db, case, why, question):
 
 
 def solved(db, case_id, only=None):
-    """The customer solved it, so nobody has to look any more. An unread message stays, until a person has read it."""
+    """The customer solved it, so nobody has to look any more. An unread message stays, until a person has read it, and so
+    does the cash: a new time doesn't change how the parcel is paid."""
     db.execute("UPDATE cases SET needs_person = NULL, needs_person_at = NULL WHERE id = ? AND needs_person NOT LIKE ? "
-               "AND needs_person = COALESCE(?, needs_person)", [case_id, UNREAD + "%", only])
+               "AND needs_person != ? AND needs_person = COALESCE(?, needs_person)", [case_id, UNREAD + "%", CASH, only])
 
 
 def waiting(db):

@@ -61,7 +61,7 @@ def chat(tmp_path, monkeypatch):
 def test_pay_online_and_bring_it_tomorrow_evening(chat):
     say, jobs = chat("COD_NOT_READY")
     answer = say("I'll pay online, bring it tomorrow evening", "prepaid", "new_slot", day=THU, slot="evening")
-    assert "https://pay/1" in answer and "Shall we come tomorrow evening?" in answer
+    assert "https://pay/1" in answer and "Shall we come tomorrow, Thursday evening?" in answer
     say("yes", "yes")
     assert jobs == [Prepaid(awb="DLV1"), Booking(awb="DLV1", day=THU, slot="evening")]
 
@@ -75,14 +75,14 @@ def test_the_time_is_remembered_across_another_question(chat):
 def test_the_time_they_name_is_the_time_we_offer(chat):
     say, jobs = chat("CUSTOMER_NOT_REACHABLE")
     assert say("come tomorrow evening", "new_slot", day=THU, slot="evening") == \
-        "Thank you. Shall we come tomorrow evening? Reply yes to confirm."
+        "Thank you. Shall we come tomorrow, Thursday evening? Reply yes to confirm, or tell us a better time."
     assert "Friday evening" in say("no, friday", "new_slot", day=FRI)  # only the day changed
     assert jobs == []
 
 
 @pytest.mark.parametrize("day, slot, says, offers", [
     (date(2026, 12, 30), "morning", "within the next 3 days", "Saturday morning"),
-    (WEDNESDAY.date(), "morning", "no longer available", "today afternoon")])
+    (WEDNESDAY.date(), "morning", "no longer available", "today, Wednesday afternoon")])
 def test_a_time_we_cannot_do_gets_the_reason_and_the_nearest_one(chat, day, slot, says, offers):
     say, _ = chat("CUSTOMER_NOT_REACHABLE")
     answer = say("...", "new_slot", day=day, slot=slot)
@@ -93,7 +93,7 @@ def test_tomorrow_is_sunday_so_we_offer_monday(chat, monkeypatch):
     say, jobs = chat("CUSTOMER_NOT_REACHABLE")
     monkeypatch.setattr(india_clock, "now", lambda: datetime(2026, 12, 26, 10, tzinfo=INDIA))
     answer = say("come tomorrow evening", "new_slot", day=date(2026, 12, 27), slot="evening")
-    assert answer == "Sorry, we don't deliver on Sundays. Shall we come Monday evening? Reply yes to confirm."
+    assert answer == "Sorry, we don't deliver on Sundays. Shall we come Monday evening? Reply yes to confirm, or tell us a better time."
     say("yes", "yes")
     assert jobs == [Booking(awb="DLV1", day=date(2026, 12, 28), slot="evening")]
 
@@ -114,7 +114,7 @@ def test_who_is_this_gets_an_answer_and_then_our_question(customer):
     riya = customer()
     answer = riya.say("who is this and what parcel is it?", "what_parcel")
     assert answer.startswith("We're the delivery team for your ") and "can't see what is inside" in answer
-    assert "didn't get that" not in answer and "Shall we come tomorrow morning?" in answer and riya.booked == []
+    assert "Sorry, I didn't" not in answer and "Shall we come tomorrow, Thursday morning?" in answer and riya.booked == []
 
 
 def test_who_is_this_with_a_time_in_it_does_both(customer):
@@ -141,10 +141,166 @@ def test_after_a_booking_who_is_this_keeps_the_booking(customer):
     riya = customer()
     riya.say("yes", "yes")
     answer = riya.say("what parcel was it?", "what_parcel")
-    assert "delivery team" in answer and "already booked for tomorrow morning" in answer and len(riya.booked) == 1
+    assert "delivery team" in answer and "already booked for tomorrow, Thursday morning" in answer and len(riya.booked) == 1
 
 
 def test_asking_it_three_times_still_calls_a_person(customer):
     riya = customer()
     answers = [riya.say("who is this", "what_parcel") for _ in range(3)]
     assert "I've asked a person" in answers[1] + answers[2]
+
+
+ONE_AM = datetime(2026, 12, 24, 1, tzinfo=INDIA)  # Thursday, right after midnight
+
+
+def test_only_a_clear_yes_books_and_not_the_same_time_again(chat, monkeypatch):
+    """Jagjot's own chat on 24 December. "Come at Friday night" twice was booked, and nobody had said yes."""
+    monkeypatch.setattr(india_clock, "now", lambda: ONE_AM)
+    say, jobs = chat("CUSTOMER_NOT_REACHABLE")
+    assert "Shall we come Saturday morning?" in say("noo", "no")
+    first = say("come at Friday night", "new_slot", day=FRI, slot="evening")
+    assert "Shall we come tomorrow, Friday evening?" in first and "yet" not in first
+    second = say("come at Friday night", "new_slot", day=FRI, slot="evening")
+    assert second.startswith("It isn't booked yet. Shall we come tomorrow, Friday evening?") and jobs == []
+    assert say("yes", "yes") == "Done! Your delivery is booked for tomorrow, Friday evening."
+    assert jobs == [Booking(awb="DLV1", day=FRI, slot="evening")]
+
+
+@pytest.mark.parametrize("wants, time, offer", [
+    (("new_slot",), {"bad_slots": ("morning",)}, "Saturday afternoon"),       # "morning is bad"
+    (("no",), {"bad_slots": ("morning", "afternoon")}, "Saturday evening"),
+    (("new_slot",), {"bad_day": SAT}, "Friday morning"),                      # "not on Saturday"
+    (("new_slot",), {"slot": "morning", "bad_slots": ("morning",)}, "Saturday afternoon"),  # the AI put it in both
+])
+def test_a_time_they_turned_down_is_not_offered_again(chat, wants, time, offer):
+    say, _ = chat("CUSTOMER_NOT_REACHABLE")
+    say("ok saturday", "new_slot", day=SAT)
+    answer = say("that is bad for me", *wants, **time)
+    assert answer.startswith("No problem. Shall") and f"Shall we come {offer}?" in answer
+
+
+def test_not_tomorrow_means_the_next_day_after_it(chat):
+    say, _ = chat("CUSTOMER_NOT_REACHABLE")
+    assert "Shall we come Friday morning?" in say("not tomorrow", "new_slot", bad_day=THU)
+
+
+@pytest.mark.parametrize("reason, text, wants, starts, asks", [
+    ("CUSTOMER_NOT_REACHABLE", "what time exactly?", ("what_time",),
+     "We can't promise an exact hour. Morning means after 9 AM.", "Shall we come tomorrow, Thursday morning?"),
+    ("CUSTOMER_NOT_REACHABLE", "nobody called me!!", ("complaint",), "Sorry about that. Shall", "tomorrow, Thursday morning?"),
+    ("CUSTOMER_NOT_REACHABLE", "I'll tell you later", ("not_sure",), "No problem, take your time. Shall", "tomorrow, Thursday morning?"),
+    ("CUSTOMER_NOT_REACHABLE", "thanks", ("thanks",), "You're welcome. Shall", "tomorrow, Thursday morning?"),
+    ("FUTURE_DELIVERY_REQUESTED", "next week", ("far_day",), "Sorry, we can only come within the next 3 days. Shall", "Saturday morning?"),
+    ("ADDRESS_ISSUE", "my address is right", ("address_ok",), "Thank you, we'll keep your address as it is. Shall", "tomorrow, Thursday morning?"),
+    ("ADDRESS_ISSUE", "address is right, come another day", ("address_ok", "new_slot"), "Thank you, we'll keep your address", "Saturday morning?"),
+    ("COD_NOT_READY", "no, cash only", ("no", "keep_cash"), "No problem, you can pay in cash. Shall", "tomorrow, Thursday morning?"),
+    ("COD_NOT_READY", "cash only", ("keep_cash",), "No problem, you can pay in cash. Shall", "tomorrow, Thursday morning?"),
+    ("COD_NOT_READY", "card on delivery?", ("how_to_pay",), "You can pay online with a link that we send you. Would you like to pay online", ""),
+    ("CUSTOMER_NOT_REACHABLE", "leave it with the guard", ("special_wish",), "Sorry, we can't promise that. Shall", "tomorrow, Thursday morning?"),
+    ("CUSTOMER_REFUSED", "it was damaged", ("complaint",), "Sorry about that. Do you still want the parcel?", ""),
+    ("CUSTOMER_REFUSED", "I didn't refuse, bring it", ("complaint", "still_wants"), "Sorry about that. Shall", "tomorrow, Thursday morning?"),
+])
+def test_what_they_say_gets_an_answer_and_books_nothing(chat, reason, text, wants, starts, asks):
+    say, jobs = chat(reason)
+    answer = say(text, *wants)
+    assert answer.startswith(starts) and asks in answer and jobs == []
+
+
+@pytest.mark.parametrize("text, wants, starts, offer", [
+    ("ok but when", ("yes", "what_time"), "We can't promise an exact hour. Morning means after 9 AM. Shall", "tomorrow, Thursday morning?"),
+    ("ok I'll tell you later", ("yes", "not_sure"), "No problem, take your time. Shall", "tomorrow, Thursday morning?"),
+    ("yes, but next week", ("yes", "far_day"), "Sorry, we can only come within the next 3 days. Shall", "Saturday morning?"),
+    ("yes, but leave it with the guard", ("yes", "special_wish"), "Sorry, we can't promise that. Shall", "tomorrow, Thursday morning?"),
+    ("yes but not in the morning", ("yes",), "No problem. Shall", "tomorrow, Thursday afternoon?"),
+])
+def test_a_yes_with_a_but_books_nothing(chat, text, wants, starts, offer):
+    say, jobs = chat("CUSTOMER_NOT_REACHABLE")
+    answer = say(text, *wants, bad_slots=("morning",) if "not in the" in text else ())
+    assert answer.startswith(starts) and f"Shall we come {offer}" in answer and jobs == []
+
+
+def test_an_hour_is_answered_for_the_slot_we_offer_or_booked(chat):
+    say, jobs = chat("CUSTOMER_NOT_REACHABLE")
+    assert say("friday between 5 and 6?", "new_slot", "what_time", day=FRI, slot="evening").startswith(
+        "We can't promise an exact hour. Evening means after 4 PM. Shall we come Friday evening?")
+    done = say("ok yes, 5 pm", "yes", "what_time", slot="evening")
+    assert done == "Done! Your delivery is booked for Friday evening. We can't promise an exact hour. Evening means after 4 PM."
+    assert say("so what time?", "what_time") == ("We can't promise an exact hour. Evening means after 4 PM. "
+                                                  "Your delivery is already booked for Friday evening.")
+    assert say("thanks", "thanks") == "You're welcome. See you Friday evening." and len(jobs) == 1
+
+
+def test_cash_after_the_link_is_checked_by_a_person_and_the_time_stays(customer):
+    riya = customer("COD_NOT_READY")
+    riya.say("yes", "yes")  # now the TMS has it as an online payment
+    answer = riya.say("no, I want cash only", "no", "keep_cash")
+    assert answer.startswith("We've already sent you the link to pay online. I've asked a person")
+    assert "Shall we come tomorrow" in answer and riya.booked == []
+    with open_file() as db:
+        assert "cash" in db.execute("SELECT needs_person FROM cases").fetchone()[0]
+
+
+def test_the_address_is_right_is_a_yes_when_we_read_back_the_new_one(customer):
+    riya = customer("ADDRESS_ISSUE")
+    riya.say("Flat 12, Test Towers, Model Road, near City Bank, 560034", "new_address")
+    assert "your new address is saved" in riya.say("yes the address is right", "address_ok")
+    assert riya.did == ["ADDRESS_UPDATED"]
+
+
+def test_an_address_in_the_message_always_beats_the_address_is_right(customer):
+    """The AI sees "[address] no is [address] address: [address]" and once took that for "my address is right"."""
+    riya = customer("ADDRESS_ISSUE")
+    answer = riya.say("House no is missing. Full address: Flat 12, Test Towers, Model Road, landmark City Bank, 560034", "address_ok")
+    assert "Is this your new address" in answer and "keep your address" not in answer
+    riya.say("yes, correct", "yes", "address_ok")
+    assert riya.did == ["ADDRESS_UPDATED"]
+
+
+def test_the_address_is_right_forgets_a_half_new_one(customer):
+    riya = customer("ADDRESS_ISSUE")
+    riya.say("near City Bank", "new_address")
+    assert "keep your address as it is. Shall we come" in riya.say("no, the old address is right", "address_ok")
+    riya.say("yes", "yes")
+    assert riya.did == ["REATTEMPT_SCHEDULED"]
+
+
+def test_a_yes_after_we_said_what_we_cannot_promise_is_a_yes(chat):
+    say, jobs = chat("CUSTOMER_NOT_REACHABLE")
+    say("ok but call me before", "yes", "special_wish")
+    assert say("ok, but do call", "yes", "special_wish") == "Done! Your delivery is booked for tomorrow, Thursday morning. Sorry, we can't promise that."
+    assert len(jobs) == 1
+
+
+@pytest.mark.parametrize("said", [[("keep_cash",), ("yes",)], [("yes", "keep_cash")]])  # in two messages, or in one
+def test_the_desk_still_knows_about_the_cash_after_the_booking(customer, said):
+    riya = customer("COD_NOT_READY")
+    riya.say("yes", "yes")
+    answers = " ".join(riya.say("ok, but only cash", *wants) for wants in said)
+    assert "is booked for" in answers and "I've asked a person" in answers
+    with open_file() as db:
+        assert "cash" in db.execute("SELECT needs_person FROM cases").fetchone()[0]
+
+
+def test_yes_and_cash_in_one_message_books_and_answers(chat):
+    say, jobs = chat("COD_NOT_READY")
+    say("no", "no")
+    assert say("yes, I'll pay cash", "yes", "keep_cash") == \
+        "Done! Your delivery is booked for tomorrow, Thursday morning. No problem, you can pay in cash."
+
+
+def test_nobody_is_told_twice_that_a_person_will_look(customer):
+    riya = customer("COD_NOT_READY")
+    riya.say("is upi ok?", "prepaid")
+    riya.say("yes upi", "prepaid")
+    assert riya.say("actually cash", "keep_cash").count("asked a person") == 1
+
+
+def test_answering_their_question_is_not_going_in_circles(customer):
+    riya = customer()
+    assert "asked a person" not in riya.say("who is this?", "what_parcel") + riya.say("ok but when?", "yes", "what_time")
+    assert "asked a person" in riya.say("wat", "unclear") + riya.say("hmm", "unclear")
+
+
+def test_a_remark_never_hides_a_stop_or_an_insult(chat):
+    say, jobs = chat("CUSTOMER_NOT_REACHABLE")
+    assert say("nobody called, idiots", "complaint", "abuse").startswith("We're sorry for the trouble.")

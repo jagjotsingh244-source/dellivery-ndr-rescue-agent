@@ -113,15 +113,27 @@ def _decide(db, case, facts, seen, draft):
     now, question = india_clock.now(), question_of(case)
     if case["stage"] == "returned":  # the TMS would still say OK to a booking, so this comes before everything else
         return None, no_promises.answer(facts.wants, case["language"])[0], words(case, "already_returned")
-    if seen and question == "slot" and agreed(case, facts):
+    prepaid, asks_the_hour, special = already_prepaid(db, case["id"]), "what_time" in facts.wants, "special_wish" in facts.wants
+    again = seen and question == "slot" and two_requests.repeats(case, facts)
+    yes = seen and question == "slot" and agreed(case, facts) and all(
+        _just_told(db, case, name) for name in (asks_the_hour and "no_exact_hour", special and "cannot_promise") if name)
+    facts, question, remarks = two_requests.remarks(case, facts, question, draft, prepaid, now)
+    if "keep_address" in remarks:  # what they had sent of a new one is not needed any more
+        pincode_first.forget(case["id"])
+        draft = pincode_first.Draft()
+    if "already_prepaid" in remarks:
+        hand_over.needs_a_person(db, case["id"], hand_over.CASH)
+        remarks.append("asked_a_person")
+    if yes:
         booking = job_for(case)
         problem = why_not(booking.day, booking.slot, now)
         if problem:
             step(db, case, "slot refused", problem, "decide")
             return None, "" if case["wish_day"] else words(case, "slot_gone"), ask(db, case, "slot", problem)
         step(db, case, "slot allowed", "within 3 days, not a Sunday, not passed", "decide")
-        return booking, ""
-    next_, wish, refused, no_money = two_requests.read(case, facts, seen, draft, already_prepaid(db, case["id"]), now)
+        said = [words(case, name) for name in remarks if name not in ("welcome", "sorry_for_that")]
+        return booking, " ".join(([_hour(case, booking.slot)] if asks_the_hour else []) + said)
+    next_, wish, refused, no_money = two_requests.read(case, facts, question, seen, draft, prepaid, now)
     two_requests.save_wish(db, case["id"], wish)
     if refused:
         step(db, case, f"not allowed: {', '.join(sorted(refused))}", "it is not on the brand's list", "decide")
@@ -129,17 +141,29 @@ def _decide(db, case, facts, seen, draft):
         what = f"wrong pincode, number {draft.wrong}" if draft.problem in pincode_first.WRONG else "pincode not used"
         step(db, case, what, draft.problem, "decide")
     about = "what_parcel" in facts.wants and words(case, "about_parcel", brand=case["brand"])
-    sorry = " ".join(filter(None, [about, no_money, refused and words(case, "not_possible")]))
+    sorry = " ".join(filter(None, [about, no_money, refused and words(case, "not_possible"),
+                                   *(words(case, name) for name in remarks if name != "welcome")]))
     if next_.do:
         step(db, case, f"{next_.do} allowed", f"they agreed to the {question} question", "decide")
         return job_for(case), sorry
     problem = why_not_theirs(now, *wish)  # why we can't come at the time they named
     if next_.lead == "already_booked":
-        problem = problem if "new_slot" in facts.wants else None
+        problem = problem if "new_slot" in facts.wants and "slot_too_far" not in remarks else None
+        booked = change_of_mind.booked(case)
+        if remarks == ["welcome"]:
+            change_of_mind.already_booked(db, case)
+            return None, words(case, "see_you", when=in_words(booked.day, booked.slot, now, case["language"]))
+        if asks_the_hour:
+            sorry = f"{sorry} {_hour(case, booked.slot)}".strip()
         return None, sorry, problem and words(case, FOR_TIME[problem]), change_of_mind.already_booked(db, case)
-    begins_with_sorry = sorry or (next_.ask == "slot" and problem)
-    if next_.lead and not (begins_with_sorry and next_.lead in ("thanks", "not_understood", "other_time")):
-        sorry = f"{sorry} {words(case, next_.lead)}".strip()
+    if again and not sorry:
+        sorry = words(case, "not_booked_yet")
+    elif "welcome" in remarks:
+        sorry = f"{sorry} {words(case, 'welcome')}".strip()
+    begins_with_sorry = sorry or asks_the_hour or (next_.ask == "slot" and problem)
+    lead = "other_time" if next_.lead == "thanks" and (facts.bad_day or facts.bad_slots) else next_.lead
+    if lead and not (begins_with_sorry and lead in ("thanks", "not_understood", "other_time")):
+        sorry = f"{sorry} {words(case, lead)}".strip()
     if next_.ask == "pincode_or_return" and draft.problem:
         hand_over.needs_a_person(db, case["id"], hand_over.WRONG_TWICE)
     if next_.ask is None:
@@ -148,14 +172,28 @@ def _decide(db, case, facts, seen, draft):
         else:
             hand_over.close(db, case, hand_over.ONLY_INSULTS, question)
         return None, sorry
-    question = ask(db, find(db, case["id"]), next_.ask, f"they said: {', '.join(facts.wants)}")
-    if hand_over.in_circles(db, case):
+    question = ask(db, find(db, case["id"]), next_.ask, f"they said: {', '.join(facts.wants) or 'no request'}")
+    now_open = find(db, case["id"])
+    if asks_the_hour:
+        sorry = f"{sorry} {_hour(case, now_open['offer_slot'] if question_of(now_open) == 'slot' else None)}".strip()
+    if hand_over.in_circles(db, now_open):
         hand_over.needs_a_person(db, case["id"], hand_over.CIRCLES)
         step(db, case, "asked a person to look, and goes on", hand_over.CIRCLES)
         sorry = f"{sorry} {words(case, 'asked_a_person')}".strip()
     if next_.lead == "upset":
         _ended(db, case["id"], "upset")
     return None, sorry, question
+
+
+def _hour(case, slot):
+    """We only know the part of the day, so we never promise an hour."""
+    return " ".join(words(case, name) for name in ("no_exact_hour", slot and f"hour_{slot}") if name)
+
+
+def _just_told(db, case, name):
+    """"Ok, but when?" is no yes yet, and neither is "ok, but call me first". Right after our answer to that, it is."""
+    last = db.execute("SELECT text FROM messages WHERE case_id = ? AND who = 'agent' ORDER BY id DESC LIMIT 1", [case["id"]]).fetchone()
+    return last is not None and words(case, name) in last["text"]
 
 
 def _stop(case_id, text, do):
@@ -289,7 +327,7 @@ def _tell(case_id, job, result, sorry=""):
             return _answer(db, case_id, sorry, words(case, "returned"))
         change_of_mind.keep(db, case, job)
         when = in_words(job.day, job.slot, india_clock.now(), case["language"])
-        return _answer(db, case_id, words(case, "booked", when=when))
+        return _answer(db, case_id, words(case, "booked", when=when), sorry)
 
 
 def _after_address(db, case, result):

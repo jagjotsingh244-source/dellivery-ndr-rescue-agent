@@ -20,17 +20,17 @@ def ai(monkeypatch):
 def test_it_starts_with_the_question_that_is_open(customer):
     riya = customer()
     call = voice_call.talk(riya.id)
-    assert "Shall we come tomorrow morning?" in call["say"] and call["listen"] and call["voice"] == "en-IN"
+    assert "Shall we come tomorrow, Thursday morning?" in call["say"] and call["listen"] and call["voice"] == "en-IN"
 
 
 def test_a_wish_is_repeated_and_only_a_yes_books_it(customer, ai):
     riya = customer()
     ai("new_slot", slot="evening")
     call = voice_call.talk(riya.id, "evening please")
-    assert "Shall we come tomorrow evening?" in call["say"] and call["listen"] and riya.booked == []
+    assert "Shall we come tomorrow, Thursday evening?" in call["say"] and call["listen"] and riya.booked == []
     ai("yes")
     call = voice_call.talk(riya.id, "yes")
-    assert "booked for tomorrow evening" in call["say"] and not call["listen"]  # done, so it hangs up
+    assert "booked for tomorrow, Thursday evening" in call["say"] and not call["listen"]  # done, so it hangs up
     assert riya.booked == [(24, "evening")]
 
 

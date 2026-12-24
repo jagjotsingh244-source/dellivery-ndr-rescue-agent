@@ -12,7 +12,11 @@ Text = Annotated[str, Field(min_length=1)]
 Slot = Literal["morning", "afternoon", "evening"]
 # Everything a customer can want. One message can hold more than one, such as a new slot and a discount.
 Want = Literal["yes", "no", "still_wants", "new_slot", "new_address", "prepaid", "return", "never_ordered",
-               "stop", "discount", "abuse", "what_parcel", "off_topic", "unclear"]
+               "stop", "discount", "abuse", "what_parcel", "off_topic", "unclear",
+               "what_time", "complaint", "thanks", "not_sure", "far_day", "keep_cash", "address_ok",
+               "how_to_pay", "special_wish"]
+# These get a sentence back, but they are no request: they never change what we do in the TMS.
+REMARKS = {"what_time", "complaint", "thanks", "not_sure", "far_day", "keep_cash", "address_ok", "how_to_pay", "special_wish"}
 Language = Literal["en", "hinglish", "hi", "ta"]
 Reason = Literal["ADDRESS_ISSUE", "CUSTOMER_NOT_REACHABLE", "CUSTOMER_REFUSED",
                  "FUTURE_DELIVERY_REQUESTED", "COD_NOT_READY"]
@@ -41,6 +45,8 @@ class Facts(Shape):
     wants: Annotated[tuple[Want, ...], Field(min_length=1)]
     day: date | None = None
     slot: Slot | None = None
+    bad_day: date | None = None      # "not on Saturday"
+    bad_slots: tuple[Slot, ...] = ()  # "morning is bad"
 
 
 class Step(Shape):

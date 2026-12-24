@@ -12,7 +12,7 @@ def test_suggests_tomorrow_morning():
     tuesday = datetime(2026, 12, 22, 20, 0, tzinfo=INDIA)
     day, slot = suggest(tuesday)
     assert (day, slot) == (date(2026, 12, 23), "morning")
-    assert in_words(day, slot, tuesday, "en") == "tomorrow morning"
+    assert in_words(day, slot, tuesday, "en") == "tomorrow, Wednesday morning"
 
 
 def test_on_saturday_night_it_skips_sunday():
@@ -26,7 +26,7 @@ def test_the_same_time_in_the_customers_language():
     now = datetime(2026, 12, 23, 10, 0, tzinfo=INDIA)
     said = [in_words(date(2026, 12, 23), "evening", now, "hinglish"), in_words(date(2026, 12, 24), "morning", now, "hi"),
             in_words(date(2026, 12, 25), "afternoon", now, "ta")]
-    assert said == ["aaj shaam", "कल सुबह", "வெள்ளிக்கிழமை மதியம்"]
+    assert said == ["aaj, Wednesday shaam", "कल, गुरुवार सुबह", "வெள்ளிக்கிழமை மதியம்"]
 
 
 WEDNESDAY = datetime(2026, 12, 23, 10, 0, tzinfo=INDIA)
@@ -58,9 +58,11 @@ THURSDAY, FRIDAY = date(2026, 12, 24), date(2026, 12, 25)
 
 @pytest.mark.parametrize("wants, day, slot, yes", [
     (("yes",), None, None, True),
-    (("new_slot",), THURSDAY, "morning", True),             # "haan, kal subah bhejo": our own time in their words
+    (("new_slot",), THURSDAY, "morning", False),            # our own time in their words, but nobody said yes
     (("yes", "new_slot"), THURSDAY, "morning", True),
-    (("new_slot", "still_wants"), THURSDAY, "morning", True),
+    (("new_slot", "still_wants"), THURSDAY, "morning", False),
+    (("yes", "what_time"), None, "morning", True),          # "yes, at 10?"
+    (("what_time",), None, "morning", False),
     (("new_slot",), THURSDAY, None, False),                 # they named only half of it, so we ask
     (("new_slot",), None, "morning", False),
     (("yes", "new_slot"), FRIDAY, "morning", False),
@@ -70,13 +72,13 @@ THURSDAY, FRIDAY = date(2026, 12, 24), date(2026, 12, 25)
     (("new_slot", "prepaid"), THURSDAY, "morning", False),  # something else to do first
     (("still_wants",), None, None, False),
 ])
-def test_our_own_time_in_their_words_is_a_yes_and_any_other_time_is_not(wants, day, slot, yes):
+def test_only_a_clear_yes_to_our_own_time_is_a_yes(wants, day, slot, yes):
     assert agreed(OFFER, Facts(wants=wants, day=day, slot=slot)) is yes
 
 
-def test_a_yes_in_their_own_words_books_at_once(customer):
+def test_a_yes_with_our_own_time_in_it_books_at_once(customer):
     riya = customer()
-    assert "is booked for tomorrow morning" in riya.say("tomorrow morning is good", "new_slot", day=THURSDAY, slot="morning")
+    assert "is booked for tomorrow, Thursday morning" in riya.say("yes, tomorrow morning is good", "yes", "new_slot", day=THURSDAY, slot="morning")
     assert riya.booked == [(24, "morning")]
 
 

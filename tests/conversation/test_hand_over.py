@@ -167,7 +167,7 @@ def test_the_third_time_we_ask_the_same_question_the_desk_is_told(customer):
     ravi.say("not tomorrow, on the 24th", "unclear")
     assert not circles(ravi)
     answer = ravi.say("I said the 24th!", "unclear")
-    assert "I've asked a person from our team" in answer and "Shall we come tomorrow morning" in answer  # it still answers
+    assert "I've asked a person from our team" in answer and "Shall we come tomorrow, Thursday morning" in answer  # it still answers
     assert circles(ravi)
     assert "person" not in ravi.say("hello??", "unclear")  # we say it once
     ravi.say("fine, yes", "yes")

@@ -39,10 +39,10 @@ SENTENCES = {
 
     # The questions. A plain "yes" answers each of them.
     "ask_slot": {
-        "en": "Shall we come {when}? Reply yes to confirm.",
-        "hinglish": "Kya hum {when} aayein? Confirm karne ke liye haan likhein.",
-        "hi": "क्या हम {when} आएँ? पक्का करने के लिए हाँ लिखें।",
-        "ta": "நாங்கள் {when} வரலாமா? உறுதி செய்ய ஆம் என்று அனுப்புங்கள்."},
+        "en": "Shall we come {when}? Reply yes to confirm, or tell us a better time.",
+        "hinglish": "Kya hum {when} aayein? Confirm karne ke liye haan likhein, ya koi aur time batayein.",
+        "hi": "क्या हम {when} आएँ? पक्का करने के लिए हाँ लिखें, या कोई और समय बताएँ।",
+        "ta": "நாங்கள் {when} வரலாமா? உறுதி செய்ய ஆம் என்று அனுப்புங்கள், அல்லது வேறு நேரம் சொல்லுங்கள்."},
     "ask_address": {
         "en": "Is something missing or wrong in your address? If yes, please send the house number, a landmark and the pincode.",
         "hinglish": "Kya aapke address mein kuch galat ya adhoora hai? Agar haan, toh house number, landmark aur pincode bhejein.",
@@ -137,6 +137,42 @@ SENTENCES = {
         "hinglish": "Maine hamari team ke ek vyakti se yeh chat dekhne ko kaha hai.",
         "hi": "मैंने हमारी टीम के एक व्यक्ति से यह चैट देखने को कहा है।",
         "ta": "இந்த உரையாடலைப் பார்க்கும்படி எங்கள் குழுவைச் சேர்ந்த ஒருவரிடம் கேட்டுள்ளேன்."},
+    # An answer to what they said besides a request. It never changes what we do in the TMS.
+    "not_booked_yet": {"en": "It isn't booked yet.", "hinglish": "Yeh abhi book nahi hua hai.", "hi": "यह अभी बुक नहीं हुआ है।",
+                       "ta": "இது இன்னும் பதிவு செய்யப்படவில்லை."},
+    "no_exact_hour": {
+        "en": "We can't promise an exact hour.",
+        "hinglish": "Hum exact time ka vaada nahi kar sakte.",
+        "hi": "हम सटीक समय का वादा नहीं कर सकते।",
+        "ta": "சரியான மணி நேரத்தை எங்களால் உறுதியளிக்க முடியாது."},
+    # The same hours as STARTS in dates_slots.py. A test compares them.
+    "hour_morning": {"en": "Morning means after 9 AM.", "hinglish": "Subah ka matlab 9 baje ke baad.",
+                     "hi": "सुबह का मतलब है 9 बजे के बाद।", "ta": "காலை என்றால் 9 மணிக்குப் பிறகு."},
+    "hour_afternoon": {"en": "Afternoon means after 12 noon.", "hinglish": "Dopahar ka matlab 12 baje ke baad.",
+                       "hi": "दोपहर का मतलब है 12 बजे के बाद।", "ta": "மதியம் என்றால் 12 மணிக்குப் பிறகு."},
+    "hour_evening": {"en": "Evening means after 4 PM.", "hinglish": "Shaam ka matlab 4 baje ke baad.",
+                     "hi": "शाम का मतलब है 4 बजे के बाद।", "ta": "மாலை என்றால் 4 மணிக்குப் பிறகு."},
+    "sorry_for_that": {"en": "Sorry about that.", "hinglish": "Iske liye maaf kijiye.", "hi": "इसके लिए माफ़ कीजिए।",
+                       "ta": "அதற்கு மன்னிக்கவும்."},
+    "take_your_time": {"en": "No problem, take your time.", "hinglish": "Koi baat nahi, aaram se bataiye.",
+                       "hi": "कोई बात नहीं, आराम से बताइए।", "ta": "பரவாயில்லை, பொறுமையாகச் சொல்லுங்கள்."},
+    "welcome": {"en": "You're welcome.", "hinglish": "Aapka swagat hai.", "hi": "आपका स्वागत है।", "ta": "மகிழ்ச்சி."},
+    "see_you": {"en": "You're welcome. See you {when}.", "hinglish": "Aapka swagat hai. Milte hain {when}.",
+                "hi": "आपका स्वागत है। मिलते हैं {when}।", "ta": "மகிழ்ச்சி. {when} சந்திப்போம்."},
+    "cash_ok": {"en": "No problem, you can pay in cash.", "hinglish": "Koi baat nahi, aap cash de sakte hain.",
+                "hi": "कोई बात नहीं, आप नकद दे सकते हैं।", "ta": "பரவாயில்லை, நீங்கள் பணமாகக் கொடுக்கலாம்."},
+    "payment_same": {"en": "No problem, nothing changes about the payment.", "hinglish": "Koi baat nahi, payment mein kuch nahi badlega.",
+                     "hi": "कोई बात नहीं, भुगतान में कुछ नहीं बदलेगा।", "ta": "பரவாயில்லை, பணம் செலுத்தும் முறை மாறாது."},
+    "pay_by_link": {"en": "You can pay online with a link that we send you.", "hinglish": "Aap online pay kar sakte hain, hum aapko link bhejenge.",
+                    "hi": "आप ऑनलाइन भुगतान कर सकते हैं, हम आपको लिंक भेजेंगे।",
+                    "ta": "நாங்கள் அனுப்பும் லிங்க் மூலம் ஆன்லைனில் பணம் செலுத்தலாம்."},
+    "cannot_promise": {"en": "Sorry, we can't promise that.", "hinglish": "Maaf kijiye, hum iska vaada nahi kar sakte.",
+                       "hi": "माफ़ कीजिए, हम इसका वादा नहीं कर सकते।", "ta": "மன்னிக்கவும், அதை எங்களால் உறுதியளிக்க முடியாது."},
+    "keep_address": {
+        "en": "Thank you, we'll keep your address as it is.",
+        "hinglish": "Shukriya, hum aapka address waisa hi rakhenge.",
+        "hi": "धन्यवाद, हम आपका पता वैसा ही रखेंगे।",
+        "ta": "நன்றி, உங்கள் முகவரியை அப்படியே வைத்திருப்போம்."},
     # "Who is this, and what is in the parcel?" The brand is all we know.
     "about_parcel": {
         "en": "We're the delivery team for your {brand} order. We can't see what is inside the parcel.",

@@ -9,7 +9,7 @@ def test_a_booking_survives_a_return_that_was_not_confirmed(customer, wants):
     riya = customer()
     riya.say("yes", "yes")
     riya.say("send it back", "return")
-    assert "already booked for tomorrow morning" in riya.say("no, I want it", *wants)
+    assert "already booked for tomorrow, Thursday morning" in riya.say("no, I want it", *wants)
     assert riya.did == ["REATTEMPT_SCHEDULED"]
 
 

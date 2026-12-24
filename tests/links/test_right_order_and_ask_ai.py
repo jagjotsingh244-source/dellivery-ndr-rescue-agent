@@ -32,8 +32,9 @@ def test_it_books_first_and_then_opts_out(tms, say):
     assert tms.shipments["DLV1"]["opted_out"] is True
 
 
-def test_a_yes_and_a_stop_in_one_message_books_our_slot_first(tms, say):
-    assert say("yes ok, and then no more messages", wants=("yes", "stop")) == []
+@pytest.mark.parametrize("time", [{}, {"day": TODAY + timedelta(days=1), "slot": "morning"}])  # the AI may repeat our own time
+def test_a_yes_and_a_stop_in_one_message_books_our_slot_first(tms, say, time):
+    assert say("yes ok, and then no more messages", wants=("yes", "stop"), **time) == []
     assert len(tms.bookings) == 1 and tms.shipments["DLV1"]["opted_out"] is True
 
 

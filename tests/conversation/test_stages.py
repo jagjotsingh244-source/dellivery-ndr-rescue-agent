@@ -53,7 +53,7 @@ def at(monkeypatch, day, hour):
 
 def test_the_first_message_offers_an_answer(chat):
     first, booked, _ = chat
-    assert "Plum" in first[0] and "tomorrow morning" in first[0]
+    assert "Plum" in first[0] and "tomorrow, Wednesday morning" in first[0]
     assert booked == []  # nothing is booked before the customer says yes
 
 
@@ -65,7 +65,7 @@ def test_yes_books_exactly_what_was_offered(chat):
 
 def test_an_answer_it_cannot_read_repeats_the_question(chat):
     _, booked, say = chat
-    assert "tomorrow morning" in say("hmm")[0]
+    assert "tomorrow, Wednesday morning" in say("hmm")[0]
     assert booked == []
 
 
@@ -113,7 +113,7 @@ def test_a_second_yes_does_not_book_again(chat):
 def test_a_late_yes_never_books_a_slot_that_has_passed(chat, monkeypatch):
     _, booked, say = chat
     at(monkeypatch, 23, 11)  # the next day, after the offered morning has started
-    assert "tomorrow morning" in say("yes")[0]
+    assert "tomorrow, Thursday morning" in say("yes")[0]
     assert booked == []
     say("yes")
     assert booked[0][1].day == date(2026, 12, 24)
@@ -149,7 +149,7 @@ def test_a_yes_to_another_question_never_books_a_slot(chat_about, reason):
     assert "Shall we come" not in first
     answer = say("yes", "yes")
     fixed = [("c1", Prepaid(awb="DLV1"))] if reason == "COD_NOT_READY" else []
-    assert booked == fixed and answer.endswith("Shall we come tomorrow morning? Reply yes to confirm.")
+    assert booked == fixed and answer.endswith("Shall we come tomorrow, Wednesday morning? Reply yes to confirm, or tell us a better time.")
     assert "is booked for" in say("yes", "yes") and booked == [*fixed, ("c1", TOMORROW)]
 
 
@@ -201,7 +201,7 @@ def test_a_discount_after_the_booking_changes_nothing(chat_about):
     _, booked, say = chat_about("CUSTOMER_NOT_REACHABLE")
     say("yes", "yes")
     answer = say("now give me a refund", "discount")
-    assert "can't promise" in answer and "already booked for tomorrow morning" in answer and len(booked) == 1
+    assert "can't promise" in answer and "already booked for tomorrow, Wednesday morning" in answer and len(booked) == 1
 
 
 def test_the_ai_hears_only_the_open_question_in_english(chat_about, monkeypatch):
@@ -215,7 +215,7 @@ def test_the_ai_hears_only_the_open_question_in_english(chat_about, monkeypatch)
 
 def test_it_answers_in_the_language_they_just_used(chat, monkeypatch):
     monkeypatch.setattr(stages.understand, "read", lambda *_: (Facts(wants=("yes",)), "read by the AI"))
-    assert chat[2]("हाँ, ठीक है") == ["हो गया! आपकी डिलीवरी कल सुबह के लिए बुक हो गई है।"]
+    assert chat[2]("हाँ, ठीक है") == ["हो गया! आपकी डिलीवरी कल, बुधवार सुबह के लिए बुक हो गई है।"]
 
 
 def test_if_the_tms_says_they_opted_out_we_never_write_again(chat):

@@ -38,12 +38,13 @@ Measured on 23 and 24 December 2026, with Google's `gemini-3.1-flash-lite`. Resu
 | 30 of those on the live link, with the real TMS sandbox | 30 of 30 |
 | Our own 31 harder chats, such as a change of mind after booking | 31 of 31 |
 | 100 Hindi and Tamil messages the agent was never tuned on | 100 of 100 read right |
+| 27 messages that are no request, such as "what time exactly?" or "nobody called me" | 27 of 27 read right |
 | 200 bookings through a fake TMS that loses answers | Exactly 200 booked |
 | Customers played by another AI, on the fake TMS: three rounds, with fixes in between | 92 of 100, 94 of 100, then 38 of 40 ended right |
 | 20 more of them on the live link, with the real TMS sandbox | 19 of 20 ended right |
 | 15 customers writing at the same second, on the live link | 15 of 15 booked, none twice. An earlier run booked only 9, because our 30 calls a minute ran out. Since then the agent tries again by itself |
-| Cost of reading one message | About 2.5 paise |
-| AI cost per rescued parcel | About 11 paise on the 300 samples, about 6 paise on the live test parcels |
+| Cost of reading one message | About 4.5 paise |
+| AI cost per rescued parcel | About 18 paise on the 300 samples |
 
 What these numbers don't show:
 
@@ -137,7 +138,7 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 - **Read the address ourselves:** Our own code finds the house number, landmark and pincode. If it can't, it asks for one piece at a time.
 - **Hide personal data:** Takes out phone numbers, names and addresses before the AI sees the text.
 - **Spot the language:** English, Hinglish, Hindi or Tamil, also when typed in English letters. Follows the customer if they switch.
-- **Ask the AI:** Gets three things only: what they want, which day, which slot. 'Stop messaging me' is one of the wants.
+- **Ask the AI:** Gets what they want, which day and which slot, and the times that don't suit them. Nothing else. 'Stop messaging me' is one of the wants.
 - **Check the AI's answer:** Accepts known values only. If the AI is down, slow or gives a bad answer, try once more, then pass the chat to a person.
 - **Count the cost:** Adds up the rupees for each chat. At the daily limit, a person takes over.
 

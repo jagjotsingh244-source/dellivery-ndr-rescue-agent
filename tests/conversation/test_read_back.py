@@ -59,7 +59,7 @@ def test_the_address_and_the_wished_slot(customer):
     answer = riya.say(HOME + ". come friday evening", "new_address", "new_slot", day=FRIDAY, slot="evening")
     assert answer == f"Thank you. Is this your new address: {HOME_READ_BACK}? Reply yes to confirm."
     assert riya.say("yes", "yes") == ("Thank you, your new address is saved. "
-                                      "Shall we come Friday evening? Reply yes to confirm.")
+                                      "Shall we come Friday evening? Reply yes to confirm, or tell us a better time.")
     riya.say("yes", "yes")
     assert riya.did == ["ADDRESS_UPDATED", "REATTEMPT_SCHEDULED"] and riya.booked == [(25, "evening")]
     assert riya.shipment["address"] == {"line1": "Flat 12, Test Towers, Model Road", "landmark": "City Bank",

@@ -58,9 +58,9 @@ def test_it_may_only_answer_with_words_we_know(sent):
     ask(sent, google())
     settings = sent[0][1]["generationConfig"]
     fields = settings["responseSchema"]["properties"]
-    assert set(fields) == {"wants", "day", "slot"} and settings["responseMimeType"] == "application/json"
+    assert set(fields) == {"wants", "day", "slot", "bad_day", "bad_slots"} and settings["responseMimeType"] == "application/json"
     assert fields["wants"]["items"]["enum"] == list(get_args(Want))
-    assert fields["slot"]["enum"] == ["morning", "afternoon", "evening"]
+    assert fields["slot"]["enum"] == fields["bad_slots"]["items"]["enum"] == ["morning", "afternoon", "evening"]
 
 
 def test_the_customers_words_are_kept_apart_from_our_rules(sent):
@@ -194,4 +194,5 @@ def test_when_in_doubt_the_stop_wins(text):
 
 def test_only_stop_asking_with_no_other_wish_stays_a_stop():
     assert ask_ai.really_stop("stop asking me", Facts(wants=("stop",))).wants == ("stop",)
+    assert ask_ai.really_stop("stop asking me, thanks", Facts(wants=("stop", "thanks"))).wants == ("stop", "thanks")
     assert ask_ai.really_stop("stop asking me", None) is None

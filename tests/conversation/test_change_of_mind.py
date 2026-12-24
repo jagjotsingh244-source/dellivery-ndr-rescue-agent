@@ -13,7 +13,7 @@ THURSDAY, FRIDAY, SATURDAY = (date(2026, 12, day) for day in (24, 25, 26))
 def riya(customer):
     """Riya has a booking for tomorrow morning."""
     riya = customer()
-    assert "is booked for tomorrow morning" in riya.say("yes", "yes")
+    assert "is booked for tomorrow, Thursday morning" in riya.say("yes", "yes")
     return riya
 
 
@@ -28,20 +28,20 @@ def test_a_new_time_is_asked_first_and_then_booked_with_a_new_ticket(riya):
 @pytest.mark.parametrize("wants", [("no",), ("still_wants",), ("abuse",)])
 def test_without_a_yes_the_old_booking_stays(riya, wants):
     riya.say("come friday evening instead", "new_slot", day=FRIDAY, slot="evening")
-    assert riya.say("no, leave it", *wants).endswith("already booked for tomorrow morning.")
+    assert riya.say("no, leave it", *wants).endswith("already booked for tomorrow, Thursday morning.")
     assert riya.booked == [(24, "morning")] and riya.case()["stage"] == "booked"
-    assert "already booked for tomorrow morning" in riya.say("yes", "yes")  # and the offer is gone
+    assert "already booked for tomorrow, Thursday morning" in riya.say("yes", "yes")  # and the offer is gone
     assert len(riya.booked) == 1
 
 
 def test_the_same_time_again_is_already_booked(riya):
     assert riya.say("come tomorrow morning", "new_slot", day=THURSDAY, slot="morning") == \
-        "Your delivery is already booked for tomorrow morning."
+        "Your delivery is already booked for tomorrow, Thursday morning."
     assert len(writes()) == 1
 
 
 def test_only_the_half_they_name_changes(riya):
-    assert "Shall we come tomorrow evening?" in riya.say("evening instead", "new_slot", slot="evening")
+    assert "Shall we come tomorrow, Thursday evening?" in riya.say("evening instead", "new_slot", slot="evening")
     assert "Shall we come Friday evening?" in riya.say("no, friday", "no", "new_slot", day=FRIDAY)
 
 
@@ -73,7 +73,7 @@ def test_if_the_change_fails_we_do_not_claim_the_old_time_is_still_there(riya, t
     tms.down = True
     assert "couldn't confirm" in riya.say("yes", "yes")
     tms.down = False
-    assert "Shall we come tomorrow morning?" in riya.say("then keep tomorrow morning", "new_slot", day=THURSDAY, slot="morning")
+    assert "Shall we come tomorrow, Thursday morning?" in riya.say("then keep tomorrow morning", "new_slot", day=THURSDAY, slot="morning")
     riya.say("yes", "yes")
     assert riya.booked[-1] == (24, "morning")
 
@@ -81,7 +81,7 @@ def test_if_the_change_fails_we_do_not_claim_the_old_time_is_still_there(riya, t
 def test_a_new_address_after_the_booking(riya):
     assert HOME_READ_BACK in riya.say(HOME, "new_address")
     assert riya.say("yes", "yes") == ("Thank you, your new address is saved. "
-                                      "Your delivery is already booked for tomorrow morning.")
+                                      "Your delivery is already booked for tomorrow, Thursday morning.")
     assert riya.did == ["REATTEMPT_SCHEDULED", "ADDRESS_UPDATED"]
 
 
@@ -93,12 +93,12 @@ def test_a_new_address_and_a_new_time_after_the_booking(riya):
 def test_paying_online_after_the_booking(riya):
     assert "pay online instead of cash?" in riya.say("I'll pay online", "prepaid") and len(riya.did) == 1
     answer = riya.say("yes", "yes")
-    assert riya.shipment["payment_link"] in answer and answer.endswith("already booked for tomorrow morning.")
+    assert riya.shipment["payment_link"] in answer and answer.endswith("already booked for tomorrow, Thursday morning.")
 
 
 def test_a_return_after_the_booking_needs_its_own_yes(riya):
     assert "Shall we send the parcel back" in riya.say("I don't want it any more", "return") and len(riya.did) == 1
-    assert "already booked for tomorrow morning" in riya.say("no, keep it", "no")
+    assert "already booked for tomorrow, Thursday morning" in riya.say("no, keep it", "no")
     riya.say("I don't want it", "return")
     assert "sending the parcel back" in riya.say("yes", "yes") and riya.shipment["status"] == "RTO_CONFIRMED"
     assert "can't change it any more" in riya.say("come friday", "new_slot", day=FRIDAY) and len(riya.booked) == 1
@@ -106,5 +106,5 @@ def test_a_return_after_the_booking_needs_its_own_yes(riya):
 
 @pytest.mark.parametrize("wants", [("unclear",), ("off_topic",), ("abuse",), ("still_wants",), ("no",)])
 def test_anything_else_after_the_booking_only_repeats_it(riya, wants):
-    assert "already booked for tomorrow morning" in riya.say("...", *wants)
+    assert "already booked for tomorrow, Thursday morning" in riya.say("...", *wants)
     assert len(riya.booked) == 1 and riya.case()["stage"] == "booked"
