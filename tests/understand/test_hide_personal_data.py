@@ -5,6 +5,7 @@ import pytest
 
 from app.understand.ask_ai import SAYS_YES, YES
 from app.understand.hide_personal_data import hide
+from tests.understand.test_read_address import RUN_TOGETHER
 
 RIYA = {"customer": {"name": "Riya Kapoor", "phone": "+91 99999 99999"},
         "address": {"line1": "12, Rose Apartments, Lake Road", "city": "Mumbai", "pincode": "400013"}}
@@ -146,3 +147,9 @@ def test_every_tamil_yes_stays_readable_while_an_address_is_open(text):
 def test_every_yes_and_no_stays_readable_after_the_address(text):
     """A call in Hindi on 24 December: the browser wrote "हां", we hid it as a part of the address, and the yes was lost."""
     assert hide(text, RIYA, "confirm_address") == text
+
+
+@pytest.mark.parametrize("text", RUN_TOGETHER)
+def test_an_address_that_runs_together_is_hidden_too(text):
+    covered = hide(text, {"customer": {}, "address": {}}, "address").lower()
+    assert not any(word in covered for word in ("example", "gandhi", "city", "bank", "shiv", "560034", "गांधी", "शिव", "காந்தி", "சிட்டி"))

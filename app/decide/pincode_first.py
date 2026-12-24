@@ -73,7 +73,7 @@ def step(question, wants, draft):
         return Step(ask="pincode_or_return" if draft.problem in WRONG and draft.wrong > 1 else "pincode", lead=draft.problem)
     part = missing(draft.found)
     if draft.new:
-        return Step(ask=part or "confirm_address", lead="thanks")
+        return Step(ask=part or "confirm_address", lead="address_mixed" if draft.found.mixed else "thanks")
     if question == "confirm_address" and "yes" in wants and not wants & {"no", "new_address"}:
         return Step(do="new_address") if part is None else Step(ask="confirm_address")  # a restart lost it, so ask again
     if "no" in wants and wants & {"new_slot", "still_wants"}:  # "no, the old address is fine, just come on Friday"

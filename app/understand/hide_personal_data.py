@@ -102,7 +102,7 @@ def _names(text, failed):
 def _address(text, failed):
     """Every word that belongs to an address, as far as we can tell."""
     found = read(text)
-    words = set(_words(found.house) + _words(found.landmark))
+    words = set(_words(found.house) + _words(found.landmark) + _words(found.mixed))
     for piece in re.split(r"[,;\n।.!?]", text):
         if not ADDRESS_WORDS.isdisjoint(_words(piece)):
             words.update(_words(piece))

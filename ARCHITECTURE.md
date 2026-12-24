@@ -80,7 +80,7 @@ Before the AI sees a message, our code covers phone numbers, names and addresses
 
 Our code reads a new address itself. It waits in our file only until the TMS has it, and is then wiped. The customer's name, phone and address are kept only in memory.
 
-If our code can't find the house number, landmark or pincode, the agent asks for that one part.
+If our code can't find the house number, landmark or pincode, the agent asks for that one part. If they run together without commas, so we can't tell the house from the landmark, it keeps nothing it isn't sure of and asks for each part again.
 
 ### 3. One ticket per decision
 

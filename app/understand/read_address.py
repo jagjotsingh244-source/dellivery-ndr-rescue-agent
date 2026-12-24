@@ -2,10 +2,11 @@
 
 It works like reading an envelope: take out the pincode, cut the rest at the commas, then sort the pieces.
 It can misread, so the customer confirms the address before it is saved. A missing part is asked for alone.
+Without commas, the house and the landmark can stand in one piece. Then we guess nothing and ask for both again.
 """
 import re
 import unicodedata
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 
 
 @dataclass(frozen=True)
@@ -14,6 +15,7 @@ class Found:
     landmark: str | None = None
     pincode: str | None = None
     bad_pincode: str | None = None  # what they typed, when it isn't 6 digits
+    mixed: str | None = None        # house and landmark in one piece in this message, so we can't tell them apart
 
 
 def missing(found):
@@ -61,6 +63,7 @@ def read(text, so_far=Found(), asked=None):
     """Adds what this message says to what we already have. `asked` is the part we just asked for."""
     not_six = asked == "pincode" and NOT_SIX.fullmatch(plain(text))
     text, numbers, said_pincode = _take_out_numbers(text)
+    so_far = replace(so_far, mixed=None)
     numbers = numbers or ([not_six[1]] if not_six else [])
     if missing(so_far) is None and numbers and _starts_a_house(text):
         so_far = Found()    # they saw a whole address and send a whole new one, so nothing of the old one stays
@@ -84,12 +87,15 @@ def read(text, so_far=Found(), asked=None):
         landmark = house.pop()
     if asked == "house" and not house:
         house = other       # a house without a number, such as "Sharma Niwas, MG Road"
-    if asked == "landmark" and not (landmark or house):
+    mixed = landmark if landmark and not house and _mixed_up(landmark, so_far.house) else None
+    if mixed:
+        landmark, so_far = None, Found(so_far.house if asked == "landmark" else None, None, so_far.pincode)
+    if asked == "landmark" and not (landmark or house or mixed):
         landmark = re.sub(r"^(?:it is|it's|its) ", "", ", ".join(other), flags=re.I) or None
     good = [n for n in numbers if len(n) == 6 and n[0] != "0"]
-    if not (good or house or landmark or said_pincode or asked == "pincode"):
+    if not (good or house or landmark or mixed or said_pincode or asked == "pincode"):
         numbers = []        # a 5-digit number alone could be anything
-    new = Found(", ".join(house) or None, landmark, good[-1] if good else None, None if good or not numbers else numbers[-1])
+    new = Found(", ".join(house) or None, landmark, good[-1] if good else None, None if good or not numbers else numbers[-1], mixed)
     if new.pincode or new.bad_pincode:  # the newest pincode wins, also when it's wrong
         so_far = Found(so_far.house, so_far.landmark)
     return Found(*(getattr(new, f.name) or getattr(so_far, f.name) for f in fields(Found)))
@@ -120,6 +126,15 @@ def _landmark(piece):
     if before and not PEOPLE.search(before["name"]):
         return before["name"], ""
     return None, piece
+
+
+def _mixed_up(landmark, house):
+    """"12 gandhi road temple" and "address is wrong flat 302 rose villa city bank" are no landmarks: a house stands in them too.
+    "Sector 14 metro station" is one. When we have the house already, only a long name with "flat 302" or "house no 5" in it counts."""
+    words = len(landmark.split())
+    if house:
+        return words > 4 and HOUSE.search(landmark)
+    return words > 3 and (HOUSE.search(landmark) or _starts_with_number(landmark)) or words > 4 and re.search(r"\d", landmark)
 
 
 def _starts_a_house(text):

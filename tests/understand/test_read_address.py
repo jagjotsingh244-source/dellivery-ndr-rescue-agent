@@ -166,3 +166,48 @@ def test_a_wing_alone_is_no_house_yet():
 def test_the_house_number_is_45(text):
     found = read(text)
     assert "45 Rose Villa" in found.house and found.landmark == "City Bank" and found.pincode == "560034"
+
+
+RUN_TOGETHER = [
+    "address galat hai flat 302 example apartments sector 14 city bank ke paas 560034",
+    "302 example apartments sector 14 city bank ke paas 560034",
+    "house no 12 gandhi road shiv mandir ke paas 560034",
+    "पता गलत है मकान नंबर 12 गांधी रोड शिव मंदिर के पास 560034",
+    "முகவரி தவறு வீட்டு எண் 12 காந்தி சாலை சிட்டி பேங்க் அருகில் 560034",
+    "vettu en 12 gandhi salai city bank pakkathula 560034",
+    "near city bank flat 302 example apartments sector 14 560034",
+    "12 gandhi road temple ke paas 560034", "flat 302 city bank ke paas 560034"]
+
+
+@pytest.mark.parametrize("text", RUN_TOGETHER)
+def test_when_the_parts_run_together_we_guess_nothing_and_ask_for_each(text):
+    found = read(text)
+    assert (found.house, found.landmark, found.pincode) == (None, None, "560034") and missing(found) == "house"
+    assert "12" in found.mixed or "302" in found.mixed  # kept for a moment, so it can be hidden from the AI
+    found = read("flat 302 example apartments sector 14", found, asked="house")
+    assert (missing(found), found.mixed) == ("landmark", None)
+    assert read("city bank ke paas", found, asked="landmark") == Found("flat 302 example apartments sector 14", "city bank", "560034")
+
+
+def test_a_whole_new_address_that_runs_together_leaves_nothing_of_the_old_one():
+    found = read("no, flat 9 rose villa gandhi road city bank ke paas", WHOLE)
+    assert (found.house, found.landmark, found.pincode) == (None, None, "400013")
+
+
+@pytest.mark.parametrize("text, landmark", [
+    ("Flat 12, Rose Apartments, sector 14 metro station gate 2 ke paas, 400013", "sector 14 metro station gate 2"),
+    ("Flat 12, Rose Apartments, near shop no 5 main market road, 400013", "shop no 5 main market road"),
+    ("Flat 12 Rose Apartments near sector 14 metro station gate 2 400013", "sector 14 metro station gate 2"),
+    ("sector 14 metro station ke paas", "sector 14 metro station"), ("gate no 2 ke paas", "gate no 2"), ("near 2nd cross temple", "2nd cross temple")])
+def test_a_landmark_with_a_number_in_its_name_stays(text, landmark):
+    found = read(text)
+    assert (found.landmark, found.mixed) == (landmark, None)
+
+
+def test_a_long_landmark_with_a_number_stays_when_we_have_the_house():
+    house = Found(house="Flat 12, Rose Apartments", pincode="400013")
+    assert read("sector 14 metro station gate 2 ke paas", house, asked="landmark").landmark == "sector 14 metro station gate 2"
+
+
+def test_a_time_is_never_taken_for_an_address_that_runs_together():
+    assert read("Thursday 11 am suits me, not before", asked="landmark").mixed is None

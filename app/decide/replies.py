@@ -112,6 +112,11 @@ SENTENCES = {
         "hinglish": "Maaf kijiye, aapka naya address humein ek baar phir chahiye.",
         "hi": "माफ़ कीजिए, आपका नया पता हमें एक बार फिर चाहिए।",
         "ta": "மன்னிக்கவும், உங்கள் புதிய முகவரி எங்களுக்கு மீண்டும் ஒருமுறை தேவை."},
+    "address_mixed": {
+        "en": "Sorry, we couldn't read that address clearly. Let's take it one part at a time.",
+        "hinglish": "Maaf kijiye, hum yeh address theek se samajh nahi paaye. Ek-ek karke batayein.",
+        "hi": "माफ़ कीजिए, हम यह पता ठीक से समझ नहीं पाए। एक-एक करके बताएँ।",
+        "ta": "மன்னிக்கவும், அந்த முகவரி எங்களுக்குத் தெளிவாகப் புரியவில்லை. ஒவ்வொரு பகுதியாக அனுப்புங்கள்."},
     "pincode_unchecked": {
         "en": "Sorry, we couldn't check that pincode just now.",
         "hinglish": "Maaf kijiye, hum abhi woh pincode check nahi kar paaye.",

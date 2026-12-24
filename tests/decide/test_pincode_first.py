@@ -163,3 +163,25 @@ def test_a_third_wrong_pincode_goes_to_a_person_and_each_one_is_explained(custom
     assert "can't find that pincode" in second and "shall we send the parcel back?" in second
     assert riya.say("12", "unclear") == "A person from our team will take over from here. They'll write to you in this chat."
     assert riya.did == []
+
+
+def test_an_address_that_runs_together_is_asked_for_one_part_at_a_time(customer):
+    riya = customer("ADDRESS_ISSUE")
+    answer = riya.say("flat 12 test towers model road city bank ke paas 560034", "new_address")
+    assert "couldn't read that address clearly" in answer and "house number and street" in answer and "Is this" not in answer
+    assert "landmark" in riya.say("flat 12 test towers model road", "new_address")
+    answer = riya.say("city bank ke paas", "new_address")
+    assert "flat 12 test towers model road, city bank, Bengaluru 560034" in answer  # in Hinglish now, like the customer
+
+
+def test_a_wrong_pincode_in_an_address_that_runs_together_comes_first(customer):
+    riya = customer("ADDRESS_ISSUE")
+    assert "can't deliver" in riya.say("flat 12 test towers model road city bank ke paas 999999", "new_address")
+    assert "house number and street" in riya.say("560034", "new_address")
+
+
+def test_who_keeps_sending_it_in_one_piece_gets_a_person(customer):
+    riya = customer("ADDRESS_ISSUE")
+    for _ in range(4):
+        riya.say("flat 12 test towers model road city bank ke paas 560034", "new_address")
+    assert riya.case()["needs_person"]
