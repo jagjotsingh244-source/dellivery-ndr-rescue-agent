@@ -19,6 +19,10 @@
   header b { display: block; font-size: 17px; font-weight: 600; line-height: 1.25; }
   header small { white-space: nowrap; font-size: 13px; color: #d3e8e4; }
   #call { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; color: #fff; text-decoration: none; border-radius: 99px; padding: 9px 14px; background: #ffffff24; font-size: 15px; white-space: nowrap; }
+  #back { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 -4px 0 -8px; border-radius: 50%; color: #fff; }
+  #back:hover { background: #ffffff24; }
+  #back svg { width: 26px; height: 26px; }
+  #back[hidden] { display: none; }
   #call:hover { background: #ffffff38; }
   @media (max-width: 370px) { header > div { gap: 9px; padding-inline: 11px; } #call { padding: 8px 11px; font-size: 14px; } }
   #call svg { width: 17px; height: 17px; }
@@ -48,7 +52,7 @@
 </head>
 <body>
 <!-- Icons: Lucide, ISC licence -->
-<header><div><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span><div><b>Dellivery</b><small>About your delivery</small></div><a id="call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>Talk instead</a></div></header>
+<header><div><a id="back" aria-label="Back to the website" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span><div><b>Dellivery</b><small>About your delivery</small></div><a id="call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>Talk instead</a></div></header>
 <div id="ring" role="alert" hidden>Dellivery is calling you. <a id="pick">Answer</a></div>
 <main id="chat" aria-live="polite"></main>
 <div id="note" role="status"></div>
@@ -110,6 +114,11 @@ $("form").onsubmit = async e => {
   $("send").disabled = false;
   $("text").focus();
 };
+
+// A judge or a tester came from our website, so they get a way back to it. A real customer doesn't.
+const id = location.pathname.split("/")[2];
+if (self === top) fetch("/test-chat/" + id).then(r => { $("back").hidden = !r.ok; }).catch(() => {});
+$("back").href = "/?chat=" + id;
 
 // A reminder, a call or a person from the desk can come at any time.
 $("call").href = $("pick").href = location.pathname + "/call";

@@ -86,6 +86,7 @@ def test_the_pages(site):
     link = site("/test-chat", {})[2]
     status, page, _ = site(link + "/call")
     assert status == 200 and "SpeechRecognition" in page
+    assert all('id="back"' in one and "/?chat=" in one for one in (page, site(link)[1]))  # a judge can get back to the website
     assert json.loads(site(link + "/call", {})[1])["listen"] is True
     assert json.loads(site(link + "/call", {"text": "yes"})[1])["listen"] is False
     assert json.loads(site(link + "/ring")[1]) == {"ring": False}

@@ -25,11 +25,14 @@
   a.button { color: #fff; background: none; box-shadow: inset 0 0 0 1px #ffffff80; }
   a.button.hang { background: #c4283c; box-shadow: none; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #back { position: fixed; top: 16px; left: 14px; display: inline-flex; align-items: center; gap: 4px; padding: 9px 17px 9px 10px; border-radius: 99px; background: #ffffff24; color: #fff; text-decoration: none; font-size: 16px; font-weight: 600; }
+  #back:hover { background: #ffffff38; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <!-- Icons: Lucide, ISC licence -->
+<a id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back</a>
 <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span>
 <h1>Dellivery</h1>
 <p id="state" role="status">Call about your delivery</p>
@@ -41,6 +44,10 @@ const $ = id => document.getElementById(id), chat = location.pathname.replace(/\
 const Listener = window.SpeechRecognition || window.webkitSpeechRecognition;
 let over = false, silent = 0;
 $("end").href = chat;
+// A judge or a tester came from our website, so they get a way back to it. A real customer doesn't.
+const id = location.pathname.split("/")[2];
+if (self === top) fetch("/test-chat/" + id).then(r => { $("back").hidden = !r.ok; }).catch(() => {});
+$("back").href = "/?chat=" + id;
 
 const state = text => { $("state").textContent = text; };
 function end(text) { over = true; state(text); $("answer").hidden = true; $("end").textContent = "Go to the chat"; $("end").classList.remove("hang"); }

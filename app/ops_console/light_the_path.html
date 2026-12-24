@@ -10,7 +10,6 @@
 <link rel="stylesheet" href="/look.css">
 <style>
   .path { max-width: 720px; padding-bottom: 48px; }
-  .to_case { display: inline-flex; gap: 6px; align-items: center; color: var(--mid); font-weight: 500; padding: 4px 6px 4px 0; }
   h1 { font-size: 26px; font-weight: 600; letter-spacing: -.03em; margin: 10px 0 4px; }
   #note { margin-bottom: 20px; }
   /* One road with a stop for each box, in the order a message travels */
@@ -32,7 +31,7 @@
 <header class="top wrap"><a class="logo" href="/"><span data-icon="box"></span>Dellivery Rescue</a>
   <nav aria-label="Pages"><a href="/">Try the agent</a><a href="/desk" aria-current="true">Team desk</a><a href="/results">Results</a></nav></header>
 <main class="wrap path">
-  <a id="case" class="to_case" data-icon="back">Back to the delivery</a>
+  <a id="case" class="button to_back" data-icon="back">Back to the delivery</a>
   <h1 id="title">The path of one delivery</h1>
   <p id="note" class="quiet">Green stops did something for this delivery. Dashed ones did not.</p>
   <ol id="boxes"></ol>
