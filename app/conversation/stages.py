@@ -161,7 +161,11 @@ def _decide(db, case, facts, seen, draft):
     elif "welcome" in remarks:
         sorry = f"{sorry} {words(case, 'welcome')}".strip()
     begins_with_sorry = sorry or asks_the_hour or (next_.ask == "slot" and problem)
-    lead = "other_time" if next_.lead == "thanks" and (facts.bad_day or facts.bad_slots) else next_.lead
+    lead = next_.lead
+    if lead == "thanks" and (facts.bad_day or facts.bad_slots):
+        lead = "other_time"
+    elif lead == "thanks" and next_.ask == "slot" and "new_slot" in facts.wants and not (facts.day or facts.slot):
+        lead = "slot_too_far"  # another day, but they don't say which, or it's one that the AI could not place
     if lead and not (begins_with_sorry and lead in ("thanks", "not_understood", "other_time")):
         sorry = f"{sorry} {words(case, lead)}".strip()
     if next_.ask == "pincode_or_return" and draft.problem:

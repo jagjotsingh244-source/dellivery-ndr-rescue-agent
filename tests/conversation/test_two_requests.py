@@ -179,6 +179,12 @@ def test_a_time_they_turned_down_is_not_offered_again(chat, wants, time, offer):
     assert answer.startswith("No problem. Shall") and f"Shall we come {offer}?" in answer
 
 
+def test_a_day_that_is_too_far_gets_the_reason_also_when_they_turn_ours_down(chat):
+    say, _ = chat("CUSTOMER_NOT_REACHABLE")
+    answer = say("not tomorrow, monday", "new_slot", day=date(2026, 12, 28), bad_day=THU)
+    assert answer.startswith("Sorry, we can only come within the next 3 days. Shall we come Saturday morning?")
+
+
 def test_not_tomorrow_means_the_next_day_after_it(chat):
     say, _ = chat("CUSTOMER_NOT_REACHABLE")
     assert "Shall we come Friday morning?" in say("not tomorrow", "new_slot", bad_day=THU)
@@ -191,6 +197,7 @@ def test_not_tomorrow_means_the_next_day_after_it(chat):
     ("CUSTOMER_NOT_REACHABLE", "I'll tell you later", ("not_sure",), "No problem, take your time. Shall", "tomorrow, Thursday morning?"),
     ("CUSTOMER_NOT_REACHABLE", "thanks", ("thanks",), "You're welcome. Shall", "tomorrow, Thursday morning?"),
     ("FUTURE_DELIVERY_REQUESTED", "next week", ("far_day",), "Sorry, we can only come within the next 3 days. Shall", "Saturday morning?"),
+    ("CUSTOMER_NOT_REACHABLE", "can't it be after 2 Jan?", ("new_slot",), "Sorry, we can only come within the next 3 days. Shall", "Saturday morning?"),
     ("ADDRESS_ISSUE", "my address is right", ("address_ok",), "Thank you, we'll keep your address as it is. Shall", "tomorrow, Thursday morning?"),
     ("ADDRESS_ISSUE", "address is right, come another day", ("address_ok", "new_slot"), "Thank you, we'll keep your address", "Saturday morning?"),
     ("COD_NOT_READY", "no, cash only", ("no", "keep_cash"), "No problem, you can pay in cash. Shall", "tomorrow, Thursday morning?"),

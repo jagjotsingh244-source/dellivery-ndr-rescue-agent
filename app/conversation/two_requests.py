@@ -101,7 +101,7 @@ def new_wish(wish, wants, day, slot, now, booked_day=None, offer=(None, None), b
     """The (day, slot) they want so far. A new half replaces the old half. "Another time" means the last day we have,
     but never the day they already have. `offer` is what we had offered. A time that is bad for them never comes back."""
     day, slot = None if day == bad_day else day, None if slot in bad_slots else slot
-    if (bad_day or bad_slots) and not (day and slot):
+    if (bad_day and not day) or (bad_slots and not slot):
         near = (day or wish[0] or offer[0] or last_day(now), slot or wish[1] or offer[1])
         best = another(now, near, bad_day, bad_slots)
         return best[0], best[1] if bad_slots else slot or wish[1]
