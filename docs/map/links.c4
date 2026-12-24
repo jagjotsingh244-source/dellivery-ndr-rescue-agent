@@ -53,6 +53,7 @@ model {
   rescue.decide.replies -[fits]-> rescue.understand.language "answers in the language just spotted"
   rescue.decide.replies -[fits]-> rescue.foundation.brand_settings "uses the brand's tone and languages"
   rescue.decide.allowed_actions -[fits]-> rescue.foundation.brand_settings "each brand's own list"
+  rescue.ops_console.chat_and_timeline -[fits]-> rescue.foundation.brand_settings "shows the settings that the agent uses for this brand"
 
   // A person steps in
   rescue.understand.check_ai -[fits]-> rescue.conversation.hand_over "the AI couldn't read it: never guess, a person reads it"

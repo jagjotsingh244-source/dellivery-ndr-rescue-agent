@@ -16,6 +16,10 @@
   .take .field { display: block; width: 100%; height: 46px; margin-top: 5px; font-size: 15px; }
   .take .button { flex: 1 1 170px; }
   .phone { height: 660px; }
+  .settings { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 20px; align-items: center; margin: 0; }
+  .settings dt { color: var(--soft); }
+  .settings dd { margin: 0; }
+  .settings .no { text-decoration: line-through; color: var(--soft); }
   #write { display: flex; gap: 8px; padding: 8px 10px 12px; }
   #write input { flex: 1; border: 0; border-radius: 22px; padding: 11px 16px; background: #fff; font-size: 16px; }
   #write button { border: 0; border-radius: 22px; padding: 0 17px; background: #00785f; color: #fff; font-weight: 600; }
@@ -50,6 +54,9 @@
     </section>
     <section class="card"><h2 data-icon="check">What the agent did <small><a id="path" class="tag" data-icon="path">See its path</a></small></h2>
       <ol class="steps" id="steps" tabindex="0" aria-label="Steps"></ol></section>
+    <section class="card"><h2 data-icon="sliders">Brand settings <small id="own"></small></h2>
+      <dl class="settings"><dt>Tone</dt><dd class="tags" id="tone"></dd><dt>Languages</dt><dd class="tags" id="languages"></dd><dt>The agent may</dt><dd class="tags" id="actions"></dd></dl>
+      <p class="foot">The rules, such as STOP and no Sundays, are the same for every brand.</p></section>
   </div>
 </main>
 <script src="/look.js"></script>
@@ -80,6 +87,21 @@ async function load() {
   for (const m of c.messages) add(add($("messages"), "div", m.text, "bubble " + m.who), "small", m.at.slice(11, 16));
   $("messages").scrollTop = $("messages").scrollHeight;
   showSteps($("steps"), c.steps);
+  showSettings(c.settings, c.brand);
+}
+
+const MAY = { new_slot: "Change the time", new_address: "Change the address", pay_online: "Take online payment", return: "Send it back" };
+function showSettings(s, brand) {
+  $("own").textContent = s.own ? `${brand}'s own` : "The usual ones";
+  $("tone").replaceChildren();
+  add($("tone"), "span", s.tone === "friendly" ? "Friendly" : "Polite", "tag");
+  $("languages").replaceChildren();
+  for (const one of s.languages) add($("languages"), "span", LANGUAGES[one] || one, "tag");
+  $("actions").replaceChildren();
+  for (const [action, allowed] of Object.entries(s.actions)) {
+    const tag = add($("actions"), "span", MAY[action] || action, allowed ? "tag" : "tag no");
+    if (!allowed) tag.title = "Not allowed for this brand";
+  }
 }
 
 async function send(what, body) {
