@@ -4,7 +4,7 @@ When a courier can't deliver a cash-on-delivery parcel, the parcel often goes ba
 
 This project is a chat agent that contacts the customer soon after a failed delivery, fixes the problem in their own language, and writes the result back to Dellivery's delivery system (the TMS).
 
-**Status:** all 60 parts are built, tested and live.
+**Status:** all 60 parts are built, tested and live. The [feature status](#feature-status) shows each point of the brief.
 
 **Read next:** [Architecture](ARCHITECTURE.md) (how it works and why) · [Discovery](docs/discovery.md) (the problem, users and goals) · [Clickable map](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/)
 
@@ -19,6 +19,12 @@ This project is a chat agent that contacts the customer soon after a failed deli
 5. Press **See it on the desk** to open the same delivery as Dellivery's team sees it. There you can take over the chat.
 
 The **Team desk** shows every failed delivery, and **Results** shows the numbers.
+
+**To see the three bonus features:**
+
+- **Voice call:** press **Talk instead** at the top of a chat, then **Answer**. Chrome works best.
+- **Pincode check:** pick "Wrong address" and send `Flat 12, Lake Road, near City Bank, 999999`. The agent says that we don't deliver there.
+- **Hindi and Tamil script:** pick हिन्दी or தமிழ் at the start.
 
 If that link doesn't open, use the [backup link](https://35-244-52-145.sslip.io).
 
@@ -271,20 +277,28 @@ The brief left these open, so we decided:
 - **Test parcels are counted apart,** so they can't make the real rescue number look better.
 - **Left out on purpose:** real WhatsApp, our own AI model, and logins for the desk. The reasons are in [Discovery](docs/discovery.md).
 
-## Where AI helped
+## AI usage log
 
 **In the product,** the AI only reads messages. It fills in a form with what the customer wants or asks. It never decides, never writes a reply, and never sees a phone number, name or address that we could find.
 
 **While building,** an AI assistant wrote most of the code and the tests. Before the code for a part was written, I explained in my own words what it does, why, how it can fail and what it needs. Those answers are on the [map](docs/map/README.md).
 
-AI also made mistakes. Four that we caught:
+| Date | What AI was used for |
+|---|---|
+| 22 Dec | Drawing the map of 11 boxes and 60 parts with me, and checking it against the brief. The first code: server, clock and settings |
+| 23 Dec | Code and tests for most of the 60 parts. Writing and checking the Hindi, Hinglish and Tamil sentences. Comparing three AI models. Writing 100 test messages and playing customers |
+| 24 Dec | Reading the test chats and improving the replies. Rebuilding the website. Taking a new address on the voice call. Checking the whole project against the brief |
 
-| What went wrong | How it was noticed | The fix |
-|---|---|---|
-| Three AI tests at the same time made Google refuse us, and the sample score fell to 117 of 300 | Every miss was a missing reply, not a wrong one | Wait 1, 2 and 4 seconds before asking again |
-| "ok what days do you come" was booked, although the customer only asked something | We chatted with the agent and read every reply | Our own code looks for a question, and such a message never books |
-| Right after a restart, the live check failed | Two quick restarts made it happen again: we forget our count of TMS calls, but the TMS doesn't | Wait a minute before the first look at the list |
-| The voice call would have rung for a customer who had already answered | A test written before the code | Check for an answer first |
+**What went wrong, and how we noticed.** Most of these were the AI's mistakes.
+
+| Date | What went wrong | How it was noticed | The fix |
+|---|---|---|---|
+| 22 Dec | Vercel ran its own second copy of the agent, instead of passing visitors on to our server | We sent a marked visit through each link, and our server got only one | Corrected the setting in Vercel |
+| 23 Dec | We expected a changed slot to keep its ticket number | A test on the real TMS: it said OK and kept the old slot | A new decision gets a new ticket |
+| 23 Dec | Three AI tests at the same time made Google refuse us, and the sample score fell to 117 of 300 | Every miss was a missing reply, not a wrong one | Wait 1, 2 and 4 seconds before asking again |
+| 23 Dec | The voice call would have rung for a customer who had already answered | A test written before the code | Check for an answer first |
+| 23 Dec | Right after a restart, the live check failed | Two quick restarts made it happen again: we forget our count of TMS calls, but the TMS doesn't | Wait a minute before the first look at the list |
+| 24 Dec | "ok what days do you come" was booked, although the customer only asked something | We chatted with the agent and read every reply | Our own code looks for a question, and such a message never books |
 
 ## Run it yourself
 

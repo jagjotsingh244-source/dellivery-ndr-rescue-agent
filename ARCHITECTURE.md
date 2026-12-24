@@ -2,6 +2,8 @@
 
 How the agent works, why it is built this way, and what I would change for a real rollout. The [README](README.md) shows the 11 boxes and what's inside each one. The [clickable map](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/) shows the same, with the reasons for every part.
 
+**Go to:** [Diagram](#diagram) · [Main decisions](#the-main-decisions) · [Trade-offs](#trade-offs) · [Data model](#data-model) · [Known limits](#known-limits)
+
 ## In one minute
 
 - One Python program (FastAPI) on one small Google Cloud server, with one SQLite file for its records.
@@ -10,7 +12,18 @@ How the agent works, why it is built this way, and what I would change for a rea
 - Every write is saved with its own ticket number before it is sent, so nothing is booked twice.
 - Every step is saved with its reason, so the desk can see why something happened.
 
-## What happens when a customer says yes
+## Diagram
+
+<a href="docs/map/whole-journey-light.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/map/whole-journey-dark.png">
+  <img alt="The 11 boxes of the agent, the people and systems outside, and what they ask each other" src="docs/map/whole-journey-light.png">
+</picture>
+</a>
+
+Everything inside the dashed frame is our agent. Each arrow starts at the one who asks. Two small arrows are left out, to keep it readable: the Ops console also asks the TMS client for a new test shipment, and for a customer's details when someone opens a delivery.
+
+### What happens when a customer says yes
 
 ```mermaid
 sequenceDiagram
@@ -61,15 +74,13 @@ So the agent can explain a no, but nobody can talk it into a yes. The rule and t
 
 **When the agent is stuck, a person takes over.** That happens after three tries at the same question, a third wrong pincode, when none of our times suits them, or when they ask for a person. The agent says it once, asks nothing more and books nothing. A STOP still works.
 
-*What I gave up:* free-flowing replies.
-
 ### 2. Personal data stays with us
 
 Before the AI sees a message, our code covers phone numbers, names and addresses. It uses what the TMS knows about this customer, plus general patterns. If it isn't sure, it covers the word. Our own file gets the same covered text.
 
 Our code reads a new address itself. It waits in our file only until the TMS has it, and is then wiped. The customer's name, phone and address are kept only in memory.
 
-*What I gave up:* the AI's help with messy addresses. If our code can't find the house number, landmark or pincode, the agent asks for that one part.
+If our code can't find the house number, landmark or pincode, the agent asks for that one part.
 
 ### 3. One ticket per decision
 
@@ -83,15 +94,26 @@ The TMS ignores a write when it already knows its ticket number (the `Idempotenc
 
 A changed slot needs a new ticket because of a trap in the TMS: with an old ticket and a new slot it says OK and keeps the **old** slot. For the same reason, we compare its answer with what we asked for.
 
-### 4. A plain "yes" always works
+### 4. A plain "yes" is enough to book
 
-Every question offers an answer: "Shall we come tomorrow morning?" A "yes" only counts for the question the customer was looking at when they wrote it. Only a clear yes books: naming a time, or "ok, but when?", gets an answer and the question again.
+The agent always offers a time: "Shall we come tomorrow morning?" Only a new address has to be typed or said. A "yes" only counts for the question the customer was looking at when they wrote it. Only a clear yes books: naming a time, or "ok, but when?", gets an answer and the question again.
 
 ### 5. One server, one file
 
 It is small enough to explain line by line. The timer runs all day, and the disk keeps the records.
 
-*What I gave up:* running on many servers. See [For a real rollout](#for-a-real-rollout).
+## Trade-offs
+
+| What I chose | What I gained | What I gave up |
+|---|---|---|
+| The AI only fills in a form, and every reply is ready-made | Nobody can talk the agent into a promise | Free-flowing replies |
+| Our own code reads a new address | The address never reaches the AI | The AI's help with messy addresses |
+| Only a clear yes books | No booking that the customer didn't agree to | Sometimes the customer has to answer one more question |
+| A person takes over when the agent is stuck | No guessing, and no endless loop | Those customers wait for the desk |
+| We read the TMS's list ourselves, and don't use its webhooks | A lost alert can't lose a customer | Speed: a new failure can wait up to 13 minutes |
+| After a STOP we are silent | The rule in the brief is always kept | A last message that confirms the STOP |
+| The browser speaks and listens on the voice call | It costs nothing and needs no phone number | A real phone call |
+| One server and one SQLite file | Small enough to explain line by line | Running on many servers. See [For a real rollout](#for-a-real-rollout) |
 
 ## Working with the TMS
 
@@ -119,9 +141,41 @@ After a STOP we send nothing at all, not even a goodbye. The sample chats confir
 
 **One exception:** all fresh test shipments in the sandbox share one phone number. For that number we block only the shipment, or one STOP would silence every later test.
 
-## What we store
+## Data model
 
-One SQLite file with these tables:
+One SQLite file with eight tables. Everything belongs to a case, which is one failed delivery.
+
+```mermaid
+erDiagram
+    cases ||--o{ messages : "chat"
+    cases ||--o{ writes : "sent to the TMS"
+    cases ||--o{ ai_calls : "cost"
+    cases }|--o{ events : "steps, by shipment number"
+    cases ||--o| judge_keys : "key of a test chat"
+    cases ||--o| stop_labels : "whose chat it is"
+    stop_labels }o--o| stop_list : "after a STOP"
+    cases {
+        string id
+        string awb
+        string reason
+        string language
+        string question
+        string booked_day
+        string booked_slot
+    }
+    writes {
+        string action
+        string ticket
+        string state
+    }
+    events {
+        string box
+        string what
+        string why
+    }
+```
+
+The picture shows only the main columns. `awb` is the shipment number. A parcel that fails twice has two cases, and both share the same steps.
 
 | Table | What it holds |
 |---|---|
