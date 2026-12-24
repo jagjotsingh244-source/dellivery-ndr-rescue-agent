@@ -175,3 +175,11 @@ def test_the_results_page_and_the_shared_look_load(site):
     for path, words in (("/results", "Rescued"), ("/look.css", ".card"), ("/look.js", "function")):
         status, text, _ = site(path)
         assert status == 200 and words in text
+
+
+def test_the_results_page_shows_every_number_the_brief_asks_for(site):
+    """The redesign lost two of them, although we kept counting them."""
+    page, numbers = site("/results")[1], json.loads(site("/desk/cases")[1])["numbers"]["test"]
+    for title, place, number in (("Contacted", "contacted", "contacted"), ("Resolved", "resolved", "resolved"),
+                                 ("Rescued", "rescued", "rescued"), ("Time to resolve", "minutes", "minutes_to_resolve")):
+        assert f">{title}</h2>" in page and f'id="{place}"' in page and f"test.{number}" in page and number in numbers

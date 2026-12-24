@@ -9,24 +9,23 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
 <link rel="stylesheet" href="/look.css">
 <style>
-  .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
-  .four .card { padding: 20px 22px; }
+  .six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+  .six .card { padding: 20px 22px; }
   .big { display: flex; align-items: center; justify-content: space-between; min-height: 58px; font-size: 36px; font-weight: 600; letter-spacing: -.045em; line-height: 1.05; }
   .ring { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; letter-spacing: -.02em;
           background: radial-gradient(#fff 59%, #0000 61%), conic-gradient(var(--mark) var(--part), #e9e9ec 0); }
-  .four .foot { margin-top: 12px; }
+  .six .foot { margin-top: 12px; }
   .two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 18px; }
   .two .bars { --high: 262px; }
   .wide { margin-bottom: 18px; }
   .wide p + p { margin-top: 8px; }
   .wide p { max-width: 82ch; }
   a.report { color: #0d4fc9; text-decoration: underline; text-underline-offset: 3px; }
-  @media (max-width: 1040px) { .four { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 860px) {
     .two { grid-template-columns: minmax(0, 1fr); }
     .two .bars { --high: 178px; }
-    .four { gap: 12px; }
-    .four .card { padding: 16px; }
+    .six { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .six .card { padding: 16px; }
     .big { font-size: 28px; }
     .ring { width: 46px; height: 46px; font-size: 11.5px; }
   }
@@ -38,10 +37,12 @@
 <main class="wrap">
   <div class="head"><h1>Results</h1><span class="tag">From the test chats</span></div>
   <p class="problem" id="problem" role="alert"></p>
-  <div class="four">
+  <div class="six">
     <section class="card"><h2 data-icon="chat">Contacted</h2><div class="big" id="contacted">–</div><p class="foot">got our first message</p></section>
     <section class="card"><h2 data-icon="person">Replied</h2><div class="big" id="replied">–</div><p class="foot">of those we contacted</p></section>
+    <section class="card"><h2 data-icon="check">Resolved</h2><div class="big" id="resolved">–</div><p class="foot">got a result, of those who replied</p></section>
     <section class="card"><h2 data-icon="box">Rescued</h2><div class="big" id="rescued">–</div><p class="foot">of those who replied</p></section>
+    <section class="card"><h2 data-icon="clock">Time to resolve</h2><div class="big" id="minutes">–</div><p class="foot">for a typical chat. Testers reply at once</p></section>
     <section class="card"><h2 data-icon="rupee">Cost per rescue</h2><div class="big" id="rupees">–</div><p class="foot">AI only, no server</p></section>
   </div>
   <section class="card wide">
@@ -78,6 +79,7 @@ function ring(place, count, of) {
   add($(place), "span", part, "ring").style.setProperty("--part", part);
 }
 
+const howLong = minutes => minutes === null ? "–" : minutes < 1 ? "< 1 min" : minutes < 60 ? minutes + " min" : Math.round(minutes / 6) / 10 + " h";
 async function load() {
   try {
     const r = await fetch("/desk/cases?status=stuck", { cache: "no-store" });
@@ -85,7 +87,9 @@ async function load() {
     const found = await r.json(), test = found.numbers.test, real = found.numbers.real;
     ring("contacted", test.contacted);
     ring("replied", test.replied, test.contacted);
+    ring("resolved", test.resolved, test.replied);
     ring("rescued", test.rescued, test.replied);
+    $("minutes").textContent = howLong(test.minutes_to_resolve);
     $("rupees").textContent = test.rupees_per_rescue === null ? "–" : "₹" + test.rupees_per_rescue.toFixed(2);
     const other = test.resolved - test.rescued, open = test.replied - test.resolved;
     $("others").textContent = test.replied ? `${number(test.replied)} customers replied and ${number(test.rescued)} of them agreed to a new time. ${number(other)} got something else they asked for, `
