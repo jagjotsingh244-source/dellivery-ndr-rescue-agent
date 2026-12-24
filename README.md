@@ -31,6 +31,24 @@ If that link doesn't open, use the [backup link](https://35-244-52-145.sslip.io)
 
 After a STOP, `messages` is empty, because we never write to that customer again.
 
+## Feature status
+
+The list from the brief. "Live" means it works on the link above.
+
+| Feature | Status | Where to see it |
+|---|---|---|
+| **M1** Discovery note | Done | [docs/discovery.md](docs/discovery.md), 2 pages |
+| **M2** TMS integration: retries, rate limit, every page, no double booking | Live | [Working with the TMS](ARCHITECTURE.md#working-with-the-tms) |
+| **M3** Conversation agent: an opening for each failure reason, four languages, new slot, address, prepaid, one reminder, polite closing | Live | [Try the agent](https://ndr-rescue-agent.vercel.app) |
+| **M4** Write-back, and a timeline for each shipment | Live | Team desk: open a delivery, "What the agent did" |
+| **M5** Ops console: list with filters, conversation, takeover, metrics | Live, two numbers missing | [Team desk](https://ndr-rescue-agent.vercel.app/desk) and [Results](https://ndr-rescue-agent.vercel.app/results). "Resolved" and "time to resolve" are counted, but the page doesn't show them yet |
+| **M6** Safety: personal data hidden from the AI and logs, no promises, STOP | Live | [Personal data](ARCHITECTURE.md#2-personal-data-stays-with-us) and [STOP](ARCHITECTURE.md#stop) |
+| **G1** Score on the 300 sample chats, and ₹ per rescue | Done | [Test report](docs/eval-results.md) and the Results page |
+| **G2** Settings per brand: tone, allowed actions, languages | Live | Team desk: open a delivery, "Brand settings". Only Bewakoof has its own, as our example |
+| **Bonus** Voice call when the reminder gets no reply | Live, in the browser | "Talk instead" in the chat starts one at once. Not tested with a real voice yet |
+| **Bonus** Pincode check | Live | Give a new address in the chat |
+| **Bonus** Replies in Hindi and Tamil script | Live | Pick हिन्दी or தமிழ் at the start. No native speaker has checked them |
+
 ## Results
 
 Measured on 23 and 24 December 2026, with Google's `gemini-3.1-flash-lite`. Results for each language are in the [test report](docs/eval-results.md).
