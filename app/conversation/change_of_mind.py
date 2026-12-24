@@ -40,7 +40,7 @@ def keep(db, case, booking):
     """The TMS has this booking. No other question is open now."""
     day = booking.day.isoformat()
     db.execute("UPDATE cases SET stage = 'booked', question = 'slot', offer_day = ?, offer_slot = ?, booked_day = ?, "
-               "booked_slot = ?, wish_day = ?, wish_slot = ? WHERE id = ?",
+               "booked_slot = ?, wish_day = ?, wish_slot = ?, refused = NULL WHERE id = ?",
                [day, booking.slot, day, booking.slot, day, booking.slot, case["id"]])
 
 

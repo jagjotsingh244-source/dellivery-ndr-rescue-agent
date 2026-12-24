@@ -106,7 +106,7 @@ def test_after_wrong_twice_a_return_still_needs_its_own_yes(customer):
 def test_a_city_we_do_not_know_goes_to_a_person(customer, tms):
     tms.served.add("194101")
     riya = customer("ADDRESS_ISSUE")
-    assert "asked our team" in riya.say("Flat 12, Test Towers, near City Bank, 194101", "new_address")
+    assert "take over from here" in riya.say("Flat 12, Test Towers, near City Bank, 194101", "new_address")
     assert "city" in riya.case()["needs_person"] and riya.did == []
 
 
@@ -129,7 +129,7 @@ def test_after_a_city_we_do_not_know_a_yes_books_nothing_at_the_old_address(cust
     riya = customer()
     assert "Shall we come" in riya.first
     riya.say("Flat 12, Test Towers, near City Bank, 194101", "new_address")
-    assert "6-digit pincode" in riya.say("ok, yes", "yes") and riya.did == []
+    assert "with our team" in riya.say("ok, yes", "yes") and riya.did == []
 
 
 @pytest.mark.parametrize("text", ["Flat 12, Test Towers, near City Bank, Bengaluru 560034", "Flat 12, Test Towers, bangalore, near City Bank, 560034",
@@ -153,3 +153,13 @@ def test_a_landmark_with_a_city_in_its_name_stays(customer):
 def test_a_street_with_a_city_in_its_name_stays(customer):
     riya = customer("ADDRESS_ISSUE")
     assert "Flat 12, Mumbai Road, City Bank, Bengaluru 560034" in riya.say("Flat 12, Mumbai Road, near City Bank, 560034", "new_address")
+
+
+def test_a_third_wrong_pincode_goes_to_a_person_and_each_one_is_explained(customer):
+    """Jagjot's own chat on 24 December: four wrong pincodes, and the same sentence each time."""
+    riya = customer("ADDRESS_ISSUE")
+    assert "can't find that pincode. Please check all 6 digits" in riya.say("Flat 12, Test Towers, near City Bank, 56003", "new_address")
+    second = riya.say("1234", "new_address")
+    assert "can't find that pincode" in second and "shall we send the parcel back?" in second
+    assert riya.say("12", "unclear") == "A person from our team will take over from here. They'll write to you in this chat."
+    assert riya.did == []

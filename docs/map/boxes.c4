@@ -52,7 +52,7 @@ model {
 
     understand = box "Understand" "Turns a message into facts" {
       description """
-        **Goes in:** the customer's message and the question we last asked.
+        **Goes in:** the customer's message, the question we last asked and, if the message is unclear, the last six messages.
 
         **Comes out:** facts: what they want or ask, the day, the slot, the address parts and the language.
 

@@ -7,7 +7,7 @@ from datetime import date
 
 from app.conversation import change_of_mind, stay_polite
 from app.conversation.read_back import wish_of
-from app.conversation.suggest_answer import agreed, another, last_day, offered, why_not_theirs
+from app.conversation.suggest_answer import LATER, agreed, another, last_day, offered, why_not_theirs
 from app.decide import allowed_actions, no_promises, pincode_first, returns, slot_after_fix
 from app.decide.dates_slots import why_not
 from app.decide.pincode_first import FIXING, Draft
@@ -22,7 +22,7 @@ def remarks(case, facts, question, draft, prepaid, now):
     if "complaint" in said and "abuse" not in wants:
         names.append("sorry_for_that")
     if "keep_cash" in said and "prepaid" not in wants:
-        names.append("already_prepaid" if prepaid else "cash_ok" if case["reason"] == "COD_NOT_READY" else "payment_same")
+        names.append("no_cash_now" if prepaid else "cash_ok" if case["reason"] == "COD_NOT_READY" else "payment_same")
         if question == "pay_online":
             wants = wants - {"yes"} | {"no"}
         elif question in ("slot", "want_it", "return"):  # the no is about the payment, and they do want the parcel
@@ -32,6 +32,8 @@ def remarks(case, facts, question, draft, prepaid, now):
     if "special_wish" in said:
         names.append("cannot_promise")
     why_not_that_day = "far_day" in said or ("new_slot" in wants and why_not_theirs(now, day, facts.slot))
+    if "night" in said and "what_time" not in said and not why_not_that_day:  # "9 pm?" gets the answer about the hour
+        names.append("no_night")
     if "our_rules" in said and not why_not_that_day:  # the reason has the rule in it already
         names.append("our_rules")
     elif "change_later" in said:
@@ -130,6 +132,27 @@ def booking_before_stop(case, facts, now):
         return None
     too_late = case["stage"] in ("booked", "returned") or why_not(booking.day, booking.slot, now)
     return None if too_late else booking
+
+
+def turned_down(case, facts, wants, question, now):
+    """The times that don't suit them, the way our file keeps them. We never offer one of these again, unless they name
+    it themselves. `wants` and `question` are what is left after remarks(), and None when they had not seen our question."""
+    never, named = set(filter(None, (case["refused"] or "").split(","))), (facts.day, facts.slot)
+    on = facts.bad_day or (facts.day if facts.day and facts.bad_slots else None)
+    never |= {f"{on or 'any'} {slot}" for slot in facts.bad_slots} or ({f"{on} any"} if on else set())
+    asks_for_another = "new_slot" in wants and named == (None, None)
+    if question == "slot" and case["offer_day"] and ("no" in wants or asks_for_another) and not (facts.bad_day or facts.bad_slots):
+        never.add(f"{case['offer_day']} {case['offer_slot']}")
+    if "new_slot" in wants or "yes" in wants:
+        if facts.day and facts.slot:
+            never -= {f"{facts.day} {facts.slot}", f"{facts.day} any", f"any {facts.slot}"}
+        elif facts.day:
+            never -= {f"{facts.day} any"}
+        elif facts.slot:
+            never -= {f"any {facts.slot}"}
+    if why_not_theirs(now, *named) == "too_far":
+        never.add(LATER)
+    return ",".join(sorted(never)) or None
 
 
 def save_wish(db, case_id, wish):

@@ -32,13 +32,13 @@ Each chat is played to the end through the same two endpoints a test script uses
 
 | Where | Rescued | AI cost | Per rescue |
 |---|---|---|---|
-| The 300 samples | 128 | ₹24.03 | **about 19 paise** |
+| The 300 samples | 128 | ₹26.90 | **about 21 paise** |
 
 - The cost counts every chat, also those that were not rescued.
 - 128 looks low, but most of the others were never meant to be rescued: they want a return, say STOP, or never reply. The 55 address chats end before a time is agreed.
-- It was 11 paise before 24 December. Now the AI also passes on what people say besides a request, so its instructions are longer.
+- It was 11 paise before 24 December. Now the AI also passes on what people say besides a request, so its instructions are longer. An unclear message is read a second time, with the messages before it.
 - This is only the AI's cost. The server and real WhatsApp messages are not in it.
-- Many samples use the same sentence. The test sends each different question to the AI once, so the run itself, with our own 31 chats, cost ₹8.26. The ₹24.03 is what 300 separate customers would cost.
+- Many samples use the same sentence. The test sends each different question to the AI once, so the run itself, with our own 31 chats, cost ₹9.68. The ₹26.90 is what 300 separate customers would cost.
 
 ## Our own harder chats: 31 of 31
 
@@ -61,6 +61,23 @@ The agent tells the rules it knows: which days we deliver, how far ahead, and th
 
 - 20 questions about rules, in four languages: 19 of 20 read right. The miss is a Tamil message in English letters, "apram time maatha mudiyuma?" ("can I change the time later?"). The agent takes it as a wish for another time and asks again, so nothing wrong is booked. We changed the wording of the rules while testing on this list, so it is not proof for new questions.
 - The first wording made the agent worse at STOP, and it read a Tamil "yes, ok" as a no. The old lists of messages caught both before the release. Our own code now reads "yes, ok" without the AI.
+
+## Real chats, replayed
+
+The scores were good, but chatting with the agent did not feel good. So on 24 December we read every chat on the desk. The agent broke no rule, but it offered a time again that somebody had just refused, didn't explain why it can't come at night, and asked the same question over and over.
+
+We changed the agent and played 89 different chats again on the fake TMS, with the real AI:
+
+| | Before | After |
+|---|---|---|
+| Rules broken | 0 | 0 |
+| The same reply twice in a row | 14 | 0 |
+| Chats with a booking | 57 | 60 |
+| Stuck, and handed to a person | 0 | 4 |
+
+- When a person is needed, the agent says so once and asks nothing more. A STOP still works.
+- The AI may read the last six messages to understand an unclear one. In the first version this made it too quick: it took "come Friday morning" as a yes. So a yes, a STOP, a return and paying online now count only if the message says it by itself.
+- We changed the agent while reading these chats, so they are not proof for new ones. The customers' answers were also typed for the old replies.
 
 ## What this doesn't show
 

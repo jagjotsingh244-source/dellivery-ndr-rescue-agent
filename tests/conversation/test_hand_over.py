@@ -5,6 +5,7 @@ from datetime import date
 import pytest
 
 from app.conversation import hand_over, one_reminder, stages
+from app.decide.replies import SENTENCES
 from app.foundation.handover_shapes import Facts
 from app.timeline.one_file import open_file
 from tests.conversation.read_back import HOME
@@ -162,16 +163,58 @@ def circles(customer):
     return hand_over.CIRCLES == desk().get(customer.id)
 
 
-def test_the_third_time_we_ask_the_same_question_the_desk_is_told(customer):
+TAKES_OVER = "A person from our team will take over from here. They'll write to you in this chat."
+HAS_IT = "Your message is with our team. A person will answer you here."
+
+
+def test_after_three_tries_a_person_takes_over_and_the_agent_asks_nothing_more(customer):
+    """Jagjot's rule, 24 December: say that a person takes over, and then no more questions."""
     ravi = customer()
-    ravi.say("not tomorrow, on the 24th", "unclear")
+    ravi.say("on the 24th", "unclear")
+    ravi.say("I said the 24th!", "unclear")
     assert not circles(ravi)
-    answer = ravi.say("I said the 24th!", "unclear")
-    assert "I've asked a person from our team" in answer and "Shall we come tomorrow, Thursday morning" in answer  # it still answers
-    assert circles(ravi)
-    assert "person" not in ravi.say("hello??", "unclear")  # we say it once
-    ravi.say("fine, yes", "yes")
-    assert ravi.booked == [(24, "morning")] and desk() == {}  # solved, so nobody has to look
+    assert ravi.say("the 24th!!", "unclear") == TAKES_OVER and circles(ravi)
+    assert ravi.say("hello??", "unclear") == HAS_IT
+    assert ravi.say("ok", "yes") == ravi.say("tomorrow evening", "new_slot", day=date(2026, 12, 24), slot="evening") == ""  # once is enough
+    assert ravi.booked == [] and circles(ravi)  # a yes to nothing is no yes
+
+
+def test_after_a_handover_a_stop_in_any_words_still_works(customer):
+    riya = customer()
+    assert riya.say("give me a human", "person") == TAKES_OVER and desk() == {riya.id: hand_over.ASKED}
+    assert riya.say("come tomorrow evening and don't text me again", "stop", "new_slot", day=date(2026, 12, 24), slot="evening") == ""
+    assert riya.shipment["opted_out"] and riya.booked == []  # a person has it now, so we book nothing
+    assert riya.say("hello?", "unclear") == ""
+
+
+def test_after_a_handover_there_is_no_reminder(customer, clock):
+    riya = customer()
+    riya.say("give me a human", "person")
+    clock.later(hours=3)
+    one_reminder.look()
+    assert riya.saved()[-1] == TAKES_OVER
+
+
+def test_when_the_person_gives_it_back_the_agent_goes_on(customer):
+    riya = customer()
+    riya.say("give me a human", "person")
+    hand_over.take(riya.id, "Asha")
+    hand_over.hand_back(riya.id)
+    assert "Shall we come tomorrow, Thursday morning?" in riya.saved()[-1] and desk() == {}
+    riya.say("yes", "yes")
+    assert riya.booked == [(24, "morning")]
+
+
+def test_a_wish_for_a_person_keeps_the_booking_they_have(customer):
+    riya = customer()
+    riya.say("yes", "yes")
+    assert riya.say("let me talk to somebody", "person") == TAKES_OVER
+    assert riya.booked == [(24, "morning")] and riya.case()["booked_day"] == "2026-12-24"
+
+
+@pytest.mark.parametrize("language", ["en", "hinglish", "hi", "ta"])
+def test_no_handover_sentence_asks_anything(language):
+    assert not any("?" in SENTENCES[name][language] for name in ("person_takes_over", "person_has_it"))
 
 
 def test_a_new_answer_each_time_is_not_a_circle(customer):
@@ -190,7 +233,8 @@ def test_going_back_and_forth_between_two_questions_is_a_circle_too(customer):
     for _ in range(3):
         riya.say("Flat 12, Test Towers, 560034", "new_address")  # we ask for the landmark
         riya.say("City Bank", "new_address")                     # we show the address, and they say it is wrong
-    assert "Is this your new address" in riya.saved()[-1] and circles(riya)
+    assert "Is this your new address" in riya.saved()[-1] and not circles(riya)
+    assert riya.say("Flat 12, Test Towers, 560034", "new_address") == TAKES_OVER and circles(riya)
 
 
 def test_after_a_booking_we_count_from_zero(customer):

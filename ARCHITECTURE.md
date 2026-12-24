@@ -46,7 +46,7 @@ The customer hears "booked" only after the TMS's answer matches what we asked fo
 
 The AI's answer has to fit a fixed form. A value we don't know, or a day that is over, is refused, and the AI gets one more try. If it still fails, a person reads the message. The agent sends nothing in the meantime, because the message could be a STOP.
 
-**The AI understands more than requests.** The form also has boxes for "asks what time", "asks about our rules", "isn't sure yet", "complains" and eight more. These never change anything in the TMS. They only choose which approved sentence comes first.
+**The AI understands more than requests.** The form also has boxes for "asks what time", "asks about our rules", "isn't sure yet", "complains", "wants us at night" and eight more. These never change anything in the TMS. They only choose which approved sentence comes first.
 
 | The customer writes | The AI fills in | Our code does |
 |---|---|---|
@@ -56,6 +56,10 @@ The AI's answer has to fit a fixed form. A value we don't know, or a day that is
 | "ok, I'll tell you later" | isn't sure yet | Books nothing |
 
 So the agent can explain a no, but nobody can talk it into a yes. The rule and the sentence are both in our code.
+
+**Unclear messages get a second look.** "That day is fine" means nothing alone, so the AI reads such a message once more, with the last six messages, all covered. But older messages may never make something happen. A yes, a STOP, a return and paying online count only when this message says it by itself.
+
+**When the agent is stuck, a person takes over.** That happens after three tries at the same question, a third wrong pincode, when none of our times suits them, or when they ask for a person. The agent says it once, asks nothing more and books nothing. A STOP still works.
 
 *What I gave up:* free-flowing replies.
 

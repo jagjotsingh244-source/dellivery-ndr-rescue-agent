@@ -5,16 +5,24 @@ from app.decide.dates_slots import STARTS, why_not
 from app.decide.replies import DAYS, OR, SLOTS
 from app.foundation.handover_shapes import REMARKS, Booking
 
+LATER = "later"  # kept next to the times they turned down: they know that we only come within 3 days
 
-def suggest(now, day=None, slot=None):
-    """The allowed slot nearest to what they named. If they named nothing: tomorrow morning."""
+
+def suggest(now, day=None, slot=None, refused=None):
+    """The allowed slot nearest to what they named, without a time they turned down. If they named nothing: tomorrow morning."""
     wished = day or now.date() + timedelta(days=1)
     order = list(STARTS)
 
     def distance(option):
         days = (option[0] - wished).days
         return abs(days), days < 0, abs(order.index(option[1]) - order.index(slot or "morning"))  # a tie: the later day
-    return min(_allowed(now), key=distance)
+    return min(left(now, refused) or _allowed(now), key=distance)
+
+
+def left(now, refused):
+    """Every allowed (day, slot) they have not turned down. `refused` is how our file keeps it: "2026-12-26 evening,any morning"."""
+    never = set((refused or "").split(","))
+    return [(day, slot) for day, slot in _allowed(now) if not {f"{day} {slot}", f"{day} any", f"any {slot}"} & never]
 
 
 def offered(case):
@@ -60,9 +68,14 @@ def _allowed(now):
     return [(day, slot) for day in days for slot in STARTS if why_not(day, slot, now) is None]
 
 
-def free_days(now, language):
+def turned_down_times(refused):
+    """How many of our own offers they said no to. "Any morning" is no offer: they told us that themselves."""
+    return len([one for one in (refused or "").split(",") if " " in one and "any" not in one])
+
+
+def free_days(now, language, refused=None):
     """Every day we can still come, such as "Friday, Saturday or Monday", so they can see what there is to choose from."""
-    *first, last = [DAYS[language][day.weekday()] for day in sorted({day for day, _ in _allowed(now)})]
+    *first, last = [DAYS[language][day.weekday()] for day in sorted({day for day, _ in left(now, refused) or _allowed(now)})]
     return f"{', '.join(first)} {OR[language]} {last}" if first else last
 
 

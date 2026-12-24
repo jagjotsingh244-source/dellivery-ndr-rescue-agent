@@ -75,7 +75,7 @@ def test_the_time_is_remembered_across_another_question(chat):
 def test_the_time_they_name_is_the_time_we_offer(chat):
     say, jobs = chat("CUSTOMER_NOT_REACHABLE")
     assert say("come tomorrow evening", "new_slot", day=THU, slot="evening") == \
-        "Thank you. Shall we come tomorrow, Thursday evening? Reply yes to confirm, or tell us a better time."
+        "Thank you. Shall we come tomorrow, Thursday evening?"
     assert "Friday evening" in say("no, friday", "new_slot", day=FRI)  # only the day changed
     assert jobs == []
 
@@ -94,7 +94,7 @@ def test_tomorrow_is_sunday_so_we_offer_monday(chat, monkeypatch):
     monkeypatch.setattr(india_clock, "now", lambda: datetime(2026, 12, 26, 10, tzinfo=INDIA))
     answer = say("come tomorrow evening", "new_slot", day=date(2026, 12, 27), slot="evening")
     assert answer == ("Sorry, we don't deliver on Sundays. We can come on Saturday, Monday or Tuesday. "
-                      "Shall we come Monday evening? Reply yes to confirm, or tell us a better time.")
+                      "Shall we come Monday evening?")
     say("yes", "yes")
     assert jobs == [Booking(awb="DLV1", day=date(2026, 12, 28), slot="evening")]
 
@@ -147,8 +147,8 @@ def test_after_a_booking_who_is_this_keeps_the_booking(customer):
 
 def test_asking_it_three_times_still_calls_a_person(customer):
     riya = customer()
-    answers = [riya.say("who is this", "what_parcel") for _ in range(3)]
-    assert "I've asked a person" in answers[1] + answers[2]
+    answers = [riya.say("who is this", "what_parcel", "still_wants") for _ in range(3)]
+    assert "?" in answers[0] and "?" in answers[1] and "take over from here" in answers[2] and "?" not in answers[2]
 
 
 ONE_AM = datetime(2026, 12, 24, 1, tzinfo=INDIA)  # Thursday, right after midnight
@@ -183,7 +183,7 @@ def test_a_time_they_turned_down_is_not_offered_again(chat, wants, time, offer):
 def test_a_day_that_is_too_far_gets_the_reason_also_when_they_turn_ours_down(chat):
     say, _ = chat("CUSTOMER_NOT_REACHABLE")
     answer = say("not tomorrow, monday", "new_slot", day=date(2026, 12, 28), bad_day=THU)
-    assert answer.startswith("Sorry, we can only come within the next 3 days: on Wednesday, Thursday, Friday or Saturday. "
+    assert answer.startswith("Sorry, we can only come within the next 3 days: on Wednesday, Friday or Saturday. "
                              "Shall we come Saturday morning?")
 
 
@@ -199,7 +199,7 @@ def test_not_tomorrow_means_the_next_day_after_it(chat):
     ("CUSTOMER_NOT_REACHABLE", "I'll tell you later", ("not_sure",), "No problem, take your time. Shall", "tomorrow, Thursday morning?"),
     ("CUSTOMER_NOT_REACHABLE", "thanks", ("thanks",), "You're welcome. Shall", "tomorrow, Thursday morning?"),
     ("FUTURE_DELIVERY_REQUESTED", "next week", ("far_day",), "Sorry, we can only come within the next 3 days: on Wednesday, Thursday, Friday or Saturday. Shall", "Saturday morning?"),
-    ("CUSTOMER_NOT_REACHABLE", "can't it be after 2 Jan?", ("new_slot",), "Sorry, we can only come within the next 3 days: on Wednesday, Thursday, Friday or Saturday. Shall", "Saturday morning?"),
+    ("CUSTOMER_NOT_REACHABLE", "can't it be after 2 Jan?", ("new_slot",), "Please tell us which day and time suits you. We can come on Wednesday, Thursday, Friday or Saturday. Shall", "Saturday morning?"),
     ("ADDRESS_ISSUE", "my address is right", ("address_ok",), "Thank you, we'll keep your address as it is. Shall", "tomorrow, Thursday morning?"),
     ("ADDRESS_ISSUE", "address is right, come another day", ("address_ok", "new_slot"), "Thank you, we'll keep your address", "Saturday morning?"),
     ("COD_NOT_READY", "no, cash only", ("no", "keep_cash"), "No problem, you can pay in cash. Shall", "tomorrow, Thursday morning?"),
@@ -243,7 +243,7 @@ def test_cash_after_the_link_is_checked_by_a_person_and_the_time_stays(customer)
     riya = customer("COD_NOT_READY")
     riya.say("yes", "yes")  # now the TMS has it as an online payment
     answer = riya.say("no, I want cash only", "no", "keep_cash")
-    assert answer.startswith("We've already sent you the link to pay online. I've asked a person")
+    assert answer.startswith("Your order is already set to online payment, and we can't change that here. Shall we come")
     assert "Shall we come tomorrow" in answer and riya.booked == []
     with open_file() as db:
         assert "cash" in db.execute("SELECT needs_person FROM cases").fetchone()[0]
@@ -285,7 +285,7 @@ def test_the_desk_still_knows_about_the_cash_after_the_booking(customer, said):
     riya = customer("COD_NOT_READY")
     riya.say("yes", "yes")
     answers = " ".join(riya.say("ok, but only cash", *wants) for wants in said)
-    assert "is booked for" in answers and "I've asked a person" in answers
+    assert "is booked for" in answers and "already set to online payment" in answers
     with open_file() as db:
         assert "cash" in db.execute("SELECT needs_person FROM cases").fetchone()[0]
 
@@ -297,17 +297,13 @@ def test_yes_and_cash_in_one_message_books_and_answers(chat):
         "Done! Your delivery is booked for tomorrow, Thursday morning. No problem, you can pay in cash."
 
 
-def test_nobody_is_told_twice_that_a_person_will_look(customer):
-    riya = customer("COD_NOT_READY")
-    riya.say("is upi ok?", "prepaid")
-    riya.say("yes upi", "prepaid")
-    assert riya.say("actually cash", "keep_cash").count("asked a person") == 1
-
-
 def test_answering_their_question_is_not_going_in_circles(customer):
     riya = customer()
-    assert "asked a person" not in riya.say("who is this?", "what_parcel") + riya.say("ok but when?", "yes", "what_time")
-    assert "asked a person" in riya.say("wat", "unclear") + riya.say("hmm", "unclear")
+    for text, *wants in (("who is this?", "what_parcel"), ("ok but when?", "yes", "what_time"), ("any discount?", "discount"),
+                         ("best phone?", "off_topic"), ("extra charge?", "ask_brand")):
+        assert "Shall we come tomorrow, Thursday morning?" in riya.say(text, *wants)
+    riya.say("wat", "unclear"), riya.say("hmm", "unclear")
+    assert "take over from here" in riya.say("wat", "unclear")
 
 
 def test_a_remark_never_hides_a_stop_or_an_insult(chat):
@@ -342,7 +338,7 @@ def test_do_you_deliver_on_sunday_gets_the_reason_once(chat):
     answer = say("why not sunday?", "our_rules", "new_slot", day=date(2026, 12, 27))
     assert "Monday to Saturday" not in answer and "3 days" in answer  # on a Wednesday, Sunday is also too far away
     assert say("do you come on saturday?", "our_rules", "new_slot", day=SAT) == \
-        f"{RULES} Shall we come Saturday morning? Reply yes to confirm, or tell us a better time."
+        f"{RULES} Shall we come Saturday morning?"
 
 
 @pytest.mark.parametrize("wants, says", [(("our_rules", "new_slot"), "Monday to Saturday"), (("our_rules", "far_day"), "Sorry, we can only come")])
@@ -379,4 +375,109 @@ def test_a_return_waits_until_their_question_about_the_money_is_answered(custome
 
 def test_a_question_about_the_rules_is_not_going_in_circles(customer):
     riya = customer()
-    assert "asked a person" not in "".join(riya.say("which days?", want) for want in ("our_rules", "change_later", "our_rules"))
+    assert "take over" not in "".join(riya.say("which days?", want) for want in ("our_rules", "change_later", "our_rules", "our_rules"))
+
+
+def test_a_time_they_turned_down_is_never_offered_again(customer):
+    """Jagjot's own chat on 24 December: he said no to Saturday evening, and got it offered two more times."""
+    riya = customer()
+    riya.say("on friday night", "new_slot", "night", day=FRI, slot="evening")
+    offers = [riya.say(text, *wants) for text, *wants in (("noo", "no"), ("noo", "no"), ("yess", "yes"))]
+    assert offers[0] == "No problem. Shall we come Saturday evening?" and offers[1] == "Do you still want the parcel?"
+    assert offers[2] == ("Please tell us which day and time suits you. We can come on Wednesday, Thursday, Friday or Saturday. "
+                         "Shall we come Saturday afternoon?")
+    assert "take over from here" in riya.say("no", "no") and riya.booked == []  # the third no: we have nothing better
+
+
+def test_a_time_they_turned_down_comes_back_when_they_name_it(customer):
+    riya = customer()
+    riya.say("no", "no")
+    assert "Shall we come tomorrow, Thursday morning?" in riya.say("ok tomorrow morning then", "new_slot", day=THU, slot="morning")
+    riya.say("yes", "yes")
+    assert riya.booked == [(24, "morning")] and riya.case()["refused"] is None
+
+
+def test_a_bad_part_of_the_day_stays_bad(customer):
+    riya = customer()
+    riya.say("mornings are bad", "new_slot", bad_slots=("morning",))
+    for text, *wants in (("not that day", "no"), ("what else?", "no")):
+        assert "morning" not in riya.say(text, *wants)
+
+
+def test_night_is_explained_once_and_is_no_yes(customer):
+    riya = customer()
+    first = riya.say("come at night", "new_slot", "night", slot="evening")
+    assert first == ("We don't come at night. Our last slot is the evening, after 4 PM. Shall we come tomorrow, Thursday evening?")
+    again = riya.say("come at night", "new_slot", "night", slot="evening")
+    assert again == "It isn't booked yet. Shall we come tomorrow, Thursday evening? Reply yes to confirm, or tell us a better time."
+    ravi = customer(awb="DLV10")
+    assert "Our last slot" in ravi.say("yes but come late", "yes", "night") and ravi.booked == []
+    ravi.say("ok yes", "yes")
+    assert ravi.booked == [(24, "morning")]
+
+
+def test_away_for_longer_than_we_can_wait(customer):
+    """First the days we have, then a return, and only then a person. The same sentence never comes twice."""
+    riya = customer("FUTURE_DELIVERY_REQUESTED")
+    assert "within the next 3 days" in riya.say("I'm in Dubai till 2 January", "far_day")
+    assert riya.say("how? I'm not in India", "far_day") == \
+        "Sorry, we can't keep the parcel that long. Shall we send the parcel back to the seller? Reply yes to confirm."
+    ravi = customer("FUTURE_DELIVERY_REQUESTED", awb="DLV10")
+    ravi.say("I'm in Dubai", "far_day"), ravi.say("till January", "far_day")
+    assert "take over from here" in ravi.say("no, keep it till January", "no", "far_day") and ravi.did == []
+    riya.say("ok send it back", "yes", "return")
+    assert riya.did == ["RTO_CONFIRMED"]
+
+
+def test_how_to_answer_is_explained_once(customer):
+    riya = customer()
+    assert "Reply yes to confirm" in riya.first
+    assert riya.say("friday evening", "new_slot", day=FRI, slot="evening") == "Thank you. Shall we come Friday evening?"
+    assert riya.say("no, afternoon", "new_slot", slot="afternoon") == "Shall we come Friday afternoon?"
+    arjun = customer("CUSTOMER_REFUSED", awb="DLV10")  # his first question is another one
+    assert arjun.say("yes I want it", "yes").endswith("Reply yes to confirm, or tell us a better time.")
+
+
+def test_your_last_day_after_all_is_offered_and_not_given_to_a_person(customer):
+    """A real chat: "next week", then "OK, whichever is your last day". The AI reads that as a date, but we do have a day."""
+    riya = customer("FUTURE_DELIVERY_REQUESTED")
+    riya.say("I'm away till next week", "far_day")
+    assert "can't keep the parcel that long" in riya.say("I said next week", "far_day")
+    assert riya.say("I do want it", "still_wants").startswith("Please tell us which day and time suits you. We can come on ")
+    assert "Shall we come Saturday" in riya.say("ok whatever your last day is", "new_slot", day=date(2026, 12, 30))
+    riya.say("yes", "yes")
+    assert [day for day, _ in riya.booked] == [26]
+
+
+def test_the_same_answer_never_comes_twice_in_a_row(customer):
+    """A real chat: "after 7", "8pm ok?", "but I said after 7 only"."""
+    riya = customer()
+    answers = [riya.say(text, *wants, slot="evening") for text, *wants in (
+        ("can you come after 7", "new_slot", "night"), ("8 pm ok?", "new_slot", "night"), ("but I said after 7 only", "new_slot"))]
+    assert "We don't come at night" in answers[0] and "It isn't booked yet" in answers[1] and "can't promise an exact hour" in answers[2]
+    ravi = customer(awb="DLV10")
+    answers = [ravi.say(text, "new_slot", "what_time", slot="evening") for text in ("come at 5 pm", "not that late, I said 5")]
+    assert "can't promise an exact hour" in answers[0] and "It isn't booked yet" in answers[1]
+
+
+def test_change_it_without_a_time_asks_which_time(customer):
+    riya = customer()
+    riya.say("yes", "yes")
+    answer = riya.say("no, change it", "new_slot")
+    assert answer.startswith("Please tell us which day and time suits you. We can come on ") and riya.booked == [(24, "morning")]
+
+
+def test_a_reason_is_not_repeated_word_for_word_either(customer):
+    riya = customer()
+    riya.say("hello", "unclear")
+    answers = [riya.say(text, "new_slot", day=date(2026, 12, 30)) for text in ("come on the 30th", "the last day you have", "the last day")]
+    assert "within the next 3 days" in answers[0] and "It isn't booked yet. Shall we come Saturday" in answers[1]
+    assert answers[2] != answers[1]
+
+
+def test_haan_and_our_time_books_and_our_time_alone_does_not(customer):
+    riya, ravi = customer(), customer(awb="DLV10")
+    ravi.say("tomorrow morning", "new_slot", day=THU, slot="morning")
+    assert ravi.booked == []
+    riya.say("haan, kal subah bhejo", "new_slot", day=THU, slot="morning")
+    assert riya.booked == [(24, "morning")]

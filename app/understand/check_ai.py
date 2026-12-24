@@ -28,9 +28,10 @@ class Slow(NotUsable):
     """No answer in time. A new question is usually answered at once."""
 
 
-def checked(ask, today):
-    """`ask` asks the AI and returns its words. Gives back the facts, or None when a person has to take over."""
-    left, slow, waits = TRIES, SLOW_TRIES, list(BUSY_WAITS)
+def checked(ask, today, once=False):
+    """`ask` asks the AI and returns its words. Gives back the facts, or None when a person has to take over.
+    `once`: only an extra question, so without an answer we go on at once."""
+    left, slow, waits = (1, 0, []) if once else (TRIES, SLOW_TRIES, list(BUSY_WAITS))
     while left:
         try:
             facts = Facts.model_validate_json(ask())

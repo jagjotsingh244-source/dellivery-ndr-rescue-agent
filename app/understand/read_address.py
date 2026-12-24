@@ -45,7 +45,7 @@ A_PLACE = re.compile(r"(?:temple|mandir|masjid|church|gurudwara|school|college|b
                      r"|bus stop|medical store|water tank|मंदिर|मस्जिद|स्कूल|बैंक|अस्पताल|கோவில்|கோயில்|பள்ளி|வங்கி)$", re.I)
 # A piece with one of these is about the parcel or the time, not about the place.
 NOT_A_PLACE = re.compile(r"\b(?:parcel|deliver\w*|(?:today|tomorrow|morning|afternoon|evening|(?:mon|tues|wednes|thurs|fri|satur)day)(?= *$| (?:at|by|in|ku|only|morning|afternoon|evening)\b)"
-                         r"|(?:subah|dopahar|shaam) ?(?:ko|tak|$)|bhej\w*|naalaikku|innaikku|varanum|vaanga(?= *$)|anuppunga|sonnen|told you|already)\b"
+                         r"|(?:subah|dopahar|shaam) ?(?:ko|tak|$)|bhej\w*|naalaikku|innaikku|varanum|vaanga(?= *$)|anuppunga|sonnen|told you|already|add (?:karo|kar do|kardo|it|pannunga))\b"
                          r"|पार्सल|डिलीवरी|भेज|सुबह|दोपहर|शाम को|பார்சல்|டெலிவரி|காலை|மதிய|மாலை|கொடுங்க|வாங்க|சொன்னே", re.I)
 LAST_WORDS = re.compile(r"(?:\s+(?:hai|hain|aur|and|nu|la|da|sonnen|sonnenla|sonna|dhaan|only|please|है|हैं|और)|(?<=[a-z])\s*[\u0B80-\u0BFF]{1,5})+$", re.I)
 BEFORE_THE_NUMBER = re.compile(r".*\b(?:its|it's|it is|naam|नाम|(?:number|no\.?) (?:aur|and) (?:street|road|gali)(?: is)?)\s+(?=(?:[A-Z]{1,2}[-/ ]?)?\d)", re.I)
@@ -53,9 +53,15 @@ TOLD_YOU = re.compile(r"\b(?:told|already|pehle|bataya|batayi|(?:bola|kaha) (?:t
 PEOPLE = re.compile(r"(?:^|\s)(?:aap|un|unke|us|is|kis|आप|उन|उस|इस|किस)$", re.I)  # "aap ke paas" means "do you have"
 
 
+# Only a number, after we asked for the pincode, but too short or too long to be one.
+NOT_SIX = re.compile(r"\W*(?:(?:sorry|it'?s|its)\W+)?(\d{1,4}|\d{8,9})\W*", re.I)
+
+
 def read(text, so_far=Found(), asked=None):
     """Adds what this message says to what we already have. `asked` is the part we just asked for."""
+    not_six = asked == "pincode" and NOT_SIX.fullmatch(plain(text))
     text, numbers, said_pincode = _take_out_numbers(text)
+    numbers = numbers or ([not_six[1]] if not_six else [])
     if missing(so_far) is None and numbers and _starts_a_house(text):
         so_far = Found()    # they saw a whole address and send a whole new one, so nothing of the old one stays
     again = missing(so_far) is None and _house_and_street(text)

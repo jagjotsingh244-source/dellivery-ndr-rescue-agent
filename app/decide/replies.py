@@ -43,6 +43,9 @@ SENTENCES = {
         "hinglish": "Kya hum {when} aayein? Confirm karne ke liye haan likhein, ya koi aur time batayein.",
         "hi": "क्या हम {when} आएँ? पक्का करने के लिए हाँ लिखें, या कोई और समय बताएँ।",
         "ta": "நாங்கள் {when} வரலாமா? உறுதி செய்ய ஆம் என்று அனுப்புங்கள், அல்லது வேறு நேரம் சொல்லுங்கள்."},
+    # The same question later in the chat. They know by now how to answer it.
+    "ask_slot_again": {"en": "Shall we come {when}?", "hinglish": "Kya hum {when} aayein?", "hi": "क्या हम {when} आएँ?",
+                       "ta": "நாங்கள் {when} வரலாமா?"},
     "ask_address": {
         "en": "Is something missing or wrong in your address? If yes, please send the house number, a landmark and the pincode.",
         "hinglish": "Kya aapke address mein kuch galat ya adhoora hai? Agar haan, toh house number, landmark aur pincode bhejein.",
@@ -132,11 +135,28 @@ SENTENCES = {
         "hi": "माफ़ कीजिए, इस ऑर्डर के लिए यह संभव नहीं है।",
         "ta": "மன்னிக்கவும், இந்த ஆர்டருக்கு அதைச் செய்ய முடியாது."},
     "other_time": {"en": "No problem.", "hinglish": "Koi baat nahi.", "hi": "कोई बात नहीं।", "ta": "பரவாயில்லை."},
-    "asked_a_person": {
-        "en": "I've asked a person from our team to look at this chat.",
-        "hinglish": "Maine hamari team ke ek vyakti se yeh chat dekhne ko kaha hai.",
-        "hi": "मैंने हमारी टीम के एक व्यक्ति से यह चैट देखने को कहा है।",
-        "ta": "இந்த உரையாடலைப் பார்க்கும்படி எங்கள் குழுவைச் சேர்ந்த ஒருவரிடம் கேட்டுள்ளேன்."},
+    # They turned down more than one time, so they see what there is to choose from.
+    "which_time": {
+        "en": "Please tell us which day and time suits you. We can come on {days}.",
+        "hinglish": "Bataiye, kaunsa din aur time theek rahega. Hum {days} ko aa sakte hain.",
+        "hi": "बताइए, कौन सा दिन और समय ठीक रहेगा। हम {days} को आ सकते हैं।",
+        "ta": "எந்த நாள், எந்த நேரம் வசதி என்று சொல்லுங்கள். {days} எங்களால் வர முடியும்."},
+    # A person takes over. No question may come after these: hand_over.py says when.
+    "person_takes_over": {
+        "en": "A person from our team will take over from here. They'll write to you in this chat.",
+        "hinglish": "Ab aage hamari team se ek vyakti aapse baat karenge. Woh isi chat mein likhenge.",
+        "hi": "अब आगे हमारी टीम से एक व्यक्ति आपसे बात करेंगे। वे इसी चैट में लिखेंगे।",
+        "ta": "இனி எங்கள் குழுவைச் சேர்ந்த ஒருவர் உங்களிடம் பேசுவார். அவர் இந்தச் சாட்டிலேயே எழுதுவார்."},
+    "person_has_it": {
+        "en": "Your message is with our team. A person will answer you here.",
+        "hinglish": "Aapka message hamari team ke paas hai. Ek vyakti aapko yahin jawab denge.",
+        "hi": "आपका संदेश हमारी टीम के पास है। एक व्यक्ति आपको यहीं जवाब देंगे।",
+        "ta": "உங்கள் செய்தி எங்கள் குழுவிடம் உள்ளது. ஒருவர் உங்களுக்கு இங்கேயே பதில் அளிப்பார்."},
+    "cannot_hold": {
+        "en": "Sorry, we can't keep the parcel that long.",
+        "hinglish": "Maaf kijiye, hum parcel itne din nahi rakh sakte.",
+        "hi": "माफ़ कीजिए, हम पार्सल इतने दिन नहीं रख सकते।",
+        "ta": "மன்னிக்கவும், பார்சலை அவ்வளவு நாட்கள் எங்களால் வைத்திருக்க முடியாது."},
     # An answer to what they said besides a request. It never changes what we do in the TMS.
     "not_booked_yet": {"en": "It isn't booked yet.", "hinglish": "Yeh abhi book nahi hua hai.", "hi": "यह अभी बुक नहीं हुआ है।",
                        "ta": "இது இன்னும் பதிவு செய்யப்படவில்லை."},
@@ -152,6 +172,11 @@ SENTENCES = {
                        "hi": "दोपहर का मतलब है 12 बजे के बाद।", "ta": "மதியம் என்றால் 12 மணிக்குப் பிறகு."},
     "hour_evening": {"en": "Evening means after 4 PM.", "hinglish": "Shaam ka matlab 4 baje ke baad.",
                      "hi": "शाम का मतलब है 4 बजे के बाद।", "ta": "மாலை என்றால் 4 மணிக்குப் பிறகு."},
+    "no_night": {
+        "en": "We don't come at night. Our last slot is the evening, after 4 PM.",
+        "hinglish": "Hum raat ko nahi aate. Hamara aakhri slot shaam ka hai, 4 baje ke baad.",
+        "hi": "हम रात को नहीं आते। हमारा आख़िरी स्लॉट शाम का है, 4 बजे के बाद।",
+        "ta": "நாங்கள் இரவில் வருவதில்லை. எங்கள் கடைசி நேரம் மாலை, 4 மணிக்குப் பிறகு."},
     "sorry_for_that": {"en": "Sorry about that.", "hinglish": "Iske liye maaf kijiye.", "hi": "इसके लिए माफ़ कीजिए।",
                        "ta": "அதற்கு மன்னிக்கவும்."},
     "take_your_time": {"en": "No problem, take your time.", "hinglish": "Koi baat nahi, aaram se bataiye.",
@@ -214,6 +239,11 @@ SENTENCES = {
         "hinglish": "Online payment ka link hum pehle hi bhej chuke hain.",
         "hi": "ऑनलाइन भुगतान का लिंक हम पहले ही भेज चुके हैं।",
         "ta": "ஆன்லைனில் பணம் செலுத்துவதற்கான இணைப்பை ஏற்கனவே அனுப்பிவிட்டோம்."},
+    "no_cash_now": {
+        "en": "Your order is already set to online payment, and we can't change that here.",
+        "hinglish": "Aapka order pehle hi online payment par hai, aur hum ise yahan badal nahi sakte.",
+        "hi": "आपका ऑर्डर पहले ही ऑनलाइन भुगतान पर है, और हम इसे यहाँ बदल नहीं सकते।",
+        "ta": "உங்கள் ஆர்டர் ஏற்கனவே ஆன்லைன் கட்டணத்தில் உள்ளது, அதை இங்கே மாற்ற முடியாது."},
     "pay_link": {
         "en": "You can pay online here: {link}",
         "hinglish": "Aap yahan online payment kar sakte hain: {link}",
@@ -306,10 +336,10 @@ SENTENCES = {
         "hi": "माफ़ कीजिए, हम उस पिनकोड पर डिलीवरी नहीं कर सकते। हमें ऐसा पिनकोड चाहिए जहाँ हम डिलीवरी करते हैं।",
         "ta": "மன்னிக்கவும், அந்தப் பின்கோடுக்கு எங்களால் டெலிவரி செய்ய முடியாது. நாங்கள் டெலிவரி செய்யும் பின்கோடு தேவை."},
     "pincode_wrong": {
-        "en": "Sorry, that pincode doesn't look right.",
-        "hinglish": "Maaf kijiye, woh pincode sahi nahi lag raha.",
-        "hi": "माफ़ कीजिए, वह पिनकोड सही नहीं लग रहा।",
-        "ta": "மன்னிக்கவும், அந்தப் பின்கோடு சரியாகத் தெரியவில்லை."},
+        "en": "Sorry, we can't find that pincode. Please check all 6 digits.",
+        "hinglish": "Maaf kijiye, yeh pincode nahi mila. Please saare 6 ank check kar lein.",
+        "hi": "माफ़ कीजिए, यह पिनकोड नहीं मिला। कृपया सभी 6 अंक जाँच लें।",
+        "ta": "மன்னிக்கவும், அந்தப் பின்கோடு கிடைக்கவில்லை. 6 இலக்கங்களையும் சரிபாருங்கள்."},
     "address_incomplete": {
         "en": "Sorry, that address is not complete. Please send the house number, a landmark and the pincode.",
         "hinglish": "Maaf kijiye, address adhoora hai. Please house number, landmark aur pincode bhejein.",

@@ -69,7 +69,8 @@ const SAID = { yes: "said yes", no: "said no", still_wants: "still wants the par
   return: "wants to send it back", never_ordered: "never ordered it", stop: "said STOP", discount: "asked for a discount or a refund", abuse: "is angry", what_parcel: "asked which parcel it is",
   off_topic: "wrote about something else", unclear: "wrote something unclear", what_time: "asked what time", complaint: "complained", thanks: "said thanks", not_sure: "is not sure yet",
   far_day: "wants a day too far ahead", keep_cash: "wants to pay cash", address_ok: "says the address is right", how_to_pay: "asked how to pay", special_wish: "has a special wish",
-  our_rules: "asked about our rules", change_later: "asked if the time can change later", ask_brand: "asked something only the brand knows" };
+  our_rules: "asked about our rules", change_later: "asked if the time can change later", ask_brand: "asked something only the brand knows",
+  person: "wants to talk to a person", night: "wants us to come at night" };
 const ASKED = { slot: "for a delivery time", address: "what is wrong with the address", pay_online: "if they want to pay online", want_it: "if they still want it", return: "if it should go back",
   house: "for the house number", landmark: "for a landmark", pincode: "for the pincode", right_address: "for the right address", confirm_address: "if the new address is right",
   pincode_or_return: "for another pincode, or a return" };
@@ -94,7 +95,7 @@ function showSteps(place, steps) {
   const atEnd = place.scrollHeight - place.scrollTop - place.clientHeight < 40;
   place.replaceChildren();
   for (const s of steps) {
-    const item = add(place, "li"), stuck = /person has to|person to look|passed to the desk|is not done|refused/.test(s.what);
+    const item = add(place, "li"), stuck = /person has to|person to look|person takes over|passed to the desk|is not done|refused/.test(s.what);
     add(item, "span", "", "dot " + (stuck ? "stuck" : /^done:|is done$/.test(s.what) ? "booked" : s.what.startsWith("sending") ? "sent" : "plain"));
     const words = add(item, "div");
     add(words, "b", plain(s.what));

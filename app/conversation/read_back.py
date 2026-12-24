@@ -29,7 +29,7 @@ def find(db, case_id):
 
 def words(case, name, **blanks):
     """A ready-made sentence in the customer's language and the brand's tone."""
-    blanks = {"brand": case["brand"], "days": free_days(india_clock.now(), case["language"]), **blanks}
+    blanks = {"brand": case["brand"], "days": free_days(india_clock.now(), case["language"], case["refused"]), **blanks}
     return say(name, case["language"], for_brand(case["brand"]).tone, **blanks)
 
 
@@ -49,23 +49,38 @@ def job_for(case):
     return kind and kind(awb=case["awb"])
 
 
-def ask(db, case, question, why):
-    """Saves which question is open now, so a yes can only answer that one. Gives back the words to ask it."""
+def label(case, question):
+    """How the timeline calls this question. For a slot it has the time in it, so another time is another question."""
+    if question != "slot":
+        return f"asked the {question} question"
+    day, slot = suggest(india_clock.now(), *wish_of(case), case["refused"])
+    return f"offered {day} {slot}"
+
+
+def ask(db, case, question, why, short=False):
+    """Saves which question is open now, so a yes can only answer that one. Gives back the words to ask it.
+    `short`: without "reply yes to confirm", for somebody who has read that already."""
     question, sorry = allowed_actions.may_ask(question, case["brand"]), None
     if question == "confirm_address" and pincode_first.address(case["id"]) is None:  # a restart lost it
         question, sorry = "house", "address_lost"
     if question != "slot":
         db.execute("UPDATE cases SET stage = 'asked', question = ? WHERE id = ?", [question, case["id"]])
-        step(db, case, f"asked the {question} question", why)
+        step(db, case, label(case, question), why)
         return " ".join(words(case, name) for name in (sorry, "ask_" + question) if name)
     now = india_clock.now()
-    day, slot = suggest(now, *wish_of(case))
+    day, slot = suggest(now, *wish_of(case), case["refused"])
     problem = why_not_theirs(now, *wish_of(case))  # why it isn't the time they named
     db.execute("UPDATE cases SET stage = 'offered', question = 'slot', offer_day = ?, offer_slot = ? WHERE id = ?",
                [day.isoformat(), slot, case["id"]])
-    step(db, case, f"offered {day} {slot}", why)
-    question = words(case, "ask_slot", when=in_words(day, slot, now, case["language"]))
+    step(db, case, label(case, "slot"), why)
+    question = words(case, "ask_slot_again" if short else "ask_slot", when=in_words(day, slot, now, case["language"]))
     return f"{words(case, FOR_TIME[problem])} {question}" if problem else question
+
+
+def knows_how(db, case):
+    """Have they read "reply yes to confirm, or tell us a better time" in this chat already?"""
+    how = words(case, "ask_slot", when="|").rpartition("|")[2]
+    return any(how in row["text"] for row in db.execute("SELECT text FROM messages WHERE case_id = ? AND who = 'agent'", [case["id"]]))
 
 
 def last_said(case):

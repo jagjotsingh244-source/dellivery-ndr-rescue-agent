@@ -45,7 +45,7 @@ model {
     }
     suggest_answer = mechanic "Suggest an answer" {
       #step1 #explained #built
-      summary "Every question offers an answer that a plain 'yes' accepts. Only a clear yes books. If a day isn't possible, it lists the days that are."
+      summary "Every question offers an answer that a plain 'yes' accepts. Only a clear yes books. If a day isn't possible, it lists the days that are. A time they said no to is never offered again, unless they name it themselves."
       description '''
         **What does it do?**
 
@@ -171,7 +171,7 @@ model {
     }
     hand_over = mechanic "Hand over to a person" {
       #step4 #explained #built
-      summary "The desk can take any chat. The agent stays silent until they hand it back."
+      summary "The desk can take any chat. The agent stays silent until they hand it back. When the agent is stuck, or they ask for a person, it says once that a person takes over and asks nothing more."
       description '''
         **What does it do?**
 

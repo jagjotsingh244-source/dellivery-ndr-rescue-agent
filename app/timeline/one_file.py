@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS cases (
     language TEXT NOT NULL, stage TEXT NOT NULL, opened_at TEXT NOT NULL,
     offer_day TEXT, offer_slot TEXT, ndr_id TEXT, failed_at TEXT, started_at TEXT, question TEXT,
     wish_day TEXT, wish_slot TEXT, booked_day TEXT, booked_slot TEXT,
-    reminded_at TEXT, with_person TEXT, needs_person TEXT, needs_person_at TEXT, test TEXT, try_again TEXT);
+    reminded_at TEXT, with_person TEXT, needs_person TEXT, needs_person_at TEXT, test TEXT, try_again TEXT, refused TEXT);
 CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases (id),
     who TEXT NOT NULL CHECK (who IN ('customer', 'agent')), text TEXT NOT NULL, at TEXT NOT NULL);
@@ -41,7 +41,7 @@ CREATE TRIGGER IF NOT EXISTS no_deletes BEFORE DELETE ON events
 # A file from an earlier step has fewer columns for a case, and one from step 1 has its tickets in another table.
 # It is changed once, so an old chat keeps what it had.
 NEW_COLUMNS = ("ndr_id", "failed_at", "started_at", "question", "wish_day", "wish_slot",
-               "booked_day", "booked_slot", "reminded_at", "with_person", "needs_person", "needs_person_at", "test", "try_again")
+               "booked_day", "booked_slot", "reminded_at", "with_person", "needs_person", "needs_person_at", "test", "try_again", "refused")
 MOVE_OLD_TICKETS = """
 INSERT OR IGNORE INTO writes (case_id, action, body, ticket, state, reason, at)
     SELECT case_id, 'reattempt', '{"date": "' || day || '", "slot": "' || slot || '"}', ticket,

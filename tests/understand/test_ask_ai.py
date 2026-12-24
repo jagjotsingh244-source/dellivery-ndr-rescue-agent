@@ -2,7 +2,7 @@
 import io
 import json
 import urllib.error
-from datetime import datetime
+from datetime import date, datetime
 from typing import get_args
 
 import pytest
@@ -15,6 +15,8 @@ from app.understand import ask_ai
 from app.understand.ask_ai import send as real_send  # the tests replace the one in the file
 from app.understand.check_ai import Busy, NotUsable, checked
 from app.understand.count_cost import chat_total, rupees
+
+SAT = date(2026, 12, 26)
 
 NOW = datetime(2026, 12, 23, 14, 5, tzinfo=INDIA)  # a Wednesday
 MODEL = "gemini-3.1-flash-lite"
@@ -206,3 +208,100 @@ def test_no_answer_in_time_is_slow_and_not_wrong(monkeypatch, problem):
     monkeypatch.setattr(ask_ai.urllib.request, "urlopen", late)
     with pytest.raises(ask_ai.Slow):
         ask_ai._read("any", 1)
+
+
+@pytest.fixture
+def two_readings(tms, monkeypatch):
+    """chat(alone, with_earlier, "text") gives what we understood. Google reads a message alone and with the earlier ones."""
+    from app.conversation import stages
+    from app.intake.open_case import open_case
+    from app.timeline import mask_saved
+    seen = []
+    with open_file() as db:
+        case = open_case(db, tms.failures[0]).id
+    stages.start(case)
+
+    def chat(alone, with_earlier, text="hm"):
+        def pretend(model, body):
+            seen.append(json.loads(body["contents"][0]["parts"][0]["text"]))
+            words = with_earlier if "earlier" in seen[-1] else alone
+            if words is None or words is ask_ai.Busy:
+                raise (words or ask_ai.NotUsable)("down")
+            return google(json.dumps(words))
+        monkeypatch.setattr(ask_ai, "send", pretend)
+        safe = mask_saved.mask(case, text)
+        with open_file() as db:
+            mask_saved.save(db, case, "customer", safe)
+        return ask_ai.read(case, safe, "Shall we come tomorrow, Friday morning?")[0]
+    chat.seen = seen
+    return chat
+
+
+def test_the_ai_sees_the_last_few_messages_covered_and_only_after_the_first_one(two_readings):
+    """"I said after 7" means nothing without what came before. On their first message there is nothing to add."""
+    unclear = {"wants": ["unclear"]}
+    two_readings(unclear, unclear, "call me on 9876543210")
+    assert len(two_readings.seen) == 1 and "earlier" not in two_readings.seen[0]
+    for text in ("I said after 7", "hello", "hm", "well", "ok so", "anyone?"):
+        two_readings(unclear, unclear, text)
+    first, last = [next(one for one in two_readings.seen if one["customer_message"] == text and "earlier" in one)
+                   for text in ("I said after 7", "anyone?")]
+    assert "customer: call me on [number]" in first["earlier"] and "9876543210" not in json.dumps(two_readings.seen)
+    assert "after 7" not in " ".join(first["earlier"]) and len(last["earlier"]) == ask_ai.EARLIER
+
+
+@pytest.mark.parametrize("form", [{"wants": ["yes"]}, {"wants": ["discount"]}, {"wants": ["stop"]}, {"wants": ["person"]},
+                                  {"wants": ["new_slot"], "day": "2099-12-25", "slot": "morning"}])
+def test_a_clear_message_is_read_only_once(two_readings, form):
+    """Reading everything twice made Google busy, and then some messages were not read at all."""
+    two_readings({"wants": ["unclear"]}, None, "hello")
+    two_readings(form, None, "a clear one")
+    assert len(two_readings.seen) == 2
+
+
+def test_the_second_reading_never_makes_them_wait(two_readings, monkeypatch):
+    two_readings({"wants": ["unclear"]}, None, "hello")
+    monkeypatch.setattr("app.understand.check_ai.sleep", lambda seconds: pytest.fail("we wait for an extra answer"))
+    assert two_readings({"wants": ["new_slot"]}, ask_ai.Busy, "that day").wants == ("new_slot",) and len(two_readings.seen) == 3
+
+
+@pytest.mark.parametrize("alone, with_earlier, understood", [
+    ("new_slot", "far_day", "far_day"),        # "I'm not in India", after "I'm in Dubai till January"
+    ("new_slot", "yes", "new_slot"),           # "come friday morning" is no yes, whatever was said before
+    ("still_wants", "return", "still_wants"),  # and nothing goes back or changes because of older messages
+    ("unclear", "prepaid", "unclear"),
+    ("unclear", "stop", "unclear"),
+    ("stop", "new_slot", "stop"),              # a stop and a yes in this message always count
+    ("yes", "unclear", "yes"),
+    ("return", "still_wants", "return"),
+    ("no", None, "no"),                        # one reading is enough, but it has to be the one of this message
+    (None, "yes", None),
+    (None, "no", None)])
+def test_only_the_message_itself_can_make_something_happen(two_readings, alone, with_earlier, understood):
+    """Jagjot's rule, 24 December: only a clear yes books. The AI took "come friday morning" as a yes when it saw the chat."""
+    two_readings({"wants": ["unclear"]}, None, "hello")
+    form = [want and {"wants": [want]} for want in (alone, with_earlier)]
+    facts = two_readings(*form)
+    assert (facts and facts.wants) == (understood and (understood,))
+
+
+@pytest.mark.parametrize("text, facts, books", [
+    ("ha saturday subah hi aao", {"day": SAT, "slot": "morning"}, True),
+    ("ஆமாம், காலை வாங்க", {"slot": "morning"}, True),
+    ("ok saturday", {"day": SAT}, True),
+    ("saturday subah hi aao", {"day": SAT, "slot": "morning"}, False),    # our time again, but no yes
+    ("ok saturday morning?", {"day": SAT, "slot": "morning"}, False),     # a question
+    ("ok saturday evening", {"day": SAT, "slot": "evening"}, False),      # another time
+    ("ok come some other day", {}, False),
+    ("👍", {"slot": "morning"}, False),                                 # no word in it
+    ("ok but not saturday", {"bad_day": SAT, "slot": "morning"}, False)])
+def test_a_yes_with_our_own_time_after_it_is_a_yes(text, facts, books):
+    """We had just offered Saturday morning."""
+    facts = ask_ai.yes_and_our_time(text, Facts(wants=("new_slot",), **facts), SAT, "morning")
+    assert (facts.wants == ("yes",)) == books
+
+
+def test_more_than_a_yes_and_no_answer_stay_as_they_are():
+    both = Facts(wants=("new_slot", "what_time"), day=SAT, slot="morning")
+    assert ask_ai.yes_and_our_time("ok saturday at what time", both, SAT, "morning") is both
+    assert ask_ai.yes_and_our_time("ok", None, SAT, "morning") is None

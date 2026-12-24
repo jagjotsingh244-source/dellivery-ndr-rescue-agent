@@ -2,9 +2,12 @@
 
 While a person has it, the agent sends nothing and writes nothing to the TMS. It only saves what the customer writes.
 An exact STOP still works at once, and after it a person can't write either.
+When the agent itself needs a person, it says once that somebody takes over, and asks nothing more from then on.
 Here is also the one list of chats that need a person, with the reason.
 """
-from app.conversation.read_back import ask, find, step
+from app.conversation.read_back import ask, find, label, step, words
+from app.decide.allowed_actions import may_ask
+from app.decide.replies import SENTENCES
 from app.foundation import india_clock
 from app.timeline import event_log, mask_saved, opt_out_list
 from app.timeline.one_file import open_file
@@ -17,7 +20,11 @@ UNKNOWN_CITY = "we don't know the city of this pincode"
 ONLY_INSULTS = "only insults, twice"
 CASH = "wants to pay cash, after the link to pay online"
 CIRCLES = "we asked the same question 3 times"
+ASKED = "asked for a person"
+NO_TIME = "none of our times suits them"
+TOO_LATE = "wants it later than the 3 days we can offer"
 GAVE_BACK = "gave the chat back"
+STUCK = {"no", "unclear", "still_wants", "new_slot", "new_address"}  # they tried to answer, and we got no further
 
 
 def take(case_id, who):
@@ -52,7 +59,7 @@ def hand_back(case_id):
         db.execute("UPDATE cases SET with_person = NULL, needs_person = NULL, needs_person_at = NULL WHERE id = ?", [case_id])
         give_up.checked(db, case_id)
         step(db, case, f"{case['with_person']} {GAVE_BACK}", "a person has looked at it")
-        if case["stage"] in ("asked", "offered", "upset") and not opt_out_list.stopped(db, case_id):
+        if case["stage"] in ("asked", "offered", "upset", "handed") and not opt_out_list.stopped(db, case_id):
             mask_saved.save(db, case_id, "agent", ask(db, case, case["question"] or "slot", "the agent goes on"))
 
 
@@ -67,20 +74,31 @@ def needs_a_person(db, case_id, why):
                [why, india_clock.now().isoformat(timespec="seconds"), case_id, UNREAD + "%"])
 
 
-def in_circles(db, case):
-    """True when we have just asked the same question for the third time, and they wrote something in between each time.
-    The agent goes on, because the next answer may be the right one. The desk only gets to know about it."""
-    if case["needs_person"]:
-        return False
-    asked, times, answered = None, 0, True
+def takes_over(db, case, why, question=None):
+    """The agent says it once, and then asks nothing more. The question stays in our file, for when a person gives it back."""
+    db.execute("UPDATE cases SET stage = 'handed', question = COALESCE(?, question) WHERE id = ?", [question, case["id"]])
+    needs_a_person(db, case["id"], why)
+    step(db, case, "a person takes over, and the agent asks nothing more", why)
+    return words(case, "person_takes_over")
+
+
+def still_waiting(db, case):
+    """They write while they wait for a person. We say once that it has arrived, and never ask or book anything."""
+    last = db.execute("SELECT text FROM messages WHERE case_id = ? AND who = 'agent' ORDER BY id DESC LIMIT 1", [case["id"]]).fetchone()
+    said = last and last["text"] in SENTENCES["person_has_it"].values()  # in any language, because they may switch
+    return "" if said else words(case, "person_has_it")
+
+
+def in_circles(db, case, question):
+    """Did we ask this same question three times already, and did they try to answer it each time? Then a fourth time
+    doesn't help. "What time?" or "any discount?" is no circle: we answer it, and they are not stuck."""
+    asked, times, answered = label(case, may_ask(question, case["brand"])), 0, True
     for step in reversed(event_log.steps(db, case["awb"])):
         what = step["what"]
-        if what.startswith(("asked the ", "offered ")):
-            asked = asked or what  # the one we have just asked
-            if what == asked and answered:
-                times, answered = times + 1, False
-        elif what.startswith("read as "):  # "what time?" is no circle: we answer it, and a person doesn't know more
-            answered = not set(what.removeprefix("read as ").split(", ")) <= {"yes", "what_time", "thanks", "our_rules", "change_later"}
+        if what == asked and answered:
+            times, answered = times + 1, False
+        elif what.startswith("read as "):
+            answered = answered or bool(STUCK & set(what.removeprefix("read as ").split(", ")))
         elif what.endswith((GAVE_BACK, " is done")) or what == "case opened":
             break
     return times >= 3
