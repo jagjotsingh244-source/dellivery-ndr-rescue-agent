@@ -66,7 +66,7 @@ model {
     }
     voice_call = mechanic "Voice call" {
       #step5 #explained #built
-      summary "Calls customers who ignored the reminder. Bonus."
+      summary "Calls customers who ignored the reminder. They can say everything, also a new address. Bonus."
       description '''
         **What does it do?**
 

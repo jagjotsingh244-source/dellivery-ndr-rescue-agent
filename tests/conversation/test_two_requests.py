@@ -481,3 +481,90 @@ def test_haan_and_our_time_books_and_our_time_alone_does_not(customer):
     assert ravi.booked == []
     riya.say("haan, kal subah bhejo", "new_slot", day=THU, slot="morning")
     assert riya.booked == [(24, "morning")]
+
+
+SUN = date(2026, 12, 27)
+NO_SUNDAY_NIGHT = "Sorry, we don't deliver on Sundays or at night. Our last slot is the evening, after 4 PM."
+
+
+@pytest.fixture
+def on_thursday(customer, clock):
+    """A customer on Thursday 24 December at 3 PM. Then Sunday is near enough, so only the Sunday rule is in the way."""
+    clock.now = datetime(2026, 12, 24, 15, tzinfo=INDIA)
+    return customer("COD_NOT_READY")
+
+
+def test_the_reason_for_an_impossible_day_is_said_once(on_thursday):
+    """Jagjot's own chat on 24 December: "you cannot deliver on Sunday or at night ?" got the whole Sunday message again."""
+    riya = on_thursday
+    riya.say("no", "no")
+    assert "don't deliver on Sundays" in riya.say("come on Sunday evening", "new_slot", day=SUN, slot="evening")
+    answer = riya.say("what are your rules?", "our_rules")
+    assert answer.startswith(RULES) and "Sundays" not in answer and answer.endswith("Shall we come Saturday evening?")
+    assert "Sundays" not in riya.say("in the afternoon then", "new_slot", slot="afternoon")
+    assert "don't deliver on Sundays" in riya.say("no, on Sunday", "new_slot", day=SUN)  # they name it again, so we say it again
+
+
+def test_sunday_and_night_are_answered_together(on_thursday):
+    riya = on_thursday
+    riya.say("no", "no")
+    assert riya.say("come at Sunday night", "new_slot", "night", day=SUN, slot="evening") == f"{NO_SUNDAY_NIGHT} Shall we come Saturday evening?"
+    answer = riya.say("you cannot deliver on Sunday or at night ?", "our_rules", "night", day=SUN)
+    assert answer == f"{RULES} Shall we come Saturday evening?"  # they have just read the other one
+    riya.say("yes", "yes")
+    assert riya.booked == [(26, "evening")]
+
+
+@pytest.mark.parametrize("wants, day, starts", [
+    (("our_rules", "night"), SUN, NO_SUNDAY_NIGHT), (("our_rules", "night", "new_slot"), SUN, NO_SUNDAY_NIGHT),
+    (("our_rules",), SUN, "Sorry, we don't deliver on Sundays. "), (("our_rules", "night"), None, "We don't come at night. ")])
+def test_a_question_about_one_rule_gets_that_rule(on_thursday, wants, day, starts):
+    on_thursday.say("no", "no")
+    answer = on_thursday.say("...", *wants, day=day)
+    assert answer.startswith(starts) and "Monday to Saturday" not in answer and answer.count("Sundays") <= 1 and on_thursday.did == []
+
+
+def test_the_same_impossible_wish_twice_is_not_answered_with_the_same_words(on_thursday):
+    on_thursday.say("no", "no")
+    first, second = (on_thursday.say("come Sunday night", "new_slot", "night", day=SUN, slot="evening") for _ in range(2))
+    assert first != second and "It isn't booked yet" in second and on_thursday.booked == []
+
+
+@pytest.mark.parametrize("text, wants", [
+    ("ok what days do you come", ("yes", "our_rules")), ("ok but is there a charge?", ("yes", "ask_brand")), ("haan par kitne baje", ("yes", "what_time")),
+    ("ok will he call me first?", ("yes", "special_wish")), ("ok what days do you come", ("yes",)), ("ठीक है पर कब आओगे", ("yes", "what_time")), ("sari, eppo varuvinga", ("yes", "what_time"))])
+def test_a_message_that_asks_something_never_books(customer, text, wants):
+    """My own test chat on 24 December: "ok what days do you come", right after we had told the rules, was booked."""
+    riya = customer()
+    for _ in range(3):
+        riya.say(text, *wants)
+        assert riya.booked == []
+    riya.say("yes", "yes")
+    assert riya.booked == [(24, "morning")] or riya.case()["stage"] == "handed"
+
+
+def test_two_wishes_we_cannot_promise_do_not_get_the_same_words(customer):
+    arjun = customer("COD_NOT_READY")
+    first, second = arjun.say("he had no change", "special_wish"), arjun.say("will he bring change this time?", "special_wish")
+    assert "can't promise that" in first and second == "Would you like to pay online instead of cash?"
+
+
+def test_why_not_is_a_yes(customer):
+    riya, ravi = customer(), customer(awb="DLV10")
+    riya.say("sure, why not?", "yes"), ravi.say("haan kyun nahi", "yes")
+    assert riya.booked == [(24, "morning")] == ravi.booked
+
+
+def test_after_sundays_or_at_night_the_sunday_reason_does_not_come_back(on_thursday):
+    riya = on_thursday
+    riya.say("no", "no")
+    riya.say("come at Sunday night", "new_slot", "night", day=SUN, slot="evening")
+    assert riya.say("you cannot deliver on Sunday or at night ?", "our_rules") == f"{RULES} Shall we come Saturday evening?"
+
+
+@pytest.mark.parametrize("wants, day", [(("our_rules",), None), (("yes", "our_rules"), SAT), (("yes", "our_rules"), FRI)])
+def test_a_day_in_a_question_is_no_new_wish(on_thursday, wants, day):
+    riya = on_thursday
+    riya.say("no", "no")
+    riya.say("come on sunday", "new_slot", day=SUN)
+    assert riya.say("ok what days do you come", *wants, day=day) == f"{RULES} Shall we come Saturday morning?" and riya.booked == []

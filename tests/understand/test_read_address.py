@@ -160,3 +160,9 @@ def test_a_wing_or_a_tower_in_front_of_the_flat_is_kept(text, house):
 
 def test_a_wing_alone_is_no_house_yet():
     assert missing(read("B wing, near metro, 560034")) == "house"
+
+
+@pytest.mark.parametrize("text", ["house number is 45 Rose Villa, near City Bank, pincode 560034", "mera ghar number hai 45 Rose Villa, near City Bank, 560034"])
+def test_the_house_number_is_45(text):
+    found = read(text)
+    assert "45 Rose Villa" in found.house and found.landmark == "City Bank" and found.pincode == "560034"

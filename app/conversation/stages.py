@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 
 from app.conversation import change_of_mind, hand_over, opening, two_requests
 from app.conversation.read_back import ask, find, for_customer, job_for, knows_how, last_said, question_of, step, words
-from app.conversation.suggest_answer import LATER, agreed, in_words, left, turned_down_times, why_not_theirs
+from app.conversation.suggest_answer import LATER, agreed, asks, in_words, left, turned_down_times, why_not_theirs
 from app.decide import no_promises, pincode_first, returns
 from app.decide.dates_slots import why_not
 from app.decide.replies import FOR_NO, FOR_TIME, SENTENCES, for_no, say
@@ -96,7 +96,7 @@ def reply(case_id, text, do=right_order.do, asked=None):
             _never_again(db, case)
             jobs = [booking, Stop(awb=case["awb"])] if booking else [Stop(awb=case["awb"])]
         else:
-            job, sorry, *question = _decide(db, case, facts, asked == last_said(case), draft)
+            job, sorry, *question = _decide(db, case, facts, asked == last_said(case), draft, asks(text))
             if job is None:
                 return _answer(db, case_id, sorry, *question)
             jobs = [job]
@@ -113,7 +113,7 @@ def open_question(case_id):
         return last_said(find(db, case_id))
 
 
-def _decide(db, case, facts, seen, draft):
+def _decide(db, case, facts, seen, draft, a_question):
     """(what to do in the TMS or None, what we say first, the question). What we do is always what we last asked."""
     now, question = india_clock.now(), question_of(case)
     if case["stage"] == "returned":  # the TMS would still say OK to a booking, so this comes before everything else
@@ -121,13 +121,16 @@ def _decide(db, case, facts, seen, draft):
         return None, money or "", words(case, "already_returned")
     if "person" in facts.wants:
         return None, hand_over.takes_over(db, case, hand_over.ASKED)
-    if "yes" in facts.wants:  # "ok yes, I'll ask them" right after our answer is a yes, and we don't say it twice
+    if a_question and question == "slot" and facts.wants == ("yes",):  # the AI missed the question, so we don't book on it
+        facts = facts.model_copy(update={"wants": ("unclear",)})
+    if "yes" in facts.wants and not a_question:  # "ok yes, I'll ask them" right after our answer is a yes, and we don't say it twice
         told = {name for name in ("our_rules", "ask_brand") if name in facts.wants and _just_told(db, case, name)}
         facts = facts.model_copy(update={"wants": tuple(want for want in facts.wants if want not in told)})
     prepaid, asks_the_hour, special = already_prepaid(db, case["id"]), "what_time" in facts.wants, "special_wish" in facts.wants
     again = seen and question == "slot" and two_requests.repeats(case, facts)
     yes = seen and question == "slot" and agreed(case, facts) and all(
-        _just_told(db, case, name) for name in (asks_the_hour and "no_exact_hour", special and "cannot_promise", "night" in facts.wants and "no_night") if name)
+        not a_question and _just_told(db, case, name) for name in (asks_the_hour and "no_exact_hour", special and "cannot_promise", "night" in facts.wants and "no_night") if name)
+    asks_our_rules = "our_rules" in facts.wants
     facts, question, remarks = two_requests.remarks(case, facts, question, draft, prepaid, now)
     if "keep_address" in remarks:  # what they had sent of a new one is not needed any more
         pincode_first.forget(case["id"])
@@ -135,6 +138,12 @@ def _decide(db, case, facts, seen, draft):
     if "no_night" in remarks and not yes and _just_told(db, case, "no_night"):  # they ask for the same thing again
         remarks.remove("no_night")
         again = question == "slot"
+    if "no_sunday_night" in remarks and _just_told(db, case, "no_sunday_night"):
+        remarks.remove("no_sunday_night")
+        remarks += ["our_rules"] if asks_our_rules else []
+        again, explained = not asks_our_rules and question == "slot", True
+    else:
+        explained = bool({"no_sunday_night", "slot_sunday"} & set(remarks))  # why we can't come then is in our answer already
     if "no_cash_now" in remarks:  # the desk sees it. The delivery time is still ours to find
         hand_over.needs_a_person(db, case["id"], hand_over.CASH)
     if yes:
@@ -174,6 +183,10 @@ def _decide(db, case, facts, seen, draft):
         if asks_the_hour:
             sorry = f"{sorry} {_hour(case, booked.slot)}".strip()
         return None, sorry, problem and words(case, FOR_TIME[problem]), change_of_mind.already_booked(db, case)
+    names_a_day = facts.day and "new_slot" in facts.wants
+    knows_why = _told(db, case, FOR_TIME[problem]) or (problem == "sunday" and _told(db, case, "no_sunday_night")) if problem else False
+    if explained or (knows_why and not names_a_day):
+        problem, explained = None, True
     if next_.ask == "slot" and "slot_too_far" in remarks and knew:  # they are away longer than we can wait
         if _told(db, case, "cannot_hold"):
             return None, "", hand_over.takes_over(db, case, hand_over.TOO_LATE)
@@ -210,7 +223,7 @@ def _decide(db, case, facts, seen, draft):
         hand_over.close(db, case, hand_over.ONLY_INSULTS, question)
         return None, sorry
     question = ask(db, find(db, case["id"]), next_.ask, f"they said: {', '.join(facts.wants) or 'no request'}",
-                   short=not again and knows_how(db, case))
+                   short=not again and knows_how(db, case), explained=explained)
     now_open = find(db, case["id"])
     if asks_the_hour:
         sorry = f"{sorry} {_hour(case, now_open['offer_slot'] if question_of(now_open) == 'slot' else None)}".strip()
@@ -219,7 +232,7 @@ def _decide(db, case, facts, seen, draft):
     if question_of(now_open) == "slot" and f"{sorry} {question}".strip() == _last(db, case):  # never the same reply twice in a row
         when = in_words(job_for(now_open).day, now_open["offer_slot"], now, case["language"])
         return None, words(case, "not_booked_yet"), words(case, "ask_slot", when=when)
-    return None, sorry, question
+    return None, "" if f"{sorry} {question}".strip() == _last(db, case) else sorry, question
 
 
 def _stuck(db, case, next_, draft, facts, question, now):
@@ -241,8 +254,8 @@ def _hour(case, slot):
 
 
 def _told(db, case, name):
-    """Have we said this sentence in this chat, in any language?"""
-    return any(sentence in row["text"] for row in db.execute("SELECT text FROM messages WHERE case_id = ? AND who = 'agent'", [case["id"]])
+    """Have we said this sentence in this chat, in any language? The days in it may be others."""
+    return any(sentence.partition("{")[0] in row["text"] for row in db.execute("SELECT text FROM messages WHERE case_id = ? AND who = 'agent'", [case["id"]])
                for sentence in SENTENCES[name].values())
 
 

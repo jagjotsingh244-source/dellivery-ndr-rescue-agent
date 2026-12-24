@@ -57,9 +57,10 @@ def label(case, question):
     return f"offered {day} {slot}"
 
 
-def ask(db, case, question, why, short=False):
+def ask(db, case, question, why, short=False, explained=False):
     """Saves which question is open now, so a yes can only answer that one. Gives back the words to ask it.
-    `short`: without "reply yes to confirm", for somebody who has read that already."""
+    `short`: without "reply yes to confirm", for somebody who has read that already. `explained`: they know why we can't
+    come at the time they named."""
     question, sorry = allowed_actions.may_ask(question, case["brand"]), None
     if question == "confirm_address" and pincode_first.address(case["id"]) is None:  # a restart lost it
         question, sorry = "house", "address_lost"
@@ -69,7 +70,7 @@ def ask(db, case, question, why, short=False):
         return " ".join(words(case, name) for name in (sorry, "ask_" + question) if name)
     now = india_clock.now()
     day, slot = suggest(now, *wish_of(case), case["refused"])
-    problem = why_not_theirs(now, *wish_of(case))  # why it isn't the time they named
+    problem = None if explained else why_not_theirs(now, *wish_of(case))  # why it isn't the time they named
     db.execute("UPDATE cases SET stage = 'offered', question = 'slot', offer_day = ?, offer_slot = ? WHERE id = ?",
                [day.isoformat(), slot, case["id"]])
     step(db, case, label(case, "slot"), why)

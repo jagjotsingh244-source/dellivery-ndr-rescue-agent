@@ -233,6 +233,8 @@ RULES = [
     one("en", "how many days in advance can I book?", [{"our_rules"}]),
     one("en", "what is your delivery policy?", [{"our_rules"}]),
     one("en", "do you come on saturdays as well?", [{"our_rules", "new_slot"}, {"our_rules", "new_slot"}], ANY),
+    one("en", "you cannot deliver on Sunday or at night ?", [{"our_rules"}, {"our_rules", "night", "new_slot"}], ANY, ANY),
+    one("hinglish", "matlab raat ko ya sunday ko nahi aate?", [{"our_rules"}, {"our_rules", "night", "new_slot"}], ANY, ANY),
     one("en", "can I reschedule again if something comes up?", [{"change_later"}]),
     one("en", "will I have to pay extra for the second attempt?", [{"ask_brand"}]),
     one("en", "how many more times will you attempt?", [{"ask_brand"}]),
@@ -358,7 +360,7 @@ def _right(message, facts):
         return False
     said, expected = set(facts.wants), set().union(*message.wants)
     return (all(said & group for group in message.wants) and not (said & ACTIONS) - expected
-            and message.day in (ANY, facts.day) and message.slot == facts.slot)
+            and message.day in (ANY, facts.day) and message.slot in (ANY, facts.slot))
 
 
 def main(model, path):

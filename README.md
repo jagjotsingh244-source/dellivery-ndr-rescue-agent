@@ -42,13 +42,13 @@ Measured on 23 and 24 December 2026, with Google's `gemini-3.1-flash-lite`. Resu
 | Our own 31 harder chats, such as a change of mind after booking | 31 of 31 |
 | 100 Hindi and Tamil messages the agent was never tuned on | 100 of 100 read right |
 | 27 messages that are no request, such as "what time exactly?" or "nobody called me" | 27 of 27 read right |
-| 20 questions about delivery rules, such as "which days do you deliver?" or "is there an extra charge?" | 19 of 20 read right |
+| 22 questions about delivery rules, such as "which days do you deliver?" or "is there an extra charge?" | 22 of 22 read right |
 | 200 bookings through a fake TMS that loses answers | Exactly 200 booked |
 | Customers played by another AI, on the fake TMS: three rounds, with fixes in between | 92 of 100, 94 of 100, then 38 of 40 ended right |
 | 20 more of them on the live link, with the real TMS sandbox | 19 of 20 ended right |
 | 15 messy chats on the live link, typed one message at a time by the AI that helped build this | 15 of 15 saved in the TMS just as agreed, and nothing booked without a clear yes |
 | 15 customers writing at the same second, on the live link | 15 of 15 booked, none twice. An earlier run booked only 9, because our 30 calls a minute ran out. Since then the agent tries again by itself |
-| 89 chats from the live link, replayed on the new version | No rule broken, no reply said twice in a row. 60 got a booking, and 4 that went in circles now go to a person |
+| 89 chats from the live link, replayed on the new version | No rule broken, no reply said twice in a row. 58 got a booking, and 5 that went in circles now go to a person |
 | Cost of reading one message | About 6 paise |
 | AI cost per rescued parcel | About 21 paise on the 300 samples |
 
@@ -102,7 +102,7 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 - **Web chat page:** Looks like WhatsApp. Each case has its own private link.
 - **Judges' test door:** The two endpoints their script calls, in the exact format they asked for.
 - **One message at a time:** Ignores a copy, finishes the work, then replies.
-- **Voice call:** Calls customers who ignored the reminder. Bonus.
+- **Voice call:** Calls customers who ignored the reminder. They can say everything, also a new address. Bonus.
 
 </details>
 
@@ -259,11 +259,12 @@ The brief left these open, so we decided:
 
 **While building,** an AI assistant wrote most of the code and the tests. Before the code for a part was written, I explained in my own words what it does, why, how it can fail and what it needs. Those answers are on the [map](docs/map/README.md).
 
-AI also made mistakes. Three that we caught:
+AI also made mistakes. Four that we caught:
 
 | What went wrong | How it was noticed | The fix |
 |---|---|---|
 | Three AI tests at the same time made Google refuse us, and the sample score fell to 117 of 300 | Every miss was a missing reply, not a wrong one | Wait 1, 2 and 4 seconds before asking again |
+| "ok what days do you come" was booked, although the customer only asked something | We chatted with the agent and read every reply | Our own code looks for a question, and such a message never books |
 | Right after a restart, the live check failed | Two quick restarts made it happen again: we forget our count of TMS calls, but the TMS doesn't | Wait a minute before the first look at the list |
 | The voice call would have rung for a customer who had already answered | A test written before the code | Check for an answer first |
 

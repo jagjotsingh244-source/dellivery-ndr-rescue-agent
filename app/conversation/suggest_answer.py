@@ -1,4 +1,5 @@
 """Suggest an answer: every question offers one allowed slot, so a plain "yes" is enough."""
+import re
 from datetime import date, timedelta
 
 from app.decide.dates_slots import STARTS, why_not
@@ -6,6 +7,18 @@ from app.decide.replies import DAYS, OR, SLOTS
 from app.foundation.handover_shapes import REMARKS, Booking
 
 LATER = "later"  # kept next to the times they turned down: they know that we only come within 3 days
+
+
+# "ok, what days do you come" has an ok in it, but it is a question.
+ASKS = re.compile(r"\?|(?<!\S)(?:what|which|when|why|how|who|where|is there|are there|will (?:he|you|they|it|there)|can (?:he|you|they|i)|do you|does|kya|kab|kaun|kaunsa|kaunse"
+                  r"|kitn[aei]|kyu|kyun|kyon|kaise|kahan|eppo|eppadi|enna|yaaru|yen|evlo|evvalavu|entha|क्या|कब|कौन|कितन[ाेी]|क्यों|कैसे|कहाँ|कहां"
+                  r"|எப்போ|எப்போது|எப்படி|என்ன|யார்|ஏன்|எவ்வளவு|எந்த|எத்தனை)(?=[\s,.!]|$)", re.I)
+
+WHY_NOT = re.compile(r"\b(?:why not|kyu[n]? nahi)\b[?]?|क्यों नहीं", re.I)  # that is a yes
+
+
+def asks(text):
+    return bool(ASKS.search(WHY_NOT.sub("", text)))
 
 
 def suggest(now, day=None, slot=None, refused=None):

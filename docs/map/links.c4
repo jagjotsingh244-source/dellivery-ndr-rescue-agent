@@ -61,6 +61,7 @@ model {
   rescue.decide.returns -[fits]-> rescue.conversation.change_of_mind "until the return is sent, they can still change their mind"
   rescue.ops_console.live_list -[fits]-> rescue.conversation.hand_over "shows these first"
   rescue.channels.voice_call -[fits]-> rescue.conversation.one_reminder "calls only when the reminder gets no reply"
+  rescue.channels.voice_call -[fits]-> rescue.understand.read_address "spoken numbers and pauses are put the way people type them, so our code finds the address"
 
   // Cost
   rescue.timeline.numbers -[fits]-> rescue.understand.count_cost "rupees per rescue adds up every chat"

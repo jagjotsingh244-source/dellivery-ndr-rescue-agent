@@ -174,7 +174,7 @@ The TMS key is in a settings file that only the server's admin can read. There i
 - **The console has no login.** Anyone with the link can open it. It never shows a full phone number.
 - **Ten cities.** The TMS wants a city with each address. We work it out from the pincode, for the ten cities in the client's data. Others go to the desk.
 - **Covering personal data isn't perfect.** Another person's name or address, with no usual hint word near it, can still get through.
-- **The voice call uses the browser's own speech tools,** which may send sound to the browser's maker. So the call never asks for an address.
+- **The voice call uses the browser's own speech tools,** which may send the sound to the browser's maker, also when somebody says a new address. The page says so before the call, and typing it in the chat is always possible. Where the phone can turn voice into text or read aloud by itself, we use that. Our own AI still never sees the address: our code covers it first, as in the chat.
 - **No native speaker has checked** the Hindi and Tamil sentences or listened to the voices.
 
 ## For a real rollout

@@ -177,6 +177,11 @@ SENTENCES = {
         "hinglish": "Hum raat ko nahi aate. Hamara aakhri slot shaam ka hai, 4 baje ke baad.",
         "hi": "हम रात को नहीं आते। हमारा आख़िरी स्लॉट शाम का है, 4 बजे के बाद।",
         "ta": "நாங்கள் இரவில் வருவதில்லை. எங்கள் கடைசி நேரம் மாலை, 4 மணிக்குப் பிறகு."},
+    "no_sunday_night": {
+        "en": "Sorry, we don't deliver on Sundays or at night. Our last slot is the evening, after 4 PM.",
+        "hinglish": "Maaf kijiye, hum Sunday ko ya raat ko delivery nahi karte. Hamara aakhri slot shaam ka hai, 4 baje ke baad.",
+        "hi": "माफ़ कीजिए, हम रविवार को या रात को डिलीवरी नहीं करते। हमारा आख़िरी स्लॉट शाम का है, 4 बजे के बाद।",
+        "ta": "மன்னிக்கவும், ஞாயிற்றுக்கிழமைகளிலும் இரவிலும் நாங்கள் டெலிவரி செய்வதில்லை. எங்கள் கடைசி நேரம் மாலை, 4 மணிக்குப் பிறகு."},
     "sorry_for_that": {"en": "Sorry about that.", "hinglish": "Iske liye maaf kijiye.", "hi": "इसके लिए माफ़ कीजिए।",
                        "ta": "அதற்கு மன்னிக்கவும்."},
     "take_your_time": {"en": "No problem, take your time.", "hinglish": "Koi baat nahi, aaram se bataiye.",
@@ -318,6 +323,11 @@ SENTENCES = {
         "hinglish": "Aage ki baat chat mein karte hain. Please chat dekhein.",
         "hi": "आगे की बात चैट में करते हैं। कृपया चैट देखें।",
         "ta": "மீதியைச் சாட்டில் பேசலாம். தயவுசெய்து சாட்டைப் பாருங்கள்."},
+    "call_on_screen": {
+        "en": "Please look at your screen. Is the new address there right? Say yes to confirm.",
+        "hinglish": "Please apni screen dekhiye. Kya wahan naya address sahi hai? Confirm karne ke liye haan boliye.",
+        "hi": "कृपया अपनी स्क्रीन देखिए। क्या वहाँ नया पता सही है? पक्का करने के लिए हाँ बोलिए।",
+        "ta": "தயவுசெய்து உங்கள் திரையைப் பாருங்கள். அங்கே உள்ள புதிய முகவரி சரியா? உறுதி செய்ய ஆம் என்று சொல்லுங்கள்."},
     "call_link": {
         "en": "The link to pay online is in the chat.",
         "hinglish": "Online payment ka link chat mein hai.",

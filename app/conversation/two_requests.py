@@ -32,10 +32,13 @@ def remarks(case, facts, question, draft, prepaid, now):
     if "special_wish" in said:
         names.append("cannot_promise")
     why_not_that_day = "far_day" in said or ("new_slot" in wants and why_not_theirs(now, day, facts.slot))
-    if "night" in said and "what_time" not in said and not why_not_that_day:  # "9 pm?" gets the answer about the hour
-        names.append("no_night")
-    if "our_rules" in said and not why_not_that_day:  # the reason has the rule in it already
-        names.append("our_rules")
+    night, rules = "night" in said and "what_time" not in said, "our_rules" in said  # "9 pm?" gets the answer about the hour
+    if why_not_theirs(now, day, None) == "sunday" and night and (rules or "new_slot" in wants):
+        names.append("no_sunday_night")
+    elif why_not_theirs(now, day, None) == "sunday" and rules and "new_slot" not in wants:  # "you don't come on Sunday?"
+        names.append("slot_sunday")
+    elif not why_not_that_day and (night or rules):  # otherwise the reason has the rule in it already
+        names.append("no_night" if night else "our_rules")
     elif "change_later" in said:
         names.append("change_later")
     if "ask_brand" in said and "discount" not in wants:

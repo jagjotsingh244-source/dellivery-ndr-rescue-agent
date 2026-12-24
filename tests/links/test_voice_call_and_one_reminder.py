@@ -39,10 +39,10 @@ def test_no_call_at_night(customer, clock):
     assert riya.case()["reminded_at"] and not voice_call.rings(riya.id)
 
 
-def test_no_call_when_a_person_has_the_chat_or_when_we_need_the_address(customer, clock):
+def test_a_call_about_the_address_too_but_not_when_a_person_has_the_chat(customer, clock):
     riya, home = customer(), customer("ADDRESS_ISSUE", awb="DLV8")
     remind(clock)
     clock.later(minutes=30)
-    assert not voice_call.rings(home.id)  # an address must not be said on the call
+    assert voice_call.rings(home.id)
     hand_over.take(riya.id, "Ritu")
     assert not voice_call.rings(riya.id)

@@ -59,7 +59,7 @@ On 24 December we chatted with the agent the way real people type, and found wha
 
 The agent tells the rules it knows: which days we deliver, how far ahead, and that the time can still be changed. When a day isn't possible, it lists the days that are. For a rule the client never gave us, such as an extra charge or a refund date, it says "we don't know that" and names the brand to ask. It never guesses.
 
-- 20 questions about rules, in four languages: 19 of 20 read right. The miss is a Tamil message in English letters, "apram time maatha mudiyuma?" ("can I change the time later?"). The agent takes it as a wish for another time and asks again, so nothing wrong is booked. We changed the wording of the rules while testing on this list, so it is not proof for new questions.
+- 22 questions about rules, in four languages: 22 of 22 read right. Earlier runs missed a Tamil message in English letters, "apram time maatha mudiyuma?" ("can I change the time later?"), so it can go wrong again. Then the agent takes it as a wish for another time and asks again, and nothing wrong is booked. We changed the wording of the rules while testing on this list, so it is not proof for new questions.
 - The first wording made the agent worse at STOP, and it read a Tamil "yes, ok" as a no. The old lists of messages caught both before the release. Our own code now reads "yes, ok" without the AI.
 
 ## Real chats, replayed
@@ -72,12 +72,22 @@ We changed the agent and played 89 different chats again on the fake TMS, with t
 |---|---|---|
 | Rules broken | 0 | 0 |
 | The same reply twice in a row | 14 | 0 |
-| Chats with a booking | 57 | 60 |
-| Stuck, and handed to a person | 0 | 4 |
+| Chats with a booking | 57 | 58 |
+| Stuck, and handed to a person | 0 | 5 |
 
 - When a person is needed, the agent says so once and asks nothing more. A STOP still works.
 - The AI may read the last six messages to understand an unclear one. In the first version this made it too quick: it took "come Friday morning" as a yes. So a yes, a STOP, a return and paying online now count only if the message says it by itself.
 - We changed the agent while reading these chats, so they are not proof for new ones. The customers' answers were also typed for the old replies.
+- Later that day another chat showed the Sunday message twice in three replies. The agent now says why a day isn't possible once, and again only when the customer names that day again.
+- While testing that fix, "ok what days do you come" was booked. The AI saw a yes and a question in it, and our code let the yes through, because the rules had just been explained. Now our code looks for a question itself, and a message like that never books. A clear yes with a question after it, "ok fine. Can I change it later?", still does.
+
+## A new address on a call
+
+We played six whole calls with the real AI and the fake TMS, in English, Hindi and Tamil. What a browser would have heard went in as text, such as "five six double zero three four".
+
+- In four calls the new address was read back, saved after a yes, and a delivery was booked. In the other two the customer said STOP before a time was agreed, and the agent went silent.
+- No part of a new address reached the AI or our records.
+- This doesn't show how well a browser hears a real voice. Names of streets are hard, so nothing is saved before the customer says yes to the whole address.
 
 ## What this doesn't show
 

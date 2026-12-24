@@ -38,7 +38,7 @@
 <p id="state" role="status">Call about your delivery</p>
 <p id="said" aria-live="polite"></p>
 <div class="buttons"><button id="answer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>Answer</button><a class="button" id="end">Go to the chat</a></div>
-<p class="small">Your browser turns your voice into text, and may use its maker's servers for that. Please don't say your address here. Type it in the chat.</p>
+<p class="small">Your browser turns your voice into text, and may use its maker's servers for that. If you'd rather not say your address, type it in the chat.</p>
 <script>
 const $ = id => document.getElementById(id), chat = location.pathname.replace(/\/call$/, "");
 const Listener = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -52,12 +52,16 @@ $("back").href = "/?chat=" + id;
 const state = text => { $("state").textContent = text; };
 function end(text) { over = true; state(text); $("answer").hidden = true; $("end").textContent = "Go to the chat"; $("end").classList.remove("hang"); }
 
-function speak(text, voice) {
+/** A new address is read out only by a voice that works on the phone itself. Otherwise they read it on the screen. */
+function speak(turn) {
   return new Promise(done => {
-    if (!text || !window.speechSynthesis) return done();
+    if (!turn.say || !window.speechSynthesis) return done();
+    const voices = speechSynthesis.getVoices().filter(v => v.lang.replace("_", "-") === turn.voice);
+    const own = voices.find(v => v.localService);
+    const text = (turn.on_screen && !own ? turn.on_screen : turn.say).replace(/\d{6}/g, pin => [...pin].join(" "));
     const words = new SpeechSynthesisUtterance(text);
-    words.lang = voice;
-    words.voice = speechSynthesis.getVoices().find(v => v.lang.replace("_", "-") === voice) || null;
+    words.lang = turn.voice;
+    words.voice = own || voices[0] || null;
     // Some browsers never say that they finished, so we also stop waiting after a while.
     const late = setTimeout(done, 4000 + text.length * 120);
     words.onend = words.onerror = () => { clearTimeout(late); done(); };
@@ -65,10 +69,17 @@ function speak(text, voice) {
   });
 }
 
-function listen(voice) {
+/** Some browsers can turn voice into text on the phone itself. Then the sound goes nowhere else. */
+async function onThePhone(voice) {
+  try { return await Listener.available({ langs: [voice], processLocally: true }) === "available"; } catch { return false; }
+}
+
+async function listen(voice) {
+  const local = await onThePhone(voice);
   return new Promise(done => {
     const ear = new Listener();
     ear.lang = voice;
+    if (local) ear.processLocally = true;
     let heard = "";
     ear.onresult = e => { heard = e.results[0][0].transcript; };
     ear.onerror = e => { if (e.error === "not-allowed") end("The microphone is off. Please go on in the chat."); };
@@ -88,7 +99,7 @@ async function talk() {
   while (!over) {
     $("said").textContent = turn.say;
     state("Speaking");
-    await speak(turn.say, turn.voice);
+    await speak(turn);
     if (over) return;
     if (!turn.listen) return end("Call ended");
     state("Listening");
