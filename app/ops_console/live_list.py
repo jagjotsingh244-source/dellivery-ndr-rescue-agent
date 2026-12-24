@@ -9,14 +9,16 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Query
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 
 from app.conversation import hand_over
 from app.intake.start_in_time import is_late
 from app.timeline import numbers
 from app.timeline.one_file import open_file
 
-PAGE = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+# The results page is here too, because it shows the same numbers. The look (css and js) is shared by all our pages.
+PAGE, RESULTS, CSS, JS = (Path(__file__).with_suffix(end).read_text(encoding="utf-8") for end in (".html", ".results.html", ".look.css", ".look.js"))
+FRESH = {"Cache-Control": "no-cache"}  # the browser asks again each time, so a new release never shows with an old look
 AT_MOST = 200  # rows on the page. The stuck ones are first, so they are never cut off before the others
 Filter = Annotated[str, Query(max_length=60)]
 router = APIRouter()
@@ -31,9 +33,24 @@ WHY = {"no_answer": "The TMS did not answer", "tms_did_something_else": "The TMS
 STAGES = {"new": "Not started yet", "returned": "Going back to the seller", "stopped": "Said STOP", "closed": "Closed politely"}
 
 
-@router.get("/", response_class=HTMLResponse)
+@router.get("/desk", response_class=HTMLResponse)
 def page():
     return PAGE
+
+
+@router.get("/results", response_class=HTMLResponse)
+def results():
+    return RESULTS
+
+
+@router.get("/look.css")
+def css():
+    return Response(CSS, media_type="text/css", headers=FRESH)
+
+
+@router.get("/look.js")
+def js():
+    return Response(JS, media_type="text/javascript", headers=FRESH)
 
 
 @router.get("/desk/cases")
@@ -43,7 +60,10 @@ def answer(brand: Filter = "", reason: Filter = "", needs_person: bool = False, 
 
 
 def cases(db, brand="", reason="", needs_person=False, language="", status="", find=""):
-    """`status` is a name from group(). `find` is any part of the shipment number."""
+    """`status` is a name from group(). `find` is any part of the shipment number.
+
+    "urgent" and "booked" are for the cards above the list. They ignore the filters, so a filter never hides a stuck customer.
+    """
     why, since = hand_over.waiting(db), hand_over.waiting_since(db)
     every = db.execute("SELECT rowid AS number, *, (SELECT MAX(at) FROM messages WHERE case_id = cases.id) AS last "
                        "FROM cases ORDER BY COALESCE(last, opened_at) DESC, rowid DESC").fetchall()
@@ -57,7 +77,13 @@ def cases(db, brand="", reason="", needs_person=False, language="", status="", f
         place = 3 if reason is None else 2 if reason == hand_over.NO_REPLY else 1 if case["with_person"] else 0
         return place, since.get(case["id"], "")
     found.sort(key=urgent)  # equal ones keep their order
+    stuck = sorted((case for case in every if group(case, why.get(case["id"])) == "stuck"), key=urgent)
+    booked = {}
+    for case in every:
+        if group(case, why.get(case["id"])) == "booked":
+            booked.setdefault(case["booked_day"], Counter())[case["booked_slot"]] += 1
     return {"total": len(found), "queues": Counter(group(case, why.get(case["id"])) for case in every), "brands": sorted({case["brand"] for case in every}),
+            "booked": booked, "urgent": [_row(case, why[case["id"]], since.get(case["id"])) for case in stuck[:AT_MOST]],
             "cases": [_row(case, why.get(case["id"]), since.get(case["id"])) for case in found[:AT_MOST]]}
 
 

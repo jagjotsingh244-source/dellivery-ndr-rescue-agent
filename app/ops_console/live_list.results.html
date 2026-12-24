@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Results: Dellivery Rescue</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/look.css">
+<style>
+  .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+  .four .card { padding: 20px 22px; }
+  .big { display: flex; align-items: center; justify-content: space-between; min-height: 58px; font-size: 36px; font-weight: 600; letter-spacing: -.045em; line-height: 1.05; }
+  .ring { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; letter-spacing: -.02em;
+          background: radial-gradient(#fff 59%, #0000 61%), conic-gradient(var(--mark) var(--part), #e9e9ec 0); }
+  .four .foot { margin-top: 12px; }
+  .two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .two .bars { --high: 262px; }
+  .wide { margin-bottom: 18px; }
+  .wide p + p { margin-top: 8px; }
+  .wide p { max-width: 82ch; }
+  a.report { color: #0d4fc9; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 1040px) { .four { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) {
+    .two { grid-template-columns: minmax(0, 1fr); }
+    .two .bars { --high: 178px; }
+    .four { gap: 12px; }
+    .four .card { padding: 16px; }
+    .big { font-size: 28px; }
+    .ring { width: 46px; height: 46px; font-size: 11.5px; }
+  }
+</style>
+</head>
+<body>
+<header class="top wrap"><a class="logo" href="/"><span data-icon="box"></span>Dellivery Rescue</a>
+  <nav aria-label="Pages"><a href="/">Try the agent</a><a href="/desk">Team desk</a><a href="/results" aria-current="page">Results</a></nav></header>
+<main class="wrap">
+  <div class="head"><h1>Results</h1><span class="tag">From the test chats</span></div>
+  <p class="problem" id="problem" role="alert"></p>
+  <div class="four">
+    <section class="card"><h2 data-icon="chat">Contacted</h2><div class="big" id="contacted">–</div><p class="foot">got our first message</p></section>
+    <section class="card"><h2 data-icon="person">Replied</h2><div class="big" id="replied">–</div><p class="foot">of those we contacted</p></section>
+    <section class="card"><h2 data-icon="box">Rescued</h2><div class="big" id="rescued">–</div><p class="foot">of those who replied</p></section>
+    <section class="card"><h2 data-icon="rupee">Cost per rescue</h2><div class="big" id="rupees">–</div><p class="foot">AI only, no server</p></section>
+  </div>
+  <section class="card wide">
+    <h2 data-icon="check">Why not everybody is rescued</h2>
+    <p id="others"></p>
+    <p class="quiet">Rescued means the customer agreed to a new time and the TMS saved it. The agent never pushes people who say no.</p>
+  </section>
+  <div class="two">
+    <section class="card"><h2 data-icon="clock">New delivery times <small id="booked_count"></small></h2><div id="booked"></div></section>
+    <section class="card"><h2 data-icon="check">The client's 300 sample chats</h2>
+      <div class="list">
+        <div><span class="dot booked"></span>Another delivery time<em>97 of 97</em></div>
+        <div class="even"><span class="dot booked"></span>A new address<em>55 of 55</em></div>
+        <div><span class="dot booked"></span>Pay online instead of cash<em>31 of 31</em></div>
+        <div class="even"><span class="dot booked"></span>Send it back<em>26 of 26</em></div>
+        <div><span class="dot booked"></span>Never replies<em>21 of 21</em></div>
+        <div class="even"><span class="dot booked"></span>Angry, off-topic, or a refund<em>55 of 55</em></div>
+        <div><span class="dot booked"></span>STOP<em>15 of 15</em></div>
+      </div>
+      <p class="foot"><span class="tag booked">300 of 300</span> ended right on 24 December. The samples are easy, so <a class="report" href="https://github.com/jagjotsingh244-source/dellivery-ndr-rescue-agent/blob/main/docs/eval-results.md">read the full report</a>.</p>
+    </section>
+  </div>
+  <section class="card wide">
+    <h2 data-icon="globe">Parcels from the TMS sandbox</h2>
+    <p id="real"></p>
+  </section>
+</main>
+<script src="/look.js"></script>
+<script>
+function ring(place, count, of) {
+  $(place).textContent = number(count);
+  if (!of) return;
+  const part = Math.round(100 * count / of) + "%";
+  add($(place), "span", part, "ring").style.setProperty("--part", part);
+}
+
+async function load() {
+  try {
+    const r = await fetch("/desk/cases?status=stuck", { cache: "no-store" });
+    if (!r.ok) throw new Error();
+    const found = await r.json(), test = found.numbers.test, real = found.numbers.real;
+    ring("contacted", test.contacted);
+    ring("replied", test.replied, test.contacted);
+    ring("rescued", test.rescued, test.replied);
+    $("rupees").textContent = test.rupees_per_rescue === null ? "–" : "₹" + test.rupees_per_rescue.toFixed(2);
+    const other = test.resolved - test.rescued, open = test.replied - test.resolved;
+    $("others").textContent = test.replied ? `${number(test.replied)} customers replied and ${number(test.rescued)} of them agreed to a new time. ${number(other)} got something else they asked for, `
+      + `such as a return or no more messages. ${number(Math.max(0, open))} have no result yet: the chat stopped halfway, or a person has to look.` : "Nobody has replied yet.";
+    $("real").textContent = `${number(real.contacted)} contacted, ${number(real.replied)} replied, ${number(real.rescued)} rescued. The sandbox makes these parcels by itself, so there is hardly anybody to answer. That's why they are counted apart.`;
+    showBars($("booked"), found.booked);
+    $("booked_count").textContent = number(bookedIn(found.booked)) + " booked";
+    $("problem").textContent = "";
+  } catch {
+    $("problem").textContent = "No connection. These numbers may be old.";
+  }
+}
+setInterval(() => document.hidden || load(), 30000);
+load();
+</script>
+</body>
+</html>

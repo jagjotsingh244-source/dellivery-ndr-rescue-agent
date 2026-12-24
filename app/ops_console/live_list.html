@@ -4,192 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Dellivery NDR Rescue: the desk</title>
-<!-- Icons: Lucide, ISC licence. Letters: Anek by Ek Type, Open Font Licence. -->
+<title>Team desk: Dellivery Rescue</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..700&family=Anek+Devanagari:wght@400..700&family=Anek+Tamil:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/look.css">
 <style>
-  :root { --ink: #15213d; --soft: #55617a; --line: #dbe1ec; --page: #edf1f7; --tape: #ffc62e; --blue: #2148b8;
-          --stuck: #a13d00; --stuck-bg: #fff0db; --good: #0b6b40; --good-bg: #dff5e8; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--ink);
-         font: 17px/1.4 "Anek Latin", "Anek Devanagari", "Anek Tamil", system-ui, sans-serif; }
-  svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  h1, h2 { margin: 0; line-height: 1.2; font-weight: 650; }
-  h2 { font-size: 21px; }
-  a { color: var(--blue); }
-  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-  .quiet { color: var(--soft); }
-  .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-
-  /* Left: the queues */
-  .side { background: var(--ink); color: #fff; padding: 22px 14px; }
-  .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 22px; }
-  .brand span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: var(--tape); color: var(--ink); }
-  .brand h1 { font-size: 21px; }
-  .brand p { margin: 0; font-size: 15px; color: #b9c4dd; }
-  .queues { border: 0; margin: 0; padding: 0; display: grid; gap: 2px; min-width: 0; }
-  .queues label { display: flex; justify-content: space-between; gap: 14px; padding: 9px 12px; border-radius: 8px; cursor: pointer; color: #d5dcec; position: relative; }
-  .queues input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-  .queues label:hover { background: #22304f; }
-  .queues label:has(:checked) { background: #fff; color: var(--ink); font-weight: 600; }
-  .queues label:has(:focus-visible) { outline: 3px solid var(--tape); outline-offset: 1px; }
-  .queues b { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .queues .alarm b { background: var(--tape); color: var(--ink); border-radius: 99px; padding: 0 9px; }
-
-  main { padding: 24px; min-width: 0; display: grid; gap: 22px; align-content: start; }
-  .top { display: grid; gap: 22px; }
-  .panel { background: #fff; border-radius: 12px; border: 1px solid var(--line); padding: 20px 22px; min-width: 0; }
-
-  /* Results: four bars on one scale, so it's easy to see where customers drop out */
-  .results > p { margin: 6px 0 0; font-size: 16px; }
-  .group { margin-top: 18px; }
-  .group + .group { border-top: 1px solid var(--line); padding-top: 18px; }
-  .group h3 { margin: 0; font-size: 18px; font-weight: 600; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
-  .group h3 strong { color: var(--good); font-weight: 650; }
-  .bars { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; align-items: center; margin: 10px 0 8px; font-size: 16px; }
-  .bars i { display: block; height: 14px; border-radius: 3px; min-width: 3px; background: #c3cee3; }
-  .bars i.replied { background: #8fa5d6; }
-  .bars i.resolved { background: #4d6dc4; }
-  .bars i.rescued { background: var(--good); }
-  .bars b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; min-width: 3ch; }
-  .group p { margin: 0; font-size: 16px; }
-
-  /* Start a test chat: looks like a taped parcel */
-  .try { border-top: 12px solid var(--tape); position: relative; }
-  .try p { margin: 4px 0 14px; }
-  .try fieldset { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
-  .try legend { padding: 0; margin-bottom: 7px; font-weight: 600; }
-  .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .choices label { position: relative; border: 1px solid #b8c3d8; border-radius: 8px; padding: 9px 12px; cursor: pointer; }
-  .choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-  .choices label:hover { border-color: var(--ink); }
-  .choices label:has(:checked) { border-color: var(--ink); background: var(--ink); color: #fff; }
-  .choices label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
-  .choices .wide { grid-column: 1 / -1; }
-  button { font: inherit; font-weight: 650; display: inline-flex; align-items: center; justify-content: center; gap: 9px; cursor: pointer;
-           border: 0; border-radius: 9px; padding: 13px 20px; background: var(--tape); color: var(--ink); }
-  button:hover { background: #ffd663; }
-  button:disabled { opacity: .55; cursor: default; }
-  .try button { width: 100%; font-size: 18px; }
-  #making { display: block; min-height: 1.4em; margin-top: 8px; color: var(--stuck); }
-
-  /* The cases */
-  .cases { padding: 0; }
-  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 18px 22px; }
-  .filters h2 { margin-right: auto; }
-  .filters select, .search { font: inherit; height: 44px; border: 1px solid #b8c3d8; border-radius: 8px; background: #fff; color: inherit; }
-  .filters select { padding: 0 10px; max-width: 100%; }
-  .search { display: flex; align-items: center; gap: 8px; padding-left: 12px; color: var(--soft); }
-  .search:focus-within { outline: 3px solid var(--blue); outline-offset: 1px; }
-  .search input { font: inherit; border: 0; outline: 0; background: none; height: 100%; width: 170px; color: var(--ink); }
-  #total { margin: 0; padding: 0 22px 12px; }
-  #problem { margin: 0; color: #a4182b; padding: 0 22px; }
-  #problem:not(:empty) { padding-bottom: 12px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters .field { font-size: 14px; color: var(--mid); }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+  .table { padding: 8px 10px; margin-bottom: 40px; }
+  #total { padding: 10px 14px 4px; }
+  #none { padding: 14px 14px 24px; }
   table { border-collapse: collapse; width: 100%; }
-  th, td { text-align: left; padding: 12px 14px; border-top: 1px solid var(--line); vertical-align: top; }
-  th { font-weight: 500; color: var(--soft); font-size: 16px; white-space: nowrap; }
-  th:first-child, td:first-child { padding-left: 22px; }
+  th { text-align: left; font-weight: 500; color: var(--soft); font-size: 13.5px; padding: 10px 14px; white-space: nowrap; }
+  td { padding: 10px 14px; font-size: 14.5px; color: var(--mid); }
   tbody tr { position: relative; }
-  tbody tr:hover { background: #f5f8fd; }
-  td a { font-weight: 600; text-decoration: none; white-space: nowrap; }
-  td a::after { content: ""; position: absolute; inset: 0; }       /* the whole row opens the case */
-  td a:hover { text-decoration: underline; }
-  .badge { display: inline-block; padding: 2px 10px; border-radius: 6px; background: #e7ecf5; }
-  .stuck .badge { background: var(--stuck-bg); color: var(--stuck); font-weight: 600; }
-  .booked .badge { background: var(--good-bg); color: var(--good); }
-  .taken .badge { background: #e2e9fc; color: var(--blue); font-weight: 600; }
-  td small { display: block; font-size: 15px; color: var(--soft); margin-top: 2px; }
-  #none { padding: 26px 22px 30px; margin: 0; border-top: 1px solid var(--line); }
-
-  @media (min-width: 1000px) {
-    body { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
-    .side { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-    .top { grid-template-columns: minmax(0, 1fr) 350px; }
-  }
-  @media (min-width: 1400px) { main { padding: 30px 38px; } }
-  @media (max-width: 999px) {
-    .side { padding: 14px 16px 12px; }
-    .brand { padding: 0 0 12px; }
-    .queues { display: flex; overflow-x: auto; padding: 4px; margin: 0 -4px; }
-    .queues label { white-space: nowrap; background: #22304f; }
-    main { padding: 16px; gap: 16px; }
-    .top { gap: 16px; }
-  }
-  @media (max-width: 760px) {                   /* a phone: each case is a small card */
-    .panel { padding: 18px 16px; }
-    .panel.cases { padding: 0; }
-    .filters { padding: 16px; }
-    .filters h2, .search { width: 100%; }
-    .search input { width: 100%; }
-    .filters select { flex: 1 1 40%; }
-    thead { display: none; }                    /* each line says what it is */
-    tbody, tr, td { display: block; }
-    tbody tr { border-top: 1px solid var(--line); padding: 14px 16px; }
-    td, td:first-child { border: 0; padding: 2px 0; }
-    td:nth-child(2) { padding: 4px 0; }
-    td[data-name]:not(:empty)::before { content: attr(data-name) ": "; color: var(--soft); }
-    td:empty { display: none; }
-    td:nth-child(n+4):nth-child(-n+6) { display: inline; }
-    td:nth-child(4)::after, td:nth-child(5)::after { content: ", "; }
-    #total, #none, #problem { padding-left: 16px; padding-right: 16px; }
+  tbody tr:nth-child(odd) td { background: #f8f8f9; }
+  tbody tr:hover td { background: #eef4ff; }
+  td:first-child { border-radius: 14px 0 0 14px; white-space: nowrap; }
+  td:last-child { border-radius: 0 14px 14px 0; white-space: nowrap; }
+  td a { font-weight: 500; color: var(--ink); }
+  td a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }   /* the whole row opens the delivery */
+  td a:focus-visible { outline: 0; }
+  td a:focus-visible::after { outline: 2.5px solid var(--blue); }
+  td small { display: block; font-size: 13.5px; color: var(--soft); }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  @media (max-width: 1040px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) {                   /* a phone: each delivery is a small block */
+    .cards { grid-template-columns: minmax(0, 1fr); }
+    .filters, .filters input { width: 100%; }
+    .filters select { flex: 1; }
+    .table { padding: 6px; }
+    thead { display: none; }
+    tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 12px; border-radius: 14px; }
+    tbody tr:nth-child(odd) { background: #f8f8f9; }
+    tbody tr td, tbody tr:nth-child(odd) td, tbody tr:hover td { padding: 0; background: none; }
+    td:nth-child(3) { grid-column: 1 / -1; }
+    td:nth-child(n+4) { display: none; }
   }
 </style>
 </head>
 <body>
-<div class="side">
-  <div class="brand">
-    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></span>
-    <div><h1>Dellivery</h1><p>NDR rescue desk</p></div>
-  </div>
-  <fieldset class="queues" id="queues">
-    <legend class="hidden">Show these cases</legend>
-    <label class="alarm"><input type="radio" form="filters" name="status" value="stuck">Needs a person <b></b></label>
-    <label><input type="radio" form="filters" name="status" value="taken">With a person <b></b></label>
-    <label><input type="radio" form="filters" name="status" value="" checked>All cases <b></b></label>
-    <label><input type="radio" form="filters" name="status" value="waiting">Waiting for a reply <b></b></label>
-    <label><input type="radio" form="filters" name="status" value="silent">Never replied <b></b></label>
-    <label><input type="radio" form="filters" name="status" value="booked">Booked <b></b></label>
-    <label><input type="radio" form="filters" name="status" value="returned">Going back <b></b></label>
-    <label><input type="radio" form="filters" name="status" value="stopped">Said STOP <b></b></label>
-    <label><input type="radio" form="filters" name="status" value="closed">Closed politely <b></b></label>
-    <label><input type="radio" form="filters" name="status" value="new">Not started yet <b></b></label>
-  </fieldset>
-</div>
-<main>
-  <div class="top">
-    <section class="panel results">
-      <h2>Rescued deliveries</h2>
-      <p class="quiet">Rescued means the customer agreed to a new time and the TMS saved it. A return or a STOP is resolved, but not rescued.</p>
-      <div id="numbers"></div>
-    </section>
-    <form class="panel try" id="try">
-      <h2>Try it as a customer</h2>
-      <p class="quiet">Pick a language and what went wrong. The agent writes to you first.</p>
-      <fieldset><legend>Language</legend><div class="choices">
-        <label><input type="radio" name="language" value="en" checked>English</label>
-        <label><input type="radio" name="language" value="hinglish">Hinglish</label>
-        <label lang="hi"><input type="radio" name="language" value="hi">हिन्दी</label>
-        <label lang="ta"><input type="radio" name="language" value="ta">தமிழ்</label>
-      </div></fieldset>
-      <fieldset><legend>Why the delivery failed</legend><div class="choices">
-        <label><input type="radio" name="reason" value="CUSTOMER_NOT_REACHABLE" checked>Not reachable</label>
-        <label><input type="radio" name="reason" value="ADDRESS_ISSUE">Wrong address</label>
-        <label><input type="radio" name="reason" value="COD_NOT_READY">Cash not ready</label>
-        <label><input type="radio" name="reason" value="CUSTOMER_REFUSED">Refused it</label>
-        <label class="wide"><input type="radio" name="reason" value="FUTURE_DELIVERY_REQUESTED">Asked us to come later</label>
-      </div></fieldset>
-      <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>Start a test chat</button>
-      <span id="making" role="status"></span>
-    </form>
-  </div>
-  <section class="panel cases">
+<header class="top wrap"><a class="logo" href="/"><span data-icon="box"></span>Dellivery Rescue</a>
+  <nav aria-label="Pages"><a href="/">Try the agent</a><a href="/desk" aria-current="page">Team desk</a><a href="/results">Results</a></nav></header>
+<main class="wrap">
+  <div class="head">
+    <h1>Failed deliveries</h1>
     <form class="filters" id="filters">
-      <h2 id="queue">All cases</h2>
-      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
-        <input type="search" name="find" aria-label="Find a shipment number" placeholder="Shipment number" maxlength="60" autocomplete="off"></label>
-      <select name="brand" aria-label="Brand"><option value="">All brands</option></select>
-      <select name="reason" aria-label="Why the delivery failed">
+      <select class="field" name="brand" aria-label="Brand"><option value="">All brands</option></select>
+      <select class="field" name="reason" aria-label="Why the delivery failed">
         <option value="">All reasons</option>
         <option value="ADDRESS_ISSUE">Wrong address</option>
         <option value="CUSTOMER_NOT_REACHABLE">Not reachable</option>
@@ -197,78 +60,89 @@
         <option value="FUTURE_DELIVERY_REQUESTED">Asked for later</option>
         <option value="COD_NOT_READY">Cash not ready</option>
       </select>
-      <select name="language" aria-label="Language of the chat">
+      <select class="field" name="language" aria-label="Language of the chat">
         <option value="">All languages</option>
         <option value="en">English</option><option value="hinglish">Hinglish</option><option value="hi">Hindi</option><option value="ta">Tamil</option>
       </select>
+      <input class="field" type="search" name="find" aria-label="Find a shipment number" placeholder="Shipment number" maxlength="60" autocomplete="off">
     </form>
-    <p id="problem" role="alert"></p>
+  </div>
+  <p class="problem" id="problem" role="alert"></p>
+  <div class="cards">
+    <div class="stack"><section class="card" aria-label="Who needs a person">
+      <p class="now" id="urgent_place"></p>
+      <div class="who"><span id="urgent_face"></span><div><b id="urgent_what"></b><span id="urgent_who"></span></div></div>
+      <div class="tags" id="urgent_tags"></div>
+      <div class="actions"><button class="button" id="next">Next</button><a class="button go" id="open" data-icon="chat">Open chat</a></div>
+    </section></div>
+    <section class="card"><h2 data-icon="bars">By status</h2>
+      <fieldset class="list" id="queues"><legend class="hidden">Show only these</legend></fieldset></section>
+    <section class="card"><h2 data-icon="clock">New delivery times <small id="booked_count"></small></h2><div id="booked"></div></section>
+  </div>
+  <section class="card table">
     <p class="quiet" id="total" role="status"></p>
     <table>
-      <thead><tr><th>Shipment</th><th>Status</th><th>Stuck for</th><th>What went wrong</th><th>Brand</th><th>Language</th><th>Last message</th></tr></thead>
+      <thead><tr><th>Shipment</th><th>Status</th><th>What happened</th><th>Failed because</th><th>Brand</th><th>Language</th><th>Last message</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
-    <p id="none" hidden>No case fits. Try another queue on the list, or clear the search and filters.</p>
+    <p id="none" class="quiet" hidden>No delivery fits. Choose another status, or clear the search and filters.</p>
   </section>
 </main>
+<script src="/look.js"></script>
 <script>
-const $ = id => document.getElementById(id), filters = $("filters");
-const LANGUAGES = { en: "English", hinglish: "Hinglish", hi: "Hindi", ta: "Tamil" };
-const REASONS = Object.fromEntries([...filters.reason.options].map(o => [o.value, o.text]));
+const filters = $("filters"), rowsOf = $("rows");
 
-function ago(at) {
-  const minutes = Math.max(0, Math.round((Date.now() - new Date(at)) / 60000));
-  return minutes < 60 ? minutes + " min" : minutes < 2880 ? Math.round(minutes / 60) + " h" : Math.round(minutes / 1440) + " days";
+for (const [name, words] of [["", "All"], ...Object.entries(QUEUES)]) {
+  const label = add($("queues"), "label"), pick = add(label, "input");
+  Object.assign(pick, { type: "radio", name: "status", value: name, checked: !name });
+  pick.setAttribute("form", "filters");
+  add(label, "span", "", "dot " + name);
+  add(label, "span", words);
+  add(label, "em");
 }
 
-function add(parent, tag, text, look) {         // text only, so nothing from outside can run as code
-  const item = parent.appendChild(document.createElement(tag));
-  item.textContent = text;
-  if (look) item.className = look;
-  return item;
-}
-
-function showNumbers(name, n) {
-  const group = add($("numbers"), "div", "", "group"), title = add(group, "h3", name);
-  add(title, "strong", n.replied ? `${n.rescued} of the ${n.replied} who replied` : "Nobody has replied yet");
-  const bars = add(group, "div", "", "bars");
-  for (const step of ["Contacted", "Replied", "Resolved", "Rescued"]) {
-    const count = n[step.toLowerCase()];
-    add(bars, "span", step);
-    add(bars, "i", "", step.toLowerCase()).style.width = (n.contacted ? 100 * count / n.contacted : 0) + "%";
-    add(bars, "b", count.toLocaleString("en-IN"));
+/** A status with nobody in it is left out, except "Needs you" and the one you are looking at. */
+function showQueues(counts) {
+  const all = Object.values(counts).reduce((sum, count) => sum + count, 0);
+  let shown = 0;
+  for (const label of $("queues").querySelectorAll("label")) {
+    const pick = label.firstElementChild, count = pick.value ? counts[pick.value] || 0 : all;
+    label.lastElementChild.textContent = number(count);
+    label.hidden = !count && !pick.checked && pick.value !== "" && pick.value !== "stuck";
+    if (!label.hidden) label.className = shown++ % 2 ? "even" : "";
   }
-  const minutes = n.minutes_to_resolve, facts = [];
-  if (n.rescued_percent !== null) facts.push(`${n.rescued && !n.rescued_percent ? "Under 1" : n.rescued_percent}% of everyone contacted was rescued.`);
-  if (minutes !== null) facts.push(minutes < 1 ? "Half were resolved in under a minute." : `Half were resolved within ${minutes < 120 ? minutes + " min" : Math.round(minutes / 60) + " h"}.`);
-  if (n.rupees_per_rescue !== null) facts.push(`The AI cost ₹${n.rupees_per_rescue.toFixed(2)} for each rescue.`);
-  add(group, "p", facts.join(" "), "quiet");
 }
+
+let urgent = [], place = 0;
+function showUrgent() {
+  place = urgent.length ? place % urgent.length : 0;
+  const c = urgent[place];
+  showStatus($("urgent_place"), c ? "failed" : "booked", c ? `Needs you · ${place + 1} of ${urgent.length}` : "Nobody needs you now");
+  $("urgent_what").textContent = c ? c.status : "The agent is on its own";
+  $("urgent_who").textContent = c ? `${c.brand} · waiting ${ago(c.waiting_since)}` : "A customer who needs a person shows up here";
+  $("urgent_face").hidden = $("urgent_tags").hidden = $("open").hidden = !c;
+  $("next").hidden = urgent.length < 2;
+  if (!c) return;
+  face($("urgent_face"), c.brand);
+  showTags($("urgent_tags"), c);
+  $("open").href = "/desk/" + c.number;
+}
+$("next").onclick = () => { place++; showUrgent(); };
 
 function showRow(c) {
-  const row = document.createElement("tr"), cell = (text, name) => { const td = add(row, "td", text); if (name) td.dataset.name = name; return td; };
-  row.className = c.queue;
-  add(cell(""), "a", c.awb).href = `/desk/${c.number}`;
-  const status = cell("");
-  add(status, "span", c.status, "badge");
-  const notes = [c.test ? "Test parcel" : "", c.late ? "Started late" : ""].filter(Boolean).join(", ");
-  if (notes) add(status, "small", notes);
-  cell(c.waiting_since && c.queue !== "silent" ? ago(c.waiting_since) : "", "Stuck for");
-  cell(REASONS[c.reason] || c.reason);
-  cell(c.brand);
-  cell(LANGUAGES[c.language] || c.language);
-  cell(ago(c.last) + " ago", "Last message");
+  const row = document.createElement("tr"), name = QUEUES[c.queue] || c.queue;
+  add(add(row, "td"), "a", c.awb).href = "/desk/" + c.number;
+  add(add(row, "td"), "span", name, "tag " + c.queue);
+  const what = add(row, "td", c.status === name ? "" : c.status);
+  const notes = [c.waiting_since && c.queue !== "silent" ? "Waiting " + ago(c.waiting_since) : "", c.test ? "Test parcel" : "", c.late ? "Started late" : ""].filter(Boolean).join(", ");
+  if (notes) add(what, "small", notes);
+  add(row, "td", REASONS[c.reason] || c.reason);
+  const brand = add(add(row, "td"), "span", "", "brand");
+  face(add(brand, "span"), c.brand, "small");
+  brand.append(c.brand);
+  add(row, "td", LANGUAGES[c.language] || c.language);
+  add(row, "td", ago(c.last) + " ago");
   return row;
-}
-
-function showQueues(counts) {
-  let all = 0;
-  for (const count of Object.values(counts)) all += count;
-  for (const label of $("queues").querySelectorAll("label")) {
-    const name = label.firstElementChild.value;
-    label.lastElementChild.textContent = (name ? counts[name] || 0 : all).toLocaleString("en-IN");
-    if (label.firstElementChild.checked) $("queue").textContent = label.childNodes[1].textContent.trim();
-  }
 }
 
 let newest = 0;
@@ -279,40 +153,27 @@ async function load() {
     if (!r.ok) throw new Error();
     const found = await r.json();
     if (mine !== newest) return;                // a newer filter was chosen meanwhile
-    $("numbers").replaceChildren();
-    showNumbers("Test parcels", found.numbers.test);
-    showNumbers("Parcels from the TMS", found.numbers.real);
+    const now = urgent[place]?.number, still = found.urgent.findIndex(c => c.number === now);
+    urgent = found.urgent;
+    if (still >= 0) place = still;              // stays on the same customer
+    showUrgent();
     showQueues(found.queues);
+    showBars($("booked"), found.booked);
+    $("booked_count").textContent = number(bookedIn(found.booked)) + " booked";
     const brand = filters.brand.value, open = document.activeElement?.closest?.("#rows a")?.href;
     filters.brand.replaceChildren(new Option("All brands", ""), ...found.brands.map(b => new Option(b, b)));
     filters.brand.value = brand;
-    $("rows").replaceChildren(...found.cases.map(showRow));
-    if (open) [...$("rows").querySelectorAll("a")].find(a => a.href === open)?.focus();  // keyboard users keep their place
+    rowsOf.replaceChildren(...found.cases.map(showRow));
+    if (open) [...rowsOf.querySelectorAll("a")].find(a => a.href === open)?.focus();  // keyboard users keep their place
     $("none").hidden = found.total > 0;
-    $("total").textContent = found.total > found.cases.length ? `The first ${found.cases.length} of ${found.total.toLocaleString("en-IN")}. Search or filter to see the others.`
-      : found.total === 1 ? "1 case" : `${found.total} cases`;
+    $("total").textContent = found.total > found.cases.length ? `The first ${found.cases.length} of ${number(found.total)}. Search or filter to see the others.`
+      : found.total === 1 ? "1 delivery" : `${found.total} deliveries`;
     $("problem").textContent = "";
   } catch {
     $("problem").textContent = "No connection. This list may be old.";
   }
 }
-$("try").onsubmit = async e => {
-  e.preventDefault();
-  const button = $("try").querySelector("button"), choice = JSON.stringify(Object.fromEntries(new FormData($("try"))));
-  button.disabled = true;
-  $("making").textContent = "Making a test parcel…";
-  while (true) {
-    let r = null;
-    try { r = await fetch("/test-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: choice }); } catch {}
-    if (r && r.ok) { $("making").textContent = ""; button.disabled = false; location.href = r.url; return; }
-    if (r && r.status !== 503) { $("making").textContent = "That didn't work. Please try again later."; break; }
-    $("making").textContent = r ? "The TMS is down right now. Waiting, and trying again until it's back." : "No connection. Trying again.";
-    await new Promise(done => setTimeout(done, 5000));
-  }
-  button.disabled = false;
-};
-filters.onchange = load;
-$("queues").onchange = load;
+filters.onchange = $("queues").onchange = load;
 let typing;
 filters.find.oninput = () => { clearTimeout(typing); typing = setTimeout(load, 300); };   // not a question to the server for every letter
 filters.onsubmit = e => { e.preventDefault(); load(); };

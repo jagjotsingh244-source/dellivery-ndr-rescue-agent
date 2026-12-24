@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="same-origin">
+<title>Dellivery Rescue: try the agent</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/look.css">
+<style>
+  .front { display: grid; grid-template-columns: minmax(0, 600px) 392px; justify-content: space-between; gap: 48px; align-items: center; min-height: calc(100vh - 88px); padding-block: 10px 36px; }
+  h1 { font-size: clamp(29px, 3.7vw, 46px); line-height: 1.1; letter-spacing: -.04em; font-weight: 600; margin-bottom: 12px; }
+  .lead { font-size: 17px; color: var(--soft); margin-bottom: 20px; max-width: 46ch; }
+  fieldset.pick { border: 0; border-top: 1.5px dashed var(--line); margin: 0; padding: 15px 0 0; }
+  fieldset.pick + fieldset.pick { margin-top: 16px; }
+  .pick legend { float: left; width: 100%; margin-bottom: 10px; color: var(--soft); font-size: 14px; }
+  .chips { clear: both; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { position: relative; border-radius: 11px; padding: 9px 13px; background: #f0f0f2; color: var(--mid); font-weight: 500; }
+  .chips label:hover { background: #e8e8eb; }
+  .chips label:has(:checked) { background: #e3edff; color: #0d4fc9; box-shadow: inset 0 0 0 1.5px var(--mark); }
+  .chips label:has(:focus-visible) { outline: 2.5px solid var(--blue); outline-offset: 2px; }
+  #making:not(:empty) { margin-top: 12px; }
+  #steps { max-height: min(380px, 48vh); overflow-y: auto; margin-right: -10px; padding-right: 10px; }
+  .under { text-align: center; margin-top: 14px; font-size: 14px; }
+  dialog { border: 0; border-radius: 26px; padding: 26px; width: min(620px, calc(100vw - 28px)); color: var(--ink); box-shadow: 0 30px 80px #0005; }
+  dialog::backdrop { background: #1d1d1f73; }
+  dialog h2 { font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+  dialog h3 { font-size: 15px; font-weight: 600; margin: 20px 0 6px; }
+  dialog p { margin-top: 6px; color: var(--mid); }
+  pre { margin: 0; background: #f3f3f5; border-radius: 13px; padding: 12px 14px; font: 13.5px/1.55 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 1080px) { .front { gap: 28px; grid-template-columns: minmax(0, 1fr) 372px; } }
+  @media (max-width: 860px) {
+    .front { grid-template-columns: minmax(0, 1fr); gap: 22px; min-height: 0; }
+    .front.live > .side { order: 2; }           /* the chat first, so they can answer at once */
+    .front.live .phone { height: calc(100dvh - 150px); min-height: 420px; }
+    #steps { max-height: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top wrap"><a class="logo" href="/"><span data-icon="box"></span>Dellivery Rescue</a>
+  <nav aria-label="Pages"><a href="/" aria-current="page">Try the agent</a><a href="/desk">Team desk</a><a href="/results">Results</a></nav></header>
+<main class="wrap front" id="front">
+  <div class="side">
+    <div id="ask">
+      <h1>Your parcel didn't arrive.<br>Fix it in one chat.</h1>
+      <p class="lead">Play the customer. The agent finds a new time and books it in the delivery system.</p>
+      <div class="stack"><form class="card" id="try">
+        <p class="now"><span class="dot failed"></span>Delivery failed · today</p>
+        <div class="who"><span class="face" aria-hidden="true">W</span><div><b>Wakefit order</b><span id="why"></span></div></div>
+        <fieldset class="pick"><legend>What went wrong?</legend><div class="chips" id="reasons">
+          <label><input type="radio" name="reason" value="CUSTOMER_NOT_REACHABLE" data-why="The courier couldn't reach you" checked>Couldn't reach me</label>
+          <label><input type="radio" name="reason" value="ADDRESS_ISSUE" data-why="Something was wrong with your address">Wrong address</label>
+          <label><input type="radio" name="reason" value="COD_NOT_READY" data-why="You had no cash ready">No cash ready</label>
+          <label><input type="radio" name="reason" value="CUSTOMER_REFUSED" data-why="You didn't take the parcel">Didn't want it</label>
+          <label><input type="radio" name="reason" value="FUTURE_DELIVERY_REQUESTED" data-why="You asked for another day">Asked for later</label>
+        </div></fieldset>
+        <fieldset class="pick"><legend>Which language?</legend><div class="chips">
+          <label><input type="radio" name="language" value="en" checked>English</label>
+          <label><input type="radio" name="language" value="hinglish">Hinglish</label>
+          <label lang="hi"><input type="radio" name="language" value="hi">हिन्दी</label>
+          <label lang="ta"><input type="radio" name="language" value="ta">தமிழ்</label>
+        </div></fieldset>
+        <div class="actions"><button class="button" type="button" id="script" data-icon="code">Script addresses</button><button class="button go" id="start" data-icon="chat">Start the chat</button></div>
+        <p class="problem" id="making" role="status"></p>
+      </form></div>
+    </div>
+    <div id="live" hidden><div class="stack"><section class="card" aria-label="What the agent is doing">
+      <p class="now" id="status" role="status"></p>
+      <div class="who"><span id="tile"></span><div><b>What the agent is doing</b><span id="parcel"></span></div></div>
+      <ol class="steps" id="steps" tabindex="0" aria-label="Steps"></ol>
+      <div class="actions"><button class="button" id="again">Start a new chat</button><a class="button go" id="desk">See it on the desk</a></div>
+    </section></div></div>
+  </div>
+  <div>
+    <div class="phone" id="phone">
+      <header><span aria-hidden="true">D</span><div><b>Dellivery</b><small>Example chat</small></div></header>
+      <div class="talk" id="example">
+        <p class="bubble">Hi! We couldn't deliver your Wakefit order. The courier says they couldn't reach you. Shall we come tomorrow, Friday morning? Reply yes to confirm, or tell us a better time.</p>
+        <p class="bubble customer">sunday is my only day off, come then</p>
+        <p class="bubble">Sorry, we don't deliver on Sundays. We can come on Thursday, Friday or Saturday. Shall we come Saturday morning?</p>
+        <p class="bubble customer">ok saturday evening then</p>
+        <p class="bubble">Thank you. Shall we come Saturday evening? Reply yes to confirm, or tell us a better time.</p>
+        <p class="bubble customer">yes fine</p>
+        <p class="bubble">Done! Your delivery is booked for Saturday evening.</p>
+      </div>
+    </div>
+    <p class="under quiet" id="under">An example. Press Start and you write the answers yourself.</p>
+  </div>
+</main>
+<dialog id="addresses" aria-labelledby="addresses_title">
+  <h2 id="addresses_title">Addresses for a test script</h2>
+  <p>Your script plays the customer. Your TMS key is used for that one chat only, and is never shown or logged.</p>
+  <h3>1. Start a chat</h3>
+  <pre>POST <span class="site"></span>/api/eval/conversations
+{"awb": "...", "tms_api_key": "..."}
+
+Answer: {"conversation_id": "...", "messages": [{"text": "..."}]}</pre>
+  <h3>2. Answer as the customer</h3>
+  <pre>POST <span class="site"></span>/api/eval/conversations/{conversation_id}/messages
+{"text": "come tomorrow evening"}
+
+Answer: {"messages": [{"text": "..."}]}</pre>
+  <p>The answer comes when the TMS has saved the change, so you can check it right away. After a STOP, "messages" is empty.</p>
+  <form method="dialog" class="actions"><button class="button go">Close</button></form>
+</dialog>
+<script src="/look.js"></script>
+<script>
+const form = $("try"), example = [...$("phone").children];
+const showWhy = () => { $("why").textContent = form.querySelector("[name=reason]:checked").dataset.why; };
+$("reasons").onchange = showWhy;
+showWhy();
+for (const place of document.querySelectorAll(".site")) place.textContent = location.origin;
+$("script").onclick = () => $("addresses").showModal();
+$("example").scrollTop = $("example").scrollHeight;
+
+let chat = null, desk = null, shown = "";       // the running chat, and its page on the desk
+
+async function steps() {
+  const mine = chat;
+  if (!mine) return;
+  if (!desk) {
+    const r = await fetch("/test-chat/" + encodeURIComponent(mine));
+    if (r.status === 404) return stop();        // an old or wrong link
+    if (!r.ok) throw new Error();
+    const found = await r.json();
+    if (mine !== chat) return;
+    desk = "/desk/" + found.number;
+    $("desk").href = desk;
+  }
+  const r = await fetch(desk + "/chat", { cache: "no-store" });
+  if (!r.ok) throw new Error();
+  const text = await r.text();
+  if (mine !== chat || text === shown) return;  // nothing new, so don't move the page
+  shown = text;
+  const c = JSON.parse(text);
+  showStatus($("status"), c.queue, c.queue === "waiting" ? "The agent is waiting for your answer" : c.status);
+  face($("tile"), c.brand);
+  $("parcel").textContent = `${c.brand} · ${REASONS[c.reason] || c.reason} · ${LANGUAGES[c.language] || c.language}`;
+  showSteps($("steps"), c.steps);
+}
+
+/** The phone shows the customer's own chat page, the same one a real customer gets. */
+function show(id) {
+  chat = id;
+  desk = null;
+  shown = "";
+  const page = document.createElement("iframe");
+  page.src = "/c/" + encodeURIComponent(id);
+  page.title = "The customer's chat";
+  $("phone").replaceChildren(page);
+  $("steps").replaceChildren();
+  $("status").textContent = "One moment…";
+  $("parcel").textContent = "";
+  $("under").textContent = "You are the customer. Write your answer on the phone.";
+  $("ask").hidden = true;
+  $("live").hidden = false;
+  $("front").classList.add("live");
+  scrollTo(0, 0);
+  steps().catch(() => {});
+}
+
+function stop() {
+  chat = null;
+  $("phone").replaceChildren(...example);
+  $("under").textContent = "An example. Press Start and you write the answers yourself.";
+  $("ask").hidden = false;
+  $("live").hidden = true;
+  $("front").classList.remove("live");
+}
+$("again").onclick = () => { history.pushState(null, "", "/"); stop(); };
+
+form.onsubmit = async e => {
+  e.preventDefault();
+  const choice = JSON.stringify(Object.fromEntries(new FormData(form)));
+  $("start").disabled = true;
+  $("making").textContent = "Making a test parcel…";
+  while (true) {
+    let r = null;
+    try { r = await fetch("/test-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: choice }); } catch {}
+    if (r && r.ok) {
+      const id = new URL(r.url).pathname.split("/")[2];
+      $("making").textContent = "";
+      history.pushState(null, "", "/?chat=" + id);  // a reload keeps the chat
+      show(id);
+      break;
+    }
+    if (r && r.status !== 503) { $("making").textContent = "That didn't work. Please try again later."; break; }
+    $("making").textContent = r ? "The TMS is down right now. Waiting, and trying again until it's back." : "No connection. Trying again.";
+    await new Promise(done => setTimeout(done, 5000));
+  }
+  $("start").disabled = false;
+};
+
+const fromLink = () => { const id = new URLSearchParams(location.search).get("chat"); if (id) show(id); else stop(); };
+addEventListener("popstate", fromLink);
+if (location.search) fromLink();
+setInterval(() => document.hidden || steps().catch(() => {}), 2500);
+</script>
+</body>
+</html>

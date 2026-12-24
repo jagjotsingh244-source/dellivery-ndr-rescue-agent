@@ -146,7 +146,7 @@ def test_a_long_list_is_cut_but_the_total_is_true_and_nobody_stuck_is_hidden(cus
 
 def test_the_page_and_its_numbers_load_and_no_private_link_is_in_them(site):
     link = site("/test-chat", {})[2]
-    status, page, _ = site("/")
+    status, page, _ = site("/desk")
     assert status == 200 and "<table" in page
     status, answer, _ = site("/desk/cases")
     found = json.loads(answer)
@@ -157,3 +157,21 @@ def test_the_page_and_its_numbers_load_and_no_private_link_is_in_them(site):
 @pytest.mark.parametrize("query", ["?needs_person=maybe", "?reason=" + "x" * 200])
 def test_a_strange_filter_is_refused(site, query):
     assert site("/desk/cases" + query)[0] == 422
+
+
+def test_the_cards_show_who_needs_a_person_and_when_we_come_whatever_the_filter(customer, tms):
+    customer(awb="STUCK").say("...")  # the AI is down
+    customer(awb="BOOKED").say("yes", "yes")
+    changed = customer(awb="CHANGED")
+    changed.say("yes", "yes")
+    changed.say("send it back", "return")
+    changed.say("yes", "yes")  # booked first, but now it goes back, so no driver comes
+    with open_file() as db:
+        found = live_list.cases(db, find="nothing")
+    assert [row["awb"] for row in found["urgent"]] == ["STUCK"] and found["booked"] == {"2026-12-24": {"morning": 1}}
+
+
+def test_the_results_page_and_the_shared_look_load(site):
+    for path, words in (("/results", "Rescued"), ("/look.css", ".card"), ("/look.js", "function")):
+        status, text, _ = site(path)
+        assert status == 200 and words in text

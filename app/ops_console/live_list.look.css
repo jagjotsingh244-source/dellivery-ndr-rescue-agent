@@ -1,0 +1,130 @@
+/* The look of all our pages: white cards on light grey, one blue, and a coloured dot for each status. */
+:root { --ink: #1d1d1f; --mid: #4b4b50; --soft: #66666c; --line: #e6e6e9; --page: #f7f7f8; --blue: #1c69f5; --mark: #2979ff; --bad: #c9300b; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 Inter, system-ui, "Noto Sans Devanagari", "Noto Sans Tamil", sans-serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; letter-spacing: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2.5px solid var(--blue); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+.quiet { color: var(--soft); }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.problem { color: var(--bad); }
+.problem:not(:empty) { margin-bottom: 14px; }
+
+/* The top: our name, and a switch between the three pages */
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding-block: 20px; }
+.logo { display: flex; align-items: center; gap: 10px; justify-self: start; font-weight: 600; font-size: 17px; letter-spacing: -.02em; white-space: nowrap; }
+.logo span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #dbe8ff; border: 1.5px solid var(--mark); color: #0d4fc9; }
+.logo svg { width: 18px; height: 18px; }
+nav { display: flex; background: #ededf0; border-radius: 14px; padding: 4px; }
+nav a { padding: 8px 16px; border-radius: 11px; color: var(--mid); font-weight: 500; white-space: nowrap; }
+nav a:hover { color: var(--ink); }
+nav a[aria-current] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px #0000001c; }
+
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin: 12px 0 18px; }
+.head h1, .head h2 { font-size: 26px; font-weight: 600; letter-spacing: -.03em; }
+
+/* A card. In a stack, two more seem to lie behind it */
+.card { position: relative; background: #fff; border-radius: 26px; padding: 22px 24px; box-shadow: 0 0 0 1px #0000000b, 0 1px 2px #0000000d, 0 18px 28px -20px #00000029; }
+.card h2 { margin: 0 0 16px; font-size: 15.5px; font-weight: 500; color: var(--mid); display: flex; gap: 9px; align-items: center; }
+.card h2 svg { color: var(--soft); }
+.card h2 small { margin-left: auto; font-size: 14px; color: var(--soft); font-weight: 400; }
+.stack { position: relative; padding-top: 20px; display: flex; }
+.stack::before, .stack::after { content: ""; position: absolute; background: #fff; border-radius: 26px 26px 0 0; height: 40px; box-shadow: 0 0 0 1px #0000000a; }
+.stack::before { left: 44px; right: 44px; top: 0; }
+.stack::after { left: 22px; right: 22px; top: 10px; }
+.stack > .card { z-index: 1; flex: 1; display: flex; flex-direction: column; }
+
+/* A status: a dot with a soft ring, and always its name next to it. The names are the queues of the live list */
+.dot { --c: #55555c; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 18%, #fff); flex: none; margin: 0 4px; }
+.dot.stuck { --c: #f97316; } .dot.taken { --c: #7c5cf0; } .dot.waiting, .dot.sent { --c: #0ea5f5; } .dot.silent, .dot.closed, .dot.new, .dot.plain { --c: #b9b9be; }
+.dot.booked { --c: #16b455; } .dot.returned { --c: #2459c4; } .dot.stopped { --c: #db1f6d; } .dot.failed { --c: #e0401b; }
+.now { display: flex; align-items: center; gap: 11px; font-weight: 500; font-size: 16px; color: var(--mid); }
+.now:has(.stuck) { color: #a94300; } .now:has(.failed) { color: var(--bad); } .now:has(.booked) { color: #08752f; } .now:has(.waiting) { color: #0a5c96; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; padding: 5px 10px; font-weight: 500; font-size: 14px; background: #f0f0f2; color: var(--mid); white-space: nowrap; }
+.tag svg { width: 16px; height: 16px; }
+.tag.stuck, .tag.reason { background: #ffe8d6; color: #a14000; } .tag.booked { background: #e6f9ec; color: #08702d; } .tag.taken { background: #ece7ff; color: #4c2fb3; }
+.tag.waiting, .tag.returned { background: #e4f1ff; color: #0a5490; } .tag.stopped { background: #fde7f0; color: #a81250; }
+
+/* Who it is about: a tile with the first letter of the brand */
+.who { display: flex; gap: 14px; align-items: center; margin: 18px 0 16px; }
+.who b { display: block; font-weight: 600; font-size: 18px; letter-spacing: -.02em; line-height: 1.3; overflow-wrap: anywhere; }
+.who div span { color: var(--soft); }
+.face { --f: #c8f3d2; --e: #4ccb6c; --t: #0e5a26; width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center; font-weight: 650; font-size: 21px; flex: none; background: var(--f); border: 1.5px solid var(--e); color: var(--t); }
+.face.small { width: 30px; height: 30px; border-radius: 10px; font-size: 13px; }
+.face.c1 { --f: #cfe6ff; --e: #57a9f5; --t: #0b4a80; } .face.c2 { --f: #ffe1c7; --e: #f5a35c; --t: #7f3a00; } .face.c3 { --f: #e6dcff; --e: #a589ee; --t: #46278f; }
+.face.c4 { --f: #ffd9e5; --e: #f088ab; --t: #84143f; } .face.c5 { --f: #fff0b8; --e: #dfbe3c; --t: #5f4a00; }
+
+.actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: auto; padding-top: 20px; }
+.button { border: 0; border-radius: 15px; min-height: 46px; padding: 11px 16px; font-weight: 500; display: flex; gap: 9px; align-items: center; justify-content: center; background: #fff; box-shadow: 0 0 0 1px #00000017, 0 1px 3px #00000012; white-space: nowrap; }
+.button:hover { background: #f6f6f7; }
+.button.go { background: var(--blue); color: #fff; box-shadow: 0 1px 2px #1c69f566; }
+.button.go:hover { background: #125ce2; }
+.button:disabled { opacity: .55; cursor: default; }
+.field { border: 0; border-radius: 13px; height: 44px; padding: 0 13px; background: #fff; box-shadow: 0 0 0 1px #0000001f; color: var(--ink); }
+.field::placeholder { color: var(--soft); opacity: 1; }
+
+/* Rows with a dot, a name and a number */
+.list { margin: -4px -12px 0; border: 0; padding: 0; }
+.list > * { position: relative; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 13px; font-weight: 500; }
+.list > .even { background: #f6f6f7; }
+.list em { margin-left: auto; font-style: normal; color: var(--mid); font-variant-numeric: tabular-nums; }
+.list label { cursor: pointer; }
+.list label:hover { background: #efeff1; }
+.list label:has(:checked) { background: #e3edff; }
+.list label:has(:focus-visible) { outline: 2.5px solid var(--blue); }
+.list input, .chips input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+
+/* What the agent did */
+.steps { list-style: none; margin: 0; padding: 0; overflow-wrap: anywhere; }
+.steps li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; }
+.steps li + li { border-top: 1.5px dashed var(--line); }
+.steps .dot { margin-top: 6px; }
+.steps div { flex: 1; }
+.steps b { display: block; font-weight: 500; }
+.steps small, .steps time { color: var(--soft); font-size: 13.5px; }
+.steps time { font-variant-numeric: tabular-nums; }
+
+/* Bars: one for the morning, the afternoon and the evening of each day */
+.bars { --high: 178px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: var(--high); border-bottom: 1px solid #dcdce0; }
+.bars i { position: absolute; left: 0; right: 0; border-top: 1px solid #efeff1; font: 12px Inter, system-ui, sans-serif; color: var(--soft); }
+.bars i span { position: absolute; right: 0; top: -17px; }
+.bar { position: relative; display: flex; align-items: flex-end; justify-content: center; border-radius: 8px 8px 0 0; }
+.bar::before { content: ""; width: min(20px, 62%); height: var(--h); background: var(--mark); border-radius: 4px 4px 0 0; }
+.bar:hover, .bar:focus { background: #f1f1f4; z-index: 2; outline-offset: -2px; }
+.bar.most::after { content: attr(data-count); position: absolute; bottom: calc(var(--h) + 3px); font-size: 13px; font-weight: 600; }
+.bar span { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 10px; padding: 6px 10px; font-size: 13px; white-space: nowrap; text-align: center; }
+.bar span b { display: block; font-size: 15px; }
+.bar:hover span, .bar:focus span { display: block; }
+.bar.first span { left: 0; transform: none; }
+.bar.last span { left: auto; right: 0; transform: none; }
+.axis { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); color: var(--soft); font-size: 13px; text-align: center; margin-top: 8px; }
+.foot { margin-top: 14px; color: var(--soft); font-size: 14px; }
+
+/* A phone with a chat */
+.phone { width: 100%; max-width: 392px; height: 640px; margin-inline: auto; border: 8px solid #1d1d1f; border-radius: 44px; overflow: hidden; background: #efe7dd; display: flex; flex-direction: column; box-shadow: 0 34px 50px -34px #00000059; }
+.phone iframe { border: 0; width: 100%; height: 100%; display: block; }
+.phone header { background: #075e54; color: #fff; display: flex; gap: 10px; align-items: center; padding: 16px 16px 12px; }
+.phone header span { width: 38px; height: 38px; border-radius: 50%; background: #fff; color: #075e54; display: grid; place-items: center; font-weight: 700; flex: none; }
+.phone header b { display: block; font-weight: 600; }
+.phone header small { font-size: 13px; color: #d3e8e4; }
+.talk { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 7px; }
+.bubble { max-width: 84%; padding: 7px 11px 8px; border-radius: 2px 10px 10px; font-size: 14px; line-height: 1.4; color: #111b21; background: #fff; align-self: flex-start; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 1px 1px #0002; }
+.bubble.customer { background: #d9fdd3; align-self: flex-end; border-radius: 10px 2px 10px 10px; }
+.bubble small { display: block; text-align: right; font-size: 12px; color: #5b6b74; }
+
+@media (max-width: 860px) {
+  .wrap { padding-inline: 14px; }
+  .top { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 12px; }
+  .logo { justify-self: center; }
+  nav a { flex: 1; text-align: center; padding: 10px 6px; font-size: 14px; }
+  .card { padding: 18px; border-radius: 22px; }
+  .button { padding: 11px 8px; gap: 7px; font-size: 14.5px; }
+  .field { font-size: 16px; }
+  .phone { height: 560px; }
+}

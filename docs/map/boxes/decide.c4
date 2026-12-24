@@ -24,7 +24,7 @@ model {
     }
     dates_slots = mechanic "Dates and slots" {
       #step1 #explained #built
-      summary "Today to 3 days ahead, no Sundays, and no slot that has already passed."
+      summary "Today to 3 days ahead, no Sundays, and no slot that has already passed. If the answer is no, it also says which rule is the reason."
       description '''
         **What does it do?**
 
@@ -129,7 +129,7 @@ model {
     }
     replies = mechanic "Approved replies" {
       #step4 #explained #built
-      summary "Every message comes from a checked list, in four languages and the brand's tone."
+      summary "Every message comes from a checked list, in four languages and the brand's tone. It says why something isn't possible, tells our delivery rules, and says honestly when we don't know a rule."
       description '''
         **What does it do?**
 

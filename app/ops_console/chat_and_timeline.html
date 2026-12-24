@@ -4,121 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>One case: the desk</title>
-<!-- Icons: Lucide, ISC licence. Letters: Anek by Ek Type, Open Font Licence. -->
+<title>One delivery: Dellivery Rescue</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..700&family=Anek+Devanagari:wght@400..700&family=Anek+Tamil:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/look.css">
 <style>
-  :root { --ink: #15213d; --soft: #55617a; --line: #dbe1ec; --page: #edf1f7; --tape: #ffc62e; --blue: #2148b8;
-          --stuck: #a13d00; --stuck-bg: #fff0db; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--ink);
-         font: 17px/1.4 "Anek Latin", "Anek Devanagari", "Anek Tamil", system-ui, sans-serif; }
-  svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  h1, h2 { margin: 0; line-height: 1.2; font-weight: 650; }
-  h1 { font-size: 25px; }
-  h2 { font-size: 20px; }
-  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-  [hidden] { display: none !important; }
-  nav { background: var(--ink); padding: 12px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; }
-  nav a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; }
-  nav a:hover { text-decoration: underline; }
-  nav a:focus-visible { outline-color: var(--tape); }
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 22px 24px 40px; }
-  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 28px; margin-bottom: 18px; }
-  #facts { margin: 2px 0 8px; color: var(--soft); }
-  #status { display: inline-block; margin: 0; padding: 3px 11px; border-radius: 6px; background: #dde5f3; }
-  #status.stuck { background: var(--stuck-bg); color: var(--stuck); font-weight: 600; }
-  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
-  .bar label { font-size: 16px; color: var(--soft); }
-  .bar input { display: block; width: 190px; }
-  input, button { font: inherit; min-height: 46px; border-radius: 9px; }
-  input { padding: 8px 14px; border: 1px solid #b8c3d8; background: #fff; color: var(--ink); }
-  button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; padding: 8px 18px; font-weight: 650; cursor: pointer; background: var(--tape); color: var(--ink); }
-  button:hover { background: #ffd663; }
-  button:disabled { opacity: .55; cursor: default; }
-  #problem { color: #a4182b; margin: 0; }
-  #problem:not(:empty) { margin-bottom: 14px; }
-  .two { display: grid; gap: 20px; align-items: start; }
-  section { background: #fff; border: 1px solid var(--line); border-radius: 12px; min-width: 0; overflow: hidden; }
-  section h2 { padding: 16px 20px; border-bottom: 1px solid var(--line); }
-
-  #messages { display: flex; flex-direction: column; gap: 10px; padding: 20px; background: #f6f8fc; }
-  .m { max-width: 82%; padding: 9px 14px; border-radius: 4px 14px 14px; white-space: pre-wrap; overflow-wrap: anywhere;
-       background: #fff; border: 1px solid var(--line); align-self: flex-start; }
-  .m.customer { background: var(--ink); border-color: var(--ink); color: #fff; border-radius: 14px 4px 14px 14px; align-self: flex-end; }
-  .m small { display: block; font-size: 14px; color: var(--soft); }
-  .m.customer small { color: #c3cde2; }
-  #write { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--line); }
-  #write input { flex: 1; min-width: 0; }
-  #hint { margin: 0; padding: 14px 20px; border-top: 1px solid var(--line); color: var(--soft); }
-
-  /* The steps hang on one line, like the stops of a parcel */
-  ol { list-style: none; margin: 0; padding: 18px 20px 10px; }
-  li { position: relative; padding: 0 0 16px 26px; overflow-wrap: anywhere; }
-  li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: #9fb0d6; }
-  li::after { content: ""; position: absolute; left: 7px; top: 21px; bottom: -4px; width: 1px; background: #c8d2e6; }
-  li:last-child::after { display: none; }
-  li.write_back::before, li.tms_client::before { background: var(--blue); }
-  li.stuck::before { background: var(--tape); box-shadow: 0 0 0 2px var(--stuck); }
-  li b { font-weight: 600; display: block; }
-  li span { color: var(--soft); font-size: 16px; display: block; }
-  li time { float: right; color: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; margin-left: 12px; }
-
-  @media (min-width: 900px) {
-    .two { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-    #messages { max-height: calc(100vh - 330px); min-height: 340px; overflow-y: auto; }
-    ol { max-height: calc(100vh - 260px); min-height: 340px; overflow-y: auto; }
-  }
-  @media (max-width: 600px) {
-    nav { padding: 10px 16px; }
-    .wrap { padding: 18px 16px 32px; }
-    .bar, .bar label, .bar input { width: 100%; }
-    .bar button { flex: 1; }
-  }
+  .one { display: grid; grid-template-columns: 392px minmax(0, 1fr); gap: 48px; padding-block: 10px 48px; align-items: start; }
+  .to_list { display: inline-flex; gap: 6px; align-items: center; color: var(--mid); font-weight: 500; margin-bottom: 14px; padding: 4px 6px 4px 0; }
+  .to_list:hover { color: var(--ink); }
+  .one .card + .card { margin-top: 18px; }
+  .take { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 20px; }
+  .take label { flex: 1 1 170px; color: var(--soft); font-size: 14px; }
+  .take .field { display: block; width: 100%; height: 46px; margin-top: 5px; font-size: 15px; }
+  .take .button { flex: 1 1 170px; }
+  .phone { height: 660px; }
+  #write { display: flex; gap: 8px; padding: 8px 10px 12px; }
+  #write input { flex: 1; border: 0; border-radius: 22px; padding: 11px 16px; background: #fff; font-size: 16px; }
+  #write button { border: 0; border-radius: 22px; padding: 0 17px; background: #00785f; color: #fff; font-weight: 600; }
+  #hint { padding: 12px 18px 18px; font-size: 13.5px; color: #4d5a60; text-align: center; }
+  #steps { max-height: 460px; overflow-y: auto; margin-right: -10px; padding-right: 10px; }
+  @media (max-width: 1040px) { .one { gap: 24px; grid-template-columns: 350px minmax(0, 1fr); } }
+  @media (max-width: 860px) { .one { grid-template-columns: minmax(0, 1fr); gap: 18px; } .one > .left { order: 2; } #steps { max-height: none; } }
 </style>
 </head>
 <body>
-<nav>
-  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Back to the list</a>
-  <a id="path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg>See its path</a>
-</nav>
-<div class="wrap">
-  <div class="head">
-    <div>
-      <h1 id="title">One case</h1>
-      <p id="facts"></p>
-      <p id="status" role="status"></p>
-    </div>
-    <div class="bar">
-      <label>Your name <input id="who" maxlength="30" autocomplete="off"></label>
-      <button id="take">Take over</button>
-      <button id="back" hidden>Give it back to the agent</button>
-    </div>
-  </div>
-  <p id="problem" role="alert"></p>
-  <div class="two">
-    <section><h2>The chat</h2><div id="messages" tabindex="0" role="log" aria-label="Messages"></div>
-      <form id="write" hidden><input id="text" aria-label="Your message" placeholder="Write to the customer" maxlength="1000" autocomplete="off" required><button>Send</button></form>
-      <p id="hint"></p>
+<header class="top wrap"><a class="logo" href="/"><span data-icon="box"></span>Dellivery Rescue</a>
+  <nav aria-label="Pages"><a href="/">Try the agent</a><a href="/desk" aria-current="true">Team desk</a><a href="/results">Results</a></nav></header>
+<main class="wrap one">
+  <div class="left"><div class="phone">
+    <header><span aria-hidden="true">D</span><div><b>The customer's chat</b><small>Addresses and numbers are hidden</small></div></header>
+    <div class="talk" id="messages" tabindex="0" role="log" aria-label="Messages"></div>
+    <form id="write" hidden><input id="text" aria-label="Your message" placeholder="Write to the customer" maxlength="1000" autocomplete="off" required><button>Send</button></form>
+    <p id="hint"></p>
+  </div></div>
+  <div>
+    <a class="to_list" href="/desk" data-icon="back">Failed deliveries</a>
+    <p class="problem" id="problem" role="alert"></p>
+    <section class="card">
+      <p class="now" id="status" role="status"></p>
+      <div class="who"><span id="tile"></span><div><b id="title">One delivery</b><span id="brand"></span></div></div>
+      <div class="tags" id="tags"></div>
+      <div class="take">
+        <label>Your name <input class="field" id="who" maxlength="30" autocomplete="off"></label>
+        <button class="button go" id="take" data-icon="person">Take over</button>
+        <button class="button go" id="back" hidden>Give it back to the agent</button>
+      </div>
     </section>
-    <section><h2>What the agent did, and why</h2><ol id="steps" tabindex="0" aria-label="Steps"></ol></section>
+    <section class="card"><h2 data-icon="check">What the agent did <small><a id="path" class="tag" data-icon="path">See its path</a></small></h2>
+      <ol class="steps" id="steps" tabindex="0" aria-label="Steps"></ol></section>
   </div>
-</div>
+</main>
+<script src="/look.js"></script>
 <script>
-const $ = id => document.getElementById(id), here = location.pathname.replace(/\/$/, "");
-const BOXES = { intake: "Intake", channels: "Channels", conversation: "Conversation", understand: "Understand", decide: "Decide",
-                write_back: "Write-back", tms_client: "TMS client", timeline: "Timeline", ops_console: "Ops console" };
-const REASONS = { ADDRESS_ISSUE: "Wrong address", CUSTOMER_NOT_REACHABLE: "Not reachable", CUSTOMER_REFUSED: "Refused it",
-                  FUTURE_DELIVERY_REQUESTED: "Asked for later", COD_NOT_READY: "Cash not ready" };
+const here = location.pathname.replace(/\/$/, "");
 $("path").href = here + "/path";
 try { $("who").value = sessionStorage.getItem("who") || ""; } catch {}
-
-function add(parent, tag, text) {               // text only, so a message can never run as code
-  const item = parent.appendChild(document.createElement(tag));
-  item.textContent = text;
-  return item;
-}
 
 let shown = "";
 async function load() {
@@ -134,25 +74,14 @@ async function load() {
   if (text === shown) return;                   // nothing new, so don't move the page
   shown = text;
   $("title").textContent = c.awb;
-  $("facts").textContent = `${c.brand}. ${REASONS[c.reason] || c.reason}.`;
-  $("status").textContent = c.status;
-  $("status").className = c.needs_person ? "stuck" : "";
+  $("brand").textContent = c.brand;
+  face($("tile"), c.brand);
+  showTags($("tags"), c);
+  showStatus($("status"), c.queue, c.status);
   $("messages").replaceChildren();
-  for (const m of c.messages) {
-    const bubble = add($("messages"), "div", m.text);
-    bubble.className = "m " + m.who;
-    add(bubble, "small", m.at.slice(11, 16));
-  }
+  for (const m of c.messages) add(add($("messages"), "div", m.text, "bubble " + m.who), "small", m.at.slice(11, 16));
   $("messages").scrollTop = $("messages").scrollHeight;
-  $("steps").replaceChildren();
-  for (const s of c.steps) {
-    const item = $("steps").appendChild(document.createElement("li"));
-    item.className = /person has to|person to look|passed to the desk|is not done/.test(s.what) ? "stuck" : s.box;
-    add(item, "time", s.at.slice(11, 19));
-    add(item, "b", s.what[0].toUpperCase() + s.what.slice(1));
-    add(item, "span", `${BOXES[s.box] || s.box}: ${REASONS[s.why] || s.why}`);
-  }
-  $("steps").scrollTop = $("steps").scrollHeight;
+  showSteps($("steps"), c.steps);
 }
 
 async function send(what, body) {
@@ -160,7 +89,7 @@ async function send(what, body) {
   try { sessionStorage.setItem("who", $("who").value.trim()); } catch {}
   try {
     const r = await fetch(here + what, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ who: $("who").value.trim(), ...body }) });
-    if (r.status === 422) $("problem").textContent = "Please type your name first, without numbers.";
+    if (r.status === 422) { $("problem").textContent = "Please type your name first, without numbers."; $("who").focus(); }
     else if (!r.ok) $("problem").textContent = (await r.json()).detail;
     await load();
     return r.ok;

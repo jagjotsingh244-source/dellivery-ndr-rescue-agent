@@ -45,7 +45,7 @@ model {
     }
     suggest_answer = mechanic "Suggest an answer" {
       #step1 #explained #built
-      summary "Every question offers an answer that a plain 'yes' accepts."
+      summary "Every question offers an answer that a plain 'yes' accepts. Only a clear yes books. If a day isn't possible, it lists the days that are."
       description '''
         **What does it do?**
 
@@ -66,7 +66,7 @@ model {
     }
     two_requests = mechanic "Two requests in one message" {
       #step4 #explained #built
-      summary "'I'll pay online, bring it tomorrow' is two jobs. Does both."
+      summary "'I'll pay online, bring it tomorrow' is two jobs. Does both. If they ask something on the way, it answers that first and then asks its own question again."
       description '''
         **What does it do?**
 
@@ -87,7 +87,7 @@ model {
     }
     read_back = mechanic "Read back, then write" {
       #step4 #explained #built
-      summary "Repeats the whole decision. Nothing is written until the customer says yes."
+      summary "Repeats the whole decision. Nothing is written until the customer gives a clear yes. Naming a time is not a yes yet."
       description '''
         **What does it do?**
 

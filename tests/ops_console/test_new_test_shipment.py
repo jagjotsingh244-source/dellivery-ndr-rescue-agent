@@ -60,3 +60,15 @@ def test_a_real_no_is_not_called_down_because_waiting_would_not_help(site, monke
 @pytest.mark.parametrize("choice", [{"language": "fr"}, {"reason": "BORED"}])
 def test_a_choice_that_is_not_on_the_list_is_refused(site, choice):
     assert site("/test-chat", choice)[0] == 422
+
+
+def test_the_front_page_finds_the_steps_of_the_chat_it_started_and_of_no_real_chat(site, customer):
+    link = site("/test-chat", {})[2]
+    status, answer, _ = site("/test-chat/" + link.split("/")[2])
+    assert status == 200 and site(f"/desk/{json.loads(answer)['number']}/chat")[0] == 200
+    assert site("/test-chat/nothing")[0] == site(f"/test-chat/{customer(awb='REAL').id}")[0] == 404
+
+
+def test_the_front_page_shows_the_addresses_for_a_test_script(site):
+    page = site("/")[1]
+    assert "/api/eval/conversations" in page and "tms_api_key" in page

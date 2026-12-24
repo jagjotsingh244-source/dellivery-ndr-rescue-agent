@@ -1,12 +1,13 @@
-"""New test shipment: one button makes a fresh failed delivery, in the language and for the reason the judge picks.
+"""New test shipment: the front page. One button makes a fresh failed delivery, in the language and for the reason the judge picks.
 
 The TMS makes the parcel, not us. If it is down, the page says so and tries again until it is back.
 """
 import time
 import uuid
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
 from app.conversation import stages
@@ -19,12 +20,28 @@ from app.tms_client.retry import call
 from app.tms_client.right_key import TmsSaidNo
 
 ONE_TRY = 5  # seconds. Then the page tells the judge that the TMS is down, and asks again
+PAGE = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
 router = APIRouter()
 
 
 class Choice(BaseModel):
     language: Language = "en"
     reason: Reason = "CUSTOMER_NOT_REACHABLE"
+
+
+@router.get("/", response_class=HTMLResponse)
+def page():
+    return PAGE
+
+
+@router.get("/test-chat/{case_id}")
+def number(case_id: str):
+    """The desk's number of a test chat, so the front page can show the agent's steps next to it. Real chats stay private."""
+    with open_file() as db:
+        case = db.execute("SELECT rowid AS number FROM cases WHERE id = ? AND test IS NOT NULL", [case_id]).fetchone()
+    if case is None:
+        raise HTTPException(404, "No such test chat.")
+    return {"number": case["number"]}
 
 
 @router.post("/test-chat")

@@ -12,7 +12,7 @@ from pydantic import BaseModel, StringConstraints
 
 from app.channels.web_chat import Message
 from app.conversation import hand_over
-from app.ops_console.live_list import WHY, status
+from app.ops_console.live_list import WHY, group, status
 from app.timeline import event_log, opt_out_list
 from app.timeline.one_file import open_file
 
@@ -72,6 +72,7 @@ def show(db, number):
     opened = case["opened_at"][:19]  # whole seconds, like the steps. Older steps belong to an earlier case of this parcel
     messages = db.execute("SELECT who, text, at FROM messages WHERE case_id = ? ORDER BY id", [case["id"]])
     return {"awb": case["awb"], "brand": case["brand"], "reason": case["reason"], "with_person": case["with_person"],
+            "language": case["language"], "queue": group(case, why),
             "status": status(case, why), "needs_person": why is not None, "stopped": opt_out_list.stopped(db, case["id"]),
             "messages": [dict(message) for message in messages],
             "steps": [{**step, "why": WHY.get(step["why"], step["why"])} for step in event_log.steps(db, case["awb"]) if step["at"] >= opened]}

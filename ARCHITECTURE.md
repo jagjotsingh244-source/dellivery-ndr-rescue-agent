@@ -5,7 +5,7 @@ How the agent works, why it is built this way, and what I would change for a rea
 ## In one minute
 
 - One Python program (FastAPI) on one small Google Cloud server, with one SQLite file for its records.
-- The AI reads a customer's message and fills in a small form: what they want, which day, which slot. That is all it does.
+- The AI reads a customer's message and fills in a small form: what they want or ask, which day, which slot. That is all it does.
 - Our own code makes every decision, picks every reply from a checked list, and writes to the TMS.
 - Every write is saved with its own ticket number before it is sent, so nothing is booked twice.
 - Every step is saved with its reason, so the desk can see why something happened.
@@ -46,6 +46,17 @@ The customer hears "booked" only after the TMS's answer matches what we asked fo
 
 The AI's answer has to fit a fixed form. A value we don't know, or a day that is over, is refused, and the AI gets one more try. If it still fails, a person reads the message. The agent sends nothing in the meantime, because the message could be a STOP.
 
+**The AI understands more than requests.** The form also has boxes for "asks what time", "asks about our rules", "isn't sure yet", "complains" and eight more. These never change anything in the TMS. They only choose which approved sentence comes first.
+
+| The customer writes | The AI fills in | Our code does |
+|---|---|---|
+| "Sunday is my only day off, come then" | wants Sunday | Says that we don't deliver on Sundays, and lists the days that are free |
+| "Which days do you come?" | asks about our rules | Tells the rules it knows |
+| "Is there an extra charge?" | asks something only the brand knows | Says that we don't know, and names the brand to ask |
+| "ok, I'll tell you later" | isn't sure yet | Books nothing |
+
+So the agent can explain a no, but nobody can talk it into a yes. The rule and the sentence are both in our code.
+
 *What I gave up:* free-flowing replies.
 
 ### 2. Personal data stays with us
@@ -70,7 +81,7 @@ A changed slot needs a new ticket because of a trap in the TMS: with an old tick
 
 ### 4. A plain "yes" always works
 
-Every question offers an answer: "Shall we come tomorrow morning?" A "yes" only counts for the question the customer was looking at when they wrote it.
+Every question offers an answer: "Shall we come tomorrow morning?" A "yes" only counts for the question the customer was looking at when they wrote it. Only a clear yes books: naming a time, or "ok, but when?", gets an answer and the question again.
 
 ### 5. One server, one file
 

@@ -87,7 +87,7 @@ model {
     }
     ask_ai = mechanic "Ask the AI" {
       #step3 #explained #built
-      summary "Gets what they want, which day, which slot, and the times that don't suit them. 'Stop messaging me' is one of the wants."
+      summary "Fills in a form: everything they want or ask, which day and slot, and the times that don't suit them. It reads the message together with our last question. It also spots questions, complaints and doubts, but it never writes a reply."
       description '''
         **What does it do?**
 

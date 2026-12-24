@@ -22,13 +22,13 @@ model {
     description "Gives: chat id and text. Gets: the replies to show."
   }
   rescue.conversation.stages -[handover]-> rescue.understand.stop_check "what did they say?" {
-    description "Gives: the text and the question we last asked. Gets: what they want, day, slot, address parts and language."
+    description "Gives: the text and the question we last asked. Gets: what they want or ask, day, slot, address parts and language."
   }
   rescue.understand.ask_ai -[handover]-> ai "text with personal data hidden" {
-    description "Gives: the message with phone, name and address removed. Gets: what they want, which day, which slot."
+    description "Gives: the message with phone, name and address removed, the question we last asked and a calendar. Gets: a filled-in form with what they want or ask, which day and which slot. Never a sentence for the customer."
   }
   rescue.conversation.stages -[handover]-> rescue.decide.allowed_actions "what should we do?" {
-    description "Gives: the facts and the case. Gets: the next step and an approved reply."
+    description "Gives: the facts and the case. Gets: the next step and an approved reply, with the reason if the answer is no."
   }
   rescue.decide.pincode_first -[handover]-> rescue.tms_client.right_key "is this pincode served?" {
     description "Gives: a pincode. Gets: served, not served, or not a real pincode."

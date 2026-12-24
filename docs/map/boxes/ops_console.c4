@@ -3,7 +3,7 @@ model {
   extend rescue.ops_console {
     live_list = mechanic "Live list" {
       #step5 #explained #built
-      summary "Every case, with a search and filters. The ones that need a person come first."
+      summary "Every case, with a search and filters. The ones that need a person come first. The results page shows the numbers."
       description '''
         **What does it do?**
 
@@ -45,7 +45,7 @@ model {
     }
     new_test_shipment = mechanic "New test shipment" {
       #step5 #explained #built
-      summary "One button makes a fresh failed delivery in any language."
+      summary "The front page. One button makes a fresh failed delivery in any language, and you see the chat next to what the agent does."
       description '''
         **What does it do?**
 

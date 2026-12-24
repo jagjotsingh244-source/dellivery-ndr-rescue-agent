@@ -10,16 +10,19 @@ This project is a chat agent that contacts the customer soon after a failed deli
 
 ## Try it
 
-**No login needed.** There are no test accounts: the link opens the desk directly.
+**No login needed.** There are no test accounts.
 
-1. Open [ndr-rescue-agent.vercel.app](https://ndr-rescue-agent.vercel.app). This is the desk's screen.
-2. Pick a language and a failure reason, and start a test chat. The TMS sandbox makes a fresh failed delivery for it.
+1. Open [ndr-rescue-agent.vercel.app](https://ndr-rescue-agent.vercel.app).
+2. Pick what went wrong and a language, and press **Start the chat**. The TMS sandbox makes a fresh failed delivery for it.
 3. Write what a customer would write, in English, Hinglish, Hindi or Tamil: ask for another day, give a new address, pay online, send the parcel back, or say STOP.
-4. Go back to the desk's screen and open the same case. You see the chat next to every step the agent took, and you can take it over.
+4. Next to the phone you see what the agent does, step by step, and why.
+5. Press **See it on the desk** to open the same delivery as Dellivery's team sees it. There you can take over the chat.
+
+The **Team desk** shows every failed delivery, and **Results** shows the numbers.
 
 If that link doesn't open, use the [backup link](https://35-244-52-145.sslip.io).
 
-**For a test script:**
+**For a test script** (the same is behind **Script addresses** on the front page):
 
 | Call | Send | Get back |
 |---|---|---|
@@ -68,7 +71,7 @@ What these numbers don't show:
 
 *Click the picture to see it full size.* Everything inside the dashed frame is our agent. The blue boxes do the work, and the two grey ones, Foundation and Proof, support them. The grey boxes outside the frame are people and other systems. Each arrow starts at the one who asks, and the words on it say what is asked for or handed over.
 
-The AI only reads messages. Our own code makes every decision.
+The AI only reads messages. It understands what a customer wants or asks, also when they ask about a rule. Our own code makes every decision, keeps every rule, and picks the sentence that explains a no.
 
 The [full map](docs/map/README.md) has the reasons behind every part.
 
@@ -78,9 +81,9 @@ This is one chat, from start to finish:
 
 1. **A case opens.** Intake asks the TMS client "any new failed deliveries?" and hands each new case to Conversation. In a test, the judges' test script plays the customer, and Channels asks Intake to open a test case.
 2. **The customer writes.** Channels takes the message to Conversation and brings the reply back.
-3. **We work out what they said.** Conversation asks Understand. It hides personal data, asks the AI model about the rest, and gives back plain facts, such as "they want tomorrow morning".
-4. **We pick the next step.** Conversation asks Decide "what should we do?" For a new address, Decide first asks the TMS client "is this pincode served?"
-5. **We book it once.** When the customer says yes, Conversation tells Write-back. Write-back saves a ticket number in Timeline first, then sends the booking with that number. If the TMS's answer gets lost, it tries again with the same number, so nothing is booked twice.
+3. **We work out what they said.** Conversation asks Understand. It hides personal data, asks the AI model about the rest, and gives back plain facts, such as "they want Sunday, and they ask if there is a charge".
+4. **We pick the next step.** Conversation asks Decide "what should we do?" If a day isn't allowed, Decide also gives the reason and the reply that explains it. For a new address, Decide first asks the TMS client "is this pincode served?"
+5. **We book it once.** When the customer gives a clear yes, Conversation tells Write-back. Write-back saves a ticket number in Timeline first, then sends the booking with that number. If the TMS's answer gets lost, it tries again with the same number, so nothing is booked twice.
 6. **Only one box talks to the TMS.** Every read and write goes through the TMS client.
 7. **Every step is saved.** All boxes write to Timeline. The Dellivery desk uses the Ops console, which shows the chats from Timeline. From there a person can take over a chat and hand it back.
 
@@ -121,9 +124,9 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 
 - **Opening message:** A different first message for each of the five failure reasons. Each one ends with 'Send STOP to stop these messages'.
 - **Chat stages:** Always knows which question it is on, even after a restart.
-- **Suggest an answer:** Every question offers an answer that a plain 'yes' accepts.
-- **Two requests in one message:** 'I'll pay online, bring it tomorrow' is two jobs. Does both.
-- **Read back, then write:** Repeats the whole decision. Nothing is written until the customer says yes.
+- **Suggest an answer:** Every question offers an answer that a plain 'yes' accepts. Only a clear yes books. If a day isn't possible, it lists the days that are.
+- **Two requests in one message:** 'I'll pay online, bring it tomorrow' is two jobs. Does both. If they ask something on the way, it answers that first and then asks its own question again.
+- **Read back, then write:** Repeats the whole decision. Nothing is written until the customer gives a clear yes. Naming a time is not a yes yet.
 - **Change of mind:** A new wish after a booking counts as a new decision.
 - **One reminder:** No reply: remind once, then pass the case to the desk.
 - **Stay on track, or close politely:** Off-topic: back to the delivery. Abuse: no argument, share the desk contact, write nothing.
@@ -140,7 +143,7 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 - **Read the address ourselves:** Our own code finds the house number, landmark and pincode. If it can't, it asks for one piece at a time.
 - **Hide personal data:** Takes out phone numbers, names and addresses before the AI sees the text.
 - **Spot the language:** English, Hinglish, Hindi or Tamil, also when typed in English letters. Follows the customer if they switch.
-- **Ask the AI:** Gets what they want, which day and which slot, and the times that don't suit them. Nothing else. 'Stop messaging me' is one of the wants.
+- **Ask the AI:** Fills in a form: everything they want or ask, which day and slot, and the times that don't suit them. It reads the message together with our last question. It also spots questions, complaints and doubts, but it never writes a reply.
 - **Check the AI's answer:** Accepts known values only. If the AI is down, slow or gives a bad answer, try once more, then pass the chat to a person.
 - **Count the cost:** Adds up the rupees for each chat. At the daily limit, a person takes over.
 
@@ -152,12 +155,12 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 <summary>What's inside Decide: 7 parts</summary>
 
 - **What's allowed:** Each failure reason and each brand has its own list of allowed actions.
-- **Dates and slots:** Today to 3 days ahead, no Sundays, and no slot that has already passed.
+- **Dates and slots:** Today to 3 days ahead, no Sundays, and no slot that has already passed. If the answer is no, it also says which rule is the reason.
 - **Pincode check first:** Asks the TMS if the area is served before saving an address, and works out the city.
 - **Returns:** If they don't want it, ask once, then mark it as a return. Nothing can be booked after that.
 - **A fix still needs a slot:** A new address or a switch to prepaid leaves no delivery date, so ask for one. Prepaid also sends the payment link.
 - **Never promise money:** No refunds, discounts or free delivery, whatever the customer writes.
-- **Approved replies:** Every message comes from a checked list, in four languages and the brand's tone.
+- **Approved replies:** Every message comes from a checked list, in four languages and the brand's tone. It says why something isn't possible, tells our delivery rules, and says honestly when we don't know a rule.
 
 </details>
 
@@ -205,9 +208,9 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 <details>
 <summary>What's inside Ops console: 4 parts</summary>
 
-- **Live list:** Every case, with a search and filters. The ones that need a person come first.
+- **Live list:** Every case, with a search and filters. The ones that need a person come first. The results page shows the numbers.
 - **Chat and timeline:** The conversation next to every step the agent took, with take over and reply.
-- **New test shipment:** One button makes a fresh failed delivery in any language.
+- **New test shipment:** The front page. One button makes a fresh failed delivery in any language, and you see the chat next to what the agent does.
 - **Light up the path:** Shows which boxes a real case went through, on this map.
 
 </details>
@@ -251,7 +254,7 @@ The brief left these open, so we decided:
 
 ## Where AI helped
 
-**In the product,** the AI only reads messages. It never decides, never writes a reply, and never sees a phone number, name or address that we could find.
+**In the product,** the AI only reads messages. It fills in a form with what the customer wants or asks. It never decides, never writes a reply, and never sees a phone number, name or address that we could find.
 
 **While building,** an AI assistant wrote most of the code and the tests. Before the code for a part was written, I explained in my own words what it does, why, how it can fail and what it needs. Those answers are on the [map](docs/map/README.md).
 
@@ -296,4 +299,4 @@ The scripts for the server are in `deploy/`.
 
 ## Design
 
-The pages are plain HTML and CSS, without a framework. The icons are from [Lucide](https://lucide.dev) (ISC licence), and the desk's letters are [Anek](https://github.com/EkType/Anek) by Ek Type (Open Font Licence). The layout of the desk took ideas from [Chatwoot](https://github.com/chatwoot/chatwoot) and [Tabler](https://github.com/tabler/tabler). No code was copied from them.
+The pages are plain HTML and CSS, without a framework. The icons are from [Lucide](https://lucide.dev) (ISC licence), and the letters are [Inter](https://github.com/rsms/inter) (Open Font Licence). The style, with soft white cards and coloured dots, follows screenshots of a hiring dashboard. No code was copied from it.

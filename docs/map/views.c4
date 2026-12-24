@@ -294,6 +294,25 @@ views "4. Stories, step by step" {
     rescue.write_back -[handover]-> rescue.conversation "done"
   }
 
+  dynamic view story_rule {
+    title "A question about our rules"
+    description "The customer writes: Sunday is my only day off, is there a charge? The AI understands the question. Our code knows the rule and picks the sentence."
+    order 4
+    variant sequence
+
+    customer -[handover]-> rescue.channels "Sunday is my only day off, come then. Is there a charge?"
+    rescue.channels -[handover]-> rescue.conversation "message in"
+    rescue.conversation -[handover]-> rescue.understand "what did they say?"
+    rescue.understand -[handover]-> ai "covered message, our last question, a calendar"
+    ai -[handover]-> rescue.understand "form: wants Sunday, asks something only the brand knows"
+    rescue.conversation -[handover]-> rescue.decide "is Sunday allowed?"
+    rescue.decide -[handover]-> rescue.conversation "no: no deliveries on Sundays, and the sentence that says so"
+    rescue.conversation -[handover]-> rescue.timeline "what they asked and why we said no"
+    rescue.channels -[handover]-> customer "Sorry, we don't know that. Please ask Wakefit"
+    rescue.channels -[handover]-> customer "Sorry, we don't deliver on Sundays. We can come on Thursday, Friday or Saturday"
+    rescue.channels -[handover]-> customer "Shall we come Saturday morning?"
+  }
+
   dynamic view story_stop {
     title "STOP in the middle of a booking"
     description "The customer writes: come tomorrow evening, and stop messaging me. The order matters."

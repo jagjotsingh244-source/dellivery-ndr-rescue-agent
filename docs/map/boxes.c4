@@ -54,7 +54,7 @@ model {
       description """
         **Goes in:** the customer's message and the question we last asked.
 
-        **Comes out:** facts: what they want, the day, the slot, the address parts and the language.
+        **Comes out:** facts: what they want or ask, the day, the slot, the address parts and the language.
 
         **Main rule:** the AI never sees a phone number, a name or an address.
 
@@ -68,9 +68,9 @@ model {
       description """
         **Goes in:** the facts and the case.
 
-        **Comes out:** the next step, and an approved reply in the customer's language.
+        **Comes out:** the next step, and an approved reply in the customer's language. If the answer is no, the reply says why.
 
-        **Main rule:** our code decides, never the AI.
+        **Main rule:** our code decides, never the AI. The AI can understand a question about a rule, but it can't change the rule.
 
         **Can fail:** the TMS accepts something wrong, such as this morning's slot in the afternoon.
 

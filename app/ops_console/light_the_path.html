@@ -4,57 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>The path of one case</title>
-<!-- Icons: Lucide, ISC licence. Letters: Anek by Ek Type, Open Font Licence. -->
+<title>The path of one delivery: Dellivery Rescue</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="/look.css">
 <style>
-  :root { --ink: #15213d; --soft: #55617a; --line: #dbe1ec; --page: #edf1f7; --tape: #ffc62e; --blue: #2148b8; --good: #0b6b40; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.4 "Anek Latin", system-ui, sans-serif; }
-  svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  nav { background: var(--ink); padding: 12px 24px; }
-  nav a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; }
-  nav a:hover { text-decoration: underline; }
-  nav a:focus-visible { outline: 3px solid var(--tape); outline-offset: 2px; }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 26px 24px 48px; }
-  h1 { font-size: 25px; font-weight: 650; margin: 0 0 4px; line-height: 1.2; }
-  p { margin: 0 0 22px; color: var(--soft); }
+  .path { max-width: 720px; padding-bottom: 48px; }
+  .to_case { display: inline-flex; gap: 6px; align-items: center; color: var(--mid); font-weight: 500; padding: 4px 6px 4px 0; }
+  h1 { font-size: 26px; font-weight: 600; letter-spacing: -.03em; margin: 10px 0 4px; }
+  #note { margin-bottom: 20px; }
   /* One road with a stop for each box, in the order a message travels */
-  ol { list-style: none; margin: 0; padding: 0; }
-  li { position: relative; padding: 0 0 14px 54px; }
-  li::before { content: ""; position: absolute; left: 10px; top: 20px; width: 22px; height: 22px; border-radius: 50%; border: 2px dashed #9aa8c2; background: var(--page); z-index: 1; }
-  li::after { content: ""; position: absolute; left: 19px; top: 30px; bottom: -30px; border-left: 4px dotted #b6c1d6; }
-  li:last-child::after { display: none; }
-  li.lit::before { border: 0; background: var(--good); box-shadow: inset 0 0 0 6px var(--good), inset 0 0 0 11px #fff; }
-  li.lit::after { border-left: 4px solid var(--good); }
-  li div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 13px 18px; overflow-wrap: anywhere; }
-  li:not(.lit) div { background: none; border-style: dashed; border-color: #b6c1d6; color: var(--soft); }
-  li b { font-size: 19px; font-weight: 650; }
-  li em { font-style: normal; float: right; color: var(--soft); }
-  li span { display: block; color: var(--soft); }
+  #boxes { list-style: none; margin: 0; padding: 0; }
+  #boxes li { position: relative; padding: 0 0 12px 46px; }
+  #boxes li::before { content: ""; position: absolute; left: 8px; top: 20px; width: 18px; height: 18px; border-radius: 50%; background: var(--page); border: 2px dashed #a9a9af; z-index: 1; }
+  #boxes li::after { content: ""; position: absolute; left: 16px; top: 30px; bottom: -28px; width: 2px; background: #d9d9dd; }
+  #boxes li:last-child::after { display: none; }
+  #boxes li.lit::before { border: 0; background: #16b455; box-shadow: 0 0 0 5px #d4f3df; }
+  #boxes li.lit::after { background: #16b455; }
+  #boxes .card { padding: 14px 20px; border-radius: 20px; overflow-wrap: anywhere; }
+  #boxes li:not(.lit) .card { background: none; box-shadow: 0 0 0 1px #0000001a; color: var(--soft); }
+  #boxes b { font-weight: 600; font-size: 16px; }
+  #boxes em { font-style: normal; float: right; color: var(--soft); font-size: 14px; }
+  #boxes div span { display: block; color: var(--soft); font-size: 14px; }
 </style>
 </head>
 <body>
-<nav><a id="case"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Back to the case</a></nav>
-<div class="wrap">
-  <h1 id="title">The path of one case</h1>
-  <p id="note">Green stops did something for this case. Dashed ones did not.</p>
+<header class="top wrap"><a class="logo" href="/"><span data-icon="box"></span>Dellivery Rescue</a>
+  <nav aria-label="Pages"><a href="/">Try the agent</a><a href="/desk" aria-current="true">Team desk</a><a href="/results">Results</a></nav></header>
+<main class="wrap path">
+  <a id="case" class="to_case" data-icon="back">Back to the delivery</a>
+  <h1 id="title">The path of one delivery</h1>
+  <p id="note" class="quiet">Green stops did something for this delivery. Dashed ones did not.</p>
   <ol id="boxes"></ol>
-</div>
+</main>
+<script src="/look.js"></script>
 <script>
-const $ = id => document.getElementById(id);
 $("case").href = location.pathname.replace(/\/path$/, "");
-function add(parent, tag, text) {               // text only, so nothing from outside can run as code
-  const item = parent.appendChild(document.createElement(tag));
-  item.textContent = text;
-  return item;
-}
 fetch(location.pathname + "/boxes", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(found => {
   $("title").textContent = `The path of ${found.awb} (${found.brand})`;
   for (const box of found.boxes) {
-    const item = $("boxes").appendChild(document.createElement("li")), card = add(item, "div", "");
-    item.className = box.steps ? "lit" : "";
+    const card = add(add($("boxes"), "li", "", box.steps ? "lit" : ""), "div", "", "card");
     add(card, "em", box.steps === 0 ? "Not used" : box.steps === 1 ? "1 step" : box.steps + " steps");
     add(card, "b", box.title);
     if (box.last) add(card, "span", "Last: " + box.last);
