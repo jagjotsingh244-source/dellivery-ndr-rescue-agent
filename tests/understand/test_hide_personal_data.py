@@ -3,6 +3,7 @@ import re
 
 import pytest
 
+from app.understand.ask_ai import SAYS_YES, YES
 from app.understand.hide_personal_data import hide
 
 RIYA = {"customer": {"name": "Riya Kapoor", "phone": "+91 99999 99999"},
@@ -138,4 +139,10 @@ def test_an_area_named_after_a_day_is_still_an_address(text):
 
 @pytest.mark.parametrize("text", ["aam", "aamaam", "amaam", "ஆமாம்"])
 def test_every_tamil_yes_stays_readable_while_an_address_is_open(text):
+    assert hide(text, RIYA, "confirm_address") == text
+
+
+@pytest.mark.parametrize("text", sorted(YES | SAYS_YES) + ["yup", "हा", "ஆமாங்க", "சரிங்க", "nhi", "नही", "இல்ல", "illai", "ruko", "रुको"])
+def test_every_yes_and_no_stays_readable_after_the_address(text):
+    """A call in Hindi on 24 December: the browser wrote "हां", we hid it as a part of the address, and the yes was lost."""
     assert hide(text, RIYA, "confirm_address") == text

@@ -83,10 +83,11 @@ We changed the agent and played 89 different chats again on the fake TMS, with t
 
 ## A new address on a call
 
-We played six whole calls with the real AI and the fake TMS, in English, Hindi and Tamil. What a browser would have heard went in as text, such as "five six double zero three four".
+We played eight whole calls with the real AI and the fake TMS, in English, Hinglish, Hindi and Tamil. What a browser would have heard went in as text, such as "five six double zero three four".
 
-- In four calls the new address was read back, saved after a yes, and a delivery was booked. In the other two the customer said STOP before a time was agreed, and the agent went silent.
+- In six calls the new address was read back, saved after a yes, and a delivery was booked. In the other two the customer said STOP before a time was agreed, and the agent went silent.
 - No part of a new address reached the AI or our records.
+- A Hindi call on the live link failed at first. The browser writes "yes" as "हां", and our code hid that word as a part of the address. 16 short words like it were hidden there, also in the chat. Now a test checks every yes and no that we know.
 - This doesn't show how well a browser hears a real voice. Names of streets are hard, so nothing is saved before the customer says yes to the whole address.
 
 ## What this doesn't show

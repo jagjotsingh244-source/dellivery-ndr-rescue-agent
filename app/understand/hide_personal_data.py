@@ -11,13 +11,14 @@ from app.understand.read_address import PINCODE, plain, read
 
 STAYS = frozenset("""today tomorrow day after morning afternoon noon evening tonight night monday tuesday wednesday thursday friday
     saturday sunday aaj kal parso parson subah dopahar shaam sham raat not no nahi yes haan cancel return stop bus pay online
-    आज कल परसों सुबह दोपहर शाम रात नहीं हाँ இன்று நாளை மறுநாள் காலை மதியம் மாலை இரவு இல்லை ஆம்""".split())
+    आज कल परसों सुबह दोपहर शाम रात नहीं नही हाँ हां இன்று நாளை மறுநாள் காலை மதியம் மாலை இரவு இல்லை ஆம்""".split())
 ADDRESS_WORDS = frozenset("""road rd street st apts nagar colony apartment apartments society sector gali marg chowk peth lane tower towers
     residency vihar enclave layout niwas bhavan bhawan रोड गली पेठ नगर कॉलोनी सेक्टर मार्ग चौक சாலை தெரு நகர் காலனி""".split())
 # When we have just asked for a house or a landmark, or whether the address is right, any other word could be a part of the answer. These never are. So
 # "City Bank" gets covered, but the AI can still read "please don't message me".
 EVERYDAY = STAYS | set("""a an the i me my we us you your he she it they this that is are was am be do does did don dont didn didnt isn t s
     can could will won would should please pls want need have has give send sent come came call message messages msg sms yeah yep sure fine good great perfect done confirm confirmed exactly all it's its text contact
+    yess yup haa han हा nhi illai இல்ல ஆமாங்க சரிங்க ruko रुको
     write tell ask say said leave alone enough disturb bother spam unsubscribe remove block quit end never any more anymore again
     why what when where who how which wrong right correct same change new old address landmark house pincode parcel order ordered
     delivery deliver package money cash refund discount offer sorry thanks thank ok okay hi hello sir madam and or but if so then to
