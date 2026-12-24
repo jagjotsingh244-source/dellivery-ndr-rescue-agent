@@ -32,13 +32,13 @@ Each chat is played to the end through the same two endpoints a test script uses
 
 | Where | Rescued | AI cost | Per rescue |
 |---|---|---|---|
-| The 300 samples | 128 | ₹23.50 | **about 18 paise** |
+| The 300 samples | 128 | ₹24.03 | **about 19 paise** |
 
 - The cost counts every chat, also those that were not rescued.
 - 128 looks low, but most of the others were never meant to be rescued: they want a return, say STOP, or never reply. The 55 address chats end before a time is agreed.
 - It was 11 paise before 24 December. Now the AI also passes on what people say besides a request, so its instructions are longer.
 - This is only the AI's cost. The server and real WhatsApp messages are not in it.
-- Many samples use the same sentence. The test sends each different question to the AI once, so the run itself, with our own 31 chats, cost ₹7.97. The ₹23.50 is what 300 separate customers would cost.
+- Many samples use the same sentence. The test sends each different question to the AI once, so the run itself, with our own 31 chats, cost ₹8.26. The ₹24.03 is what 300 separate customers would cost.
 
 ## Our own harder chats: 31 of 31
 
@@ -54,6 +54,13 @@ On 24 December we chatted with the agent the way real people type, and found wha
 - The agent answers what people say besides a request: the hour, a complaint, thanks, "next week", "cash only", "my address is right", "leave it with the guard".
 - It doesn't offer a time again that they have just turned down.
 - 27 new messages of this kind, never used for tuning: 27 of 27 read right.
+
+## Questions about the rules
+
+The agent tells the rules it knows: which days we deliver, how far ahead, and that the time can still be changed. When a day isn't possible, it lists the days that are. For a rule the client never gave us, such as an extra charge or a refund date, it says "we don't know that" and names the brand to ask. It never guesses.
+
+- 20 questions about rules, in four languages: 19 of 20 read right. The miss is a Tamil message in English letters, "apram time maatha mudiyuma?" ("can I change the time later?"). The agent takes it as a wish for another time and asks again, so nothing wrong is booked. We changed the wording of the rules while testing on this list, so it is not proof for new questions.
+- The first wording made the agent worse at STOP, and it read a Tamil "yes, ok" as a no. The old lists of messages caught both before the release. Our own code now reads "yes, ok" without the AI.
 
 ## What this doesn't show
 

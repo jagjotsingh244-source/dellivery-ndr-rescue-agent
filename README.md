@@ -39,13 +39,14 @@ Measured on 23 and 24 December 2026, with Google's `gemini-3.1-flash-lite`. Resu
 | Our own 31 harder chats, such as a change of mind after booking | 31 of 31 |
 | 100 Hindi and Tamil messages the agent was never tuned on | 100 of 100 read right |
 | 27 messages that are no request, such as "what time exactly?" or "nobody called me" | 27 of 27 read right |
+| 20 questions about delivery rules, such as "which days do you deliver?" or "is there an extra charge?" | 19 of 20 read right |
 | 200 bookings through a fake TMS that loses answers | Exactly 200 booked |
 | Customers played by another AI, on the fake TMS: three rounds, with fixes in between | 92 of 100, 94 of 100, then 38 of 40 ended right |
 | 20 more of them on the live link, with the real TMS sandbox | 19 of 20 ended right |
 | 15 messy chats on the live link, typed one message at a time by the AI that helped build this | 15 of 15 saved in the TMS just as agreed, and nothing booked without a clear yes |
 | 15 customers writing at the same second, on the live link | 15 of 15 booked, none twice. An earlier run booked only 9, because our 30 calls a minute ran out. Since then the agent tries again by itself |
-| Cost of reading one message | About 4.5 paise |
-| AI cost per rescued parcel | About 18 paise on the 300 samples |
+| Cost of reading one message | About 5 paise |
+| AI cost per rescued parcel | About 19 paise on the 300 samples |
 
 What these numbers don't show:
 
