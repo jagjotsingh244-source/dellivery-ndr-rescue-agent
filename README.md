@@ -292,7 +292,7 @@ Then open `http://127.0.0.1:8000`. On your own computer the AI is not connected,
 | `TEST_DOOR` | `on` or `off`: the two endpoints for a test script |
 | `TIMER` | `off` stops the regular look for new failed deliveries. Normally on |
 | `AI_MODEL` | Which Google model reads the messages |
-| `AI_DAILY_RUPEES` | At this much in one day, a person takes over from the AI. Normally 50 |
+| `AI_DAILY_RUPEES` | At this much in one day, a person takes over from the AI. Normally 500 |
 | `SHARED_TEST_PHONE` | The one phone all fresh sandbox shipments share |
 
 The scripts for the server are in `deploy/`.

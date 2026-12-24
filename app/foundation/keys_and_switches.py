@@ -14,7 +14,7 @@ class Settings:
     test_door_open: bool
     timer_on: bool
     ai_model: str = "gemini-3.1-flash-lite"  # the cheapest first. A stronger one is one line in the settings file
-    ai_daily_rupees: float = 50  # at this much in one day we stop asking the AI, and a person takes over
+    ai_daily_rupees: float = 500  # at this much in one day we stop asking the AI, and a person takes over
     shared_test_phone: str = field(default="", repr=False)  # the one phone all fresh TMS test shipments have
 
 
@@ -29,7 +29,7 @@ def read_settings(env=os.environ):
     if timer not in ("on", "off"):
         raise SystemExit("TIMER must be on or off. Fix it in the settings file.")
     try:
-        limit = float(env.get("AI_DAILY_RUPEES", "").strip() or 50)
+        limit = float(env.get("AI_DAILY_RUPEES", "").strip() or Settings.ai_daily_rupees)
     except ValueError:
         limit = -1
     if not 0 <= limit < 100_000:  # also refuses "nan" and "inf", which would mean no limit at all

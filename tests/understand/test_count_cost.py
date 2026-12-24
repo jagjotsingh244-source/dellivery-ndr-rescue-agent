@@ -64,7 +64,7 @@ def test_a_limit_of_zero_switches_the_ai_off(db):
 
 def test_the_limit_is_a_setting():
     env = {"TMS_API_KEY": "k", "TEST_DOOR": "on"}
-    assert read_settings(env).ai_daily_rupees == 50
+    assert read_settings(env).ai_daily_rupees == 500
     assert read_settings({**env, "AI_DAILY_RUPEES": "20"}).ai_daily_rupees == 20
     for wrong in ("lots", "-5", "nan", "inf"):
         with pytest.raises(SystemExit, match="AI_DAILY_RUPEES"):

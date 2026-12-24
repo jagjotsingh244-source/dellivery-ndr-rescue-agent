@@ -136,7 +136,7 @@ One SQLite file with these tables:
 | The TMS loses an answer | Nothing unusual | Same ticket again |
 | The TMS is down | "Not confirmed", never "booked". If it works later, they hear that too | The desk gets the case, and we keep trying for an hour |
 | The AI is down or too slow | Nothing for now | A person reads the message |
-| The daily AI limit is reached (₹50 unless changed) | Nothing for now | A person reads the message |
+| The daily AI limit is reached (₹500 unless changed) | Nothing for now | A person reads the message |
 | Our server restarts | Nothing unusual, or the answer comes a bit later | Unfinished writes go out again with the same ticket. If the slot has passed meanwhile, the desk checks |
 | The customer sends "yes" twice | One booking | A copy gets the same answer and does no work |
 | Two people at the desk open the same chat | One answer | Only the first one can take it |
