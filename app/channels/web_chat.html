@@ -94,16 +94,17 @@ $("form").onsubmit = async e => {
   if (!text || $("send").disabled) return;
   $("send").disabled = true;                      // a second tap does nothing
   $("note").textContent = "";
+  $("text").value = "";                           // empty at once, so they can already type the next message
   $("chat").dataset.saved = "";
   $("chat").append(bubble({ who: "customer", text }), writing());
   $("chat").scrollTop = $("chat").scrollHeight;
   try {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
     if (!r.ok) throw new Error();
-    $("text").value = "";
     await load();
   } catch {
     $("chat").querySelector(".writing")?.remove();
+    $("text").value ||= text;                     // give it back, so they don't have to type it again
     $("note").textContent = "That didn't go through. Please send it again.";
   }
   $("send").disabled = false;
