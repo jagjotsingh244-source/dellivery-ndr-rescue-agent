@@ -32,13 +32,13 @@ Each chat is played to the end through the same two endpoints a test script uses
 
 | Where | Rescued | AI cost | Per rescue |
 |---|---|---|---|
-| The 300 samples | 128 | ₹23.10 | **about 18 paise** |
+| The 300 samples | 128 | ₹23.50 | **about 18 paise** |
 
 - The cost counts every chat, also those that were not rescued.
 - 128 looks low, but most of the others were never meant to be rescued: they want a return, say STOP, or never reply. The 55 address chats end before a time is agreed.
 - It was 11 paise before 24 December. Now the AI also passes on what people say besides a request, so its instructions are longer.
 - This is only the AI's cost. The server and real WhatsApp messages are not in it.
-- Many samples use the same sentence. The test sends each different question to the AI once, so the run itself, with our own 31 chats, cost ₹7.84. The ₹23.10 is what 300 separate customers would cost.
+- Many samples use the same sentence. The test sends each different question to the AI once, so the run itself, with our own 31 chats, cost ₹7.97. The ₹23.50 is what 300 separate customers would cost.
 
 ## Our own harder chats: 31 of 31
 

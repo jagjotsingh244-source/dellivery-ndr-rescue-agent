@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 
 from app.understand import check_ai
-from app.understand.check_ai import Busy, NotUsable, checked
+from app.understand.check_ai import Busy, NotUsable, Slow, checked
 
 TODAY = date(2026, 12, 23)
 GOOD = {"wants": ["new_slot", "discount"], "day": "2026-12-24", "slot": "evening"}
@@ -61,6 +61,12 @@ def test_a_mistake_in_our_own_code_is_not_hidden():
 def test_what_the_ai_said_never_reaches_the_logs(caplog):
     checked(ai("Riya wants it", {**GOOD, "slot": "Riya"}), TODAY)
     assert "Riya" not in caplog.text and "ValidationError" in caplog.text
+
+
+def test_a_slow_answer_gets_one_more_try_than_a_wrong_one():
+    """On 24 December Google was too slow twice in a row, and a customer who wanted the parcel got no reply."""
+    assert checked(ai(Slow(), Slow(), GOOD), TODAY).slot == "evening"
+    assert checked(ai(Slow(), Slow(), Slow(), GOOD), TODAY) is None and ai.asked == 3
 
 
 def test_when_google_is_busy_we_wait_longer_each_time_and_try_again(monkeypatch):

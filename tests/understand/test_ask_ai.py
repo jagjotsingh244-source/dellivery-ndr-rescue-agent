@@ -196,3 +196,12 @@ def test_only_stop_asking_with_no_other_wish_stays_a_stop():
     assert ask_ai.really_stop("stop asking me", Facts(wants=("stop",))).wants == ("stop",)
     assert ask_ai.really_stop("stop asking me, thanks", Facts(wants=("stop", "thanks"))).wants == ("stop", "thanks")
     assert ask_ai.really_stop("stop asking me", None) is None
+
+
+@pytest.mark.parametrize("problem", [TimeoutError(), ask_ai.urllib.error.URLError(TimeoutError())])  # while reading, or while connecting
+def test_no_answer_in_time_is_slow_and_not_wrong(monkeypatch, problem):
+    def late(*a, **k):
+        raise problem
+    monkeypatch.setattr(ask_ai.urllib.request, "urlopen", late)
+    with pytest.raises(ask_ai.Slow):
+        ask_ai._read("any", 1)

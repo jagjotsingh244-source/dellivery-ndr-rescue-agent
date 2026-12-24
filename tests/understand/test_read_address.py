@@ -147,3 +147,16 @@ def test_a_house_after_the_landmark_still_keeps_the_landmark():
 def test_a_street_that_sounds_like_a_time_or_a_landmark_stays(street):
     found = read(f"Flat 3, {street}, near City Mall, 411030")
     assert found == Found(f"Flat 3, {street}", "City Mall", "411030")
+
+
+@pytest.mark.parametrize("text, house", [
+    ("B wing, flat 9, Test Residency, near metro, 560034", "B wing, flat 9, Test Residency"),
+    ("Tower 4, flat 1202, Test Heights, near City Mall, 560034", "Tower 4, flat 1202, Test Heights"),
+    ("Block C, House 7, 5th Main, near temple, 560034", "Block C, House 7, 5th Main"),
+    ("wing B, 204, Test Residency, near metro 560034", "wing B, 204, Test Residency")])
+def test_a_wing_or_a_tower_in_front_of_the_flat_is_kept(text, house):
+    assert read(text).house == house
+
+
+def test_a_wing_alone_is_no_house_yet():
+    assert missing(read("B wing, near metro, 560034")) == "house"

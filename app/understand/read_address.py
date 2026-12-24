@@ -29,6 +29,8 @@ SENTENCE_END = re.compile(r"\n|।|(?<=[^\s.]{3})(?<!\bopp)[.!?](?=\s|$)", re.I)
 
 HOUSE = re.compile(r"(?:\b(?:flat|house|h\.? ?no|door|plot|room|shop|makan|ghar|villa)|मकान|फ्लैट|घर|प्लॉट|வீடு|கதவு|பிளாட்)"
                    r"[\s.]*(?:no\b|number\b|नंबर|எண்)?[\s.:#-]*(?:[a-z][ -]?)?\d|\b\d+(?:st|nd|rd|th) floor", re.I)
+# "B wing, flat 9" or "Tower 4, 1202": part of the house, but no house alone.
+IN_FRONT = re.compile(r"(?:tower|block|wing|building|bldg)[ .:-]*(?:no\.? ?)?[a-z0-9]{1,3}|[a-z0-9]{1,3}[ -]?(?:wing|block|tower)", re.I)
 # "C-4" or "12" alone could mean anything, so they count only next to a landmark or a pincode.
 ONLY_A_NUMBER = re.compile(r"(?:[A-Z]{1,2}[-/ ]?)?\d{1,4}[A-Z]?(?:[/-]\w+)*(?!\w)(?!\s*(?:am|pm|baje|bje|din|days?|min|%))")
 
@@ -68,6 +70,7 @@ def read(text, so_far=Found(), asked=None):
             start = HOUSE.search(piece) or ((numbers or landmark or asked or _landmark_in(text) or again) and _starts_with_number(piece))
             if start and not house:
                 in_house, piece = True, piece[start.start():]
+                house += [other.pop()] if other and IN_FRONT.fullmatch(other[-1]) else []
             if piece and (start or not NOT_A_PLACE.search(LAST_WORDS.sub("", piece))):
                 (house if in_house else other).append(LAST_WORDS.sub("", " " + piece).strip())
     house, other = list(filter(None, house)), list(filter(None, other))
