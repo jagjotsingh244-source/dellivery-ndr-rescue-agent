@@ -51,7 +51,7 @@ The list from the brief. "Live" means it works on the link above.
 | **M6** Safety: personal data hidden from the AI and logs, no promises, STOP | Live | [Personal data](ARCHITECTURE.md#2-personal-data-stays-with-us) and [STOP](ARCHITECTURE.md#stop) |
 | **G1** Score on the 300 sample chats, and ₹ per rescue | Done | [Test report](docs/eval-results.md) and the Results page |
 | **G2** Settings per brand: tone, allowed actions, languages | Live | Team desk: open a delivery, "Brand settings". Only Bewakoof has its own, as our example |
-| **Bonus** Voice call when the reminder gets no reply | Live, in the browser | "Talk instead" in the chat starts one at once. Not tested with a real voice yet |
+| **Bonus** Voice call when the reminder gets no reply | Live, in the browser | "Talk instead" in the chat starts one at once. Tried by hand with a real voice, not measured |
 | **Bonus** Pincode check | Live | Give a new address in the chat |
 | **Bonus** Replies in Hindi and Tamil script | Live | Pick हिन्दी or தமிழ் at the start. No native speaker has checked them |
 
