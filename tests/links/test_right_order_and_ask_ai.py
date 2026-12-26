@@ -4,6 +4,7 @@ from datetime import timedelta
 import pytest
 
 from app.conversation import stages
+from app.conversation.suggest_answer import suggest
 from app.decide.dates_slots import SUNDAY
 from app.foundation import india_clock
 from app.foundation.handover_shapes import Facts
@@ -32,7 +33,7 @@ def test_it_books_first_and_then_opts_out(tms, say):
     assert tms.shipments["DLV1"]["opted_out"] is True
 
 
-@pytest.mark.parametrize("time", [{}, {"day": TODAY + timedelta(days=1), "slot": "morning"}])  # the AI may repeat our own time
+@pytest.mark.parametrize("time", [{}, dict(zip(("day", "slot"), suggest(india_clock.now())))])  # the AI may repeat our own time
 def test_a_yes_and_a_stop_in_one_message_books_our_slot_first(tms, say, time):
     assert say("yes ok, and then no more messages", wants=("yes", "stop"), **time) == []
     assert len(tms.bookings) == 1 and tms.shipments["DLV1"]["opted_out"] is True
