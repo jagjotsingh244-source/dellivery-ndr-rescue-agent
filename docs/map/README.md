@@ -4,7 +4,9 @@ This is the map of the whole project. Start with the big picture, then open a bo
 
 ## Open it
 
-You need [Node](https://nodejs.org) 22.24 or newer. From the project folder, run:
+**[Open the map online](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/).** There is nothing to install.
+
+To open it on your own computer instead, you need [Node](https://nodejs.org) 22.24 or newer. From the project folder, run:
 
 ```bash
 npx likec4@1.62.0 start docs/map

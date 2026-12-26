@@ -26,7 +26,7 @@ Leaving out the refused ones, **87%** have a reason that a chat could fix.
 
 ## Today's process
 
-1. A delivery fails, and the TMS (Dellivery's transport system) records it.
+1. A delivery fails, and the TMS (Dellivery's delivery system) records it.
 2. The desk calls customers from a spreadsheet.
 3. They reach about **35%** of them, usually after the courier has already marked the parcel for return.
 

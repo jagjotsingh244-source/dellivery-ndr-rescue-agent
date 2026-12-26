@@ -2,6 +2,8 @@
 
 When a courier can't deliver a cash-on-delivery parcel, the parcel often goes back to the seller and everyone loses money. An "NDR" is the courier's report of that failed delivery.
 
+About 18% of these orders fail on the first try. Today Dellivery's desk reaches about 35% of those customers by phone, usually too late.
+
 This project is a chat agent that contacts the customer soon after a failed delivery, fixes the problem in their own language, and writes the result back to Dellivery's delivery system (the TMS).
 
 **Status:** all 60 parts are built, tested and live. The [feature status](#feature-status) shows each point of the brief.
@@ -50,8 +52,8 @@ The list from the brief. "Live" means it works on the link above.
 | **M5** Ops console: list with filters, conversation, takeover, metrics (contacted, resolved, rescued %, time to resolve) | Live | [Team desk](https://ndr-rescue-agent.vercel.app/desk) and [Results](https://ndr-rescue-agent.vercel.app/results) |
 | **M6** Safety: personal data hidden from the AI and logs, no promises, STOP | Live | [Personal data](ARCHITECTURE.md#2-personal-data-stays-with-us) and [STOP](ARCHITECTURE.md#stop) |
 | **G1** Score on the 300 sample chats, and ₹ per rescue | Done | [Test report](docs/eval-results.md) and the Results page |
-| **G2** Settings per brand: tone, allowed actions, languages | Live | Team desk: open a delivery, "Brand settings". Only Bewakoof has its own, as our example |
-| **Bonus** Voice call when the reminder gets no reply | Live, in the browser | "Talk instead" in the chat starts one at once. Tried by hand with a real voice, not measured |
+| **G2** Settings per brand: tone, allowed actions, languages | Live | Team desk: open a delivery, "Brand settings". Only Bewakoof has its own, as my example |
+| **Bonus** Voice call when the reminder gets no reply | Live, in the browser | "Talk instead" in the chat starts one at once. By itself it rings only while the chat page is open. Tried by hand with a real voice, not measured |
 | **Bonus** Pincode check | Live | Give a new address in the chat |
 | **Bonus** Replies in Hindi and Tamil script | Live | Pick हिन्दी or தமிழ் at the start. No native speaker has checked them |
 
@@ -126,7 +128,7 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 - **Web chat page:** Looks like WhatsApp. Each case has its own private link.
 - **Judges' test door:** The two endpoints their script calls, in the exact format they asked for.
 - **One message at a time:** Ignores a copy, finishes the work, then replies.
-- **Voice call:** Calls customers who ignored the reminder. They can say everything, also a new address. Bonus.
+- **Voice call:** Calls customers who ignored the reminder. It rings only while their chat page is open, 30 minutes after the reminder, and only by day. They can say everything, also a new address. Bonus.
 
 </details>
 
@@ -159,7 +161,7 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 
 </details>
 
-**Understand.** Turns a message into facts. *Main rule:* the AI never sees a phone number, a name or an address.
+**Understand.** Turns a message into facts. *Main rule:* phone numbers, names and addresses are covered before the AI sees a message. [What can still slip through](ARCHITECTURE.md#known-limits)
 
 <details>
 <summary>What's inside Understand: 7 parts</summary>
@@ -266,9 +268,9 @@ There are 60 parts in all, and they are [checked against the brief](docs/map/bri
 
 </details>
 
-## Our own choices
+## My own choices
 
-The brief left these open, so we decided:
+The brief left these open, so I decided:
 
 - **After STOP we send nothing,** not even a goodbye. The samples confirm the opt-out once, but the brief says never message again.
 - **STOP blocks the phone number,** so it also counts for the customer's next parcel. All fresh sandbox shipments share one phone, so for that phone we block only the shipment.
@@ -299,6 +301,24 @@ The brief left these open, so we decided:
 | 23 Dec | The voice call would have rung for a customer who had already answered | A test written before the code | Check for an answer first |
 | 23 Dec | Right after a restart, the live check failed | Two quick restarts made it happen again: we forget our count of TMS calls, but the TMS doesn't | Wait a minute before the first look at the list |
 | 24 Dec | "ok what days do you come" was booked, although the customer only asked something | We chatted with the agent and read every reply | Our own code looks for a question, and such a message never books |
+| 24 Dec | An address without commas could mix up the house and the landmark | A last check with addresses typed without commas | The agent asks for each part again |
+
+## Where to find the code
+
+Almost every part is one file, and its test has the same name.
+
+| Folder | What's in it |
+|---|---|
+| `app/<box>/` | The code, one folder for each box |
+| `app/main.py` | Connects the boxes. No rules live here |
+| `tests/<box>/` | The tests of each box |
+| `tests/links/` | Tests for parts in different boxes that must fit together |
+| `tests/proof/` | The fake TMS, the whole chats and the leak test |
+| `docs/map/` | The map, with the reasons for every part |
+| `deploy/` | The scripts for the live server |
+| `.github/` | The checks on every commit |
+
+Start with [`app/conversation/stages.py`](app/conversation/stages.py), which leads a chat from one question to the next.
 
 ## Run it yourself
 
@@ -318,7 +338,7 @@ set -a; . ./.env; set +a
 .venv/bin/uvicorn app.main:app
 ```
 
-Then open `http://127.0.0.1:8000`. On your own computer the AI is not connected, because only our server has the Google identity for it. An exact STOP still works, and every other message waits for a person at the desk.
+Then open `http://127.0.0.1:8000`. On your own computer the AI is not connected, because only our server has the Google identity for it. An exact STOP and a plain yes still work. Every other message waits for a person at the desk.
 
 | Setting | What it does |
 |---|---|

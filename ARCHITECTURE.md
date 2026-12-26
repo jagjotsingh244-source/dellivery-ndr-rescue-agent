@@ -32,7 +32,7 @@ sequenceDiagram
     participant G as AI model
     participant F as Our file
     participant T as TMS
-    C->>A: "yes"
+    C->>A: "yes, that works for me"
     A->>A: Is it exactly STOP? No
     A->>A: Cover names, phones and addresses
     A->>F: Save the covered message
@@ -48,6 +48,8 @@ sequenceDiagram
     A->>F: Save "done"
     A-->>C: "Your delivery is booked for tomorrow morning"
 ```
+
+A plain "yes" or "haan" is even simpler: our own code reads it, without the AI.
 
 The customer hears "booked" only after the TMS's answer matches what we asked for. The judges' endpoints work the same way: they reply when the write is finished.
 
@@ -193,8 +195,8 @@ The picture shows only the main columns. `awb` is the shipment number. A parcel 
 |---|---|---|
 | The TMS loses an answer | Nothing unusual | Same ticket again |
 | The TMS is down | "Not confirmed", never "booked". If it works later, they hear that too | The desk gets the case, and we keep trying for an hour |
-| The AI is down or too slow | Nothing for now | A person reads the message |
-| The daily AI limit is reached (₹500 unless changed) | Nothing for now | A person reads the message |
+| The AI is down or too slow | Nothing for now | A plain yes and an exact STOP still work. A person reads everything else |
+| The daily AI limit is reached (₹500 unless changed) | Nothing for now | The same: only a plain yes and an exact STOP work without a person |
 | Our server restarts | Nothing unusual, or the answer comes a bit later | Unfinished writes go out again with the same ticket. If the slot has passed meanwhile, the desk checks |
 | The customer sends "yes" twice | One booking | A copy gets the same answer and does no work |
 | Two people at the desk open the same chat | One answer | Only the first one can take it |
