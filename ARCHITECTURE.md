@@ -23,6 +23,16 @@ How the agent works, why it is built this way, and what I would change for a rea
 
 Everything inside the dashed frame is our agent. Each arrow starts at the one who asks. Two small arrows are left out, to keep it readable: the Ops console also asks the TMS client for a new test shipment, and for a customer's details when someone opens a delivery.
 
+### The same boxes as a sketch
+
+It shows the main handovers. The [full map](docs/map/README.md) has the smaller links too.
+
+<a href="docs/diagrams/1-how-it-works.png"><img alt="All 16 boxes and the 19 arrows between them" src="docs/diagrams/1-how-it-works.png" width="720"></a>
+
+### One message, step by step
+
+<a href="docs/diagrams/2-one-message.png"><img alt="From the customer's message to the booking, step by step" src="docs/diagrams/2-one-message.png" width="720"></a>
+
 ### What happens when a customer says yes
 
 ```mermaid
@@ -78,6 +88,8 @@ So the agent can explain a no, but nobody can talk it into a yes. The rule and t
 
 ### 2. Personal data stays with us
 
+<a href="docs/diagrams/4-personal-data.png"><img alt="A new address goes to the TMS through our own code, and the AI only gets the covered text" src="docs/diagrams/4-personal-data.png" width="720"></a>
+
 Before the AI sees a message, our code covers phone numbers, names and addresses. It uses what the TMS knows about this customer, plus general patterns. If it isn't sure, it covers the word. Our own file gets the same covered text.
 
 Our code reads a new address itself. It waits in our file only until the TMS has it, and is then wiped. The customer's name, phone and address are kept only in memory.
@@ -85,6 +97,8 @@ Our code reads a new address itself. It waits in our file only until the TMS has
 If our code can't find the house number, landmark or pincode, the agent asks for that one part. If they run together without commas, so we can't tell the house from the landmark, it keeps nothing it isn't sure of and asks for each part again.
 
 ### 3. One ticket per decision
+
+<a href="docs/diagrams/3-never-book-twice.png"><img alt="A booking is saved with its ticket, sent, tried again with the same ticket, and compared" src="docs/diagrams/3-never-book-twice.png" width="720"></a>
 
 The TMS ignores a write when it already knows its ticket number (the `Idempotency-Key` header). This gives three rules:
 

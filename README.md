@@ -102,6 +102,8 @@ The AI only reads messages. It understands what a customer wants or asks, also w
 
 The [full map](docs/map/README.md) has the reasons behind every part.
 
+**Four drawings:** [the whole agent](docs/diagrams/1-how-it-works.png) · [one message, step by step](docs/diagrams/2-one-message.png) · [never book twice](docs/diagrams/3-never-book-twice.png) · [where a new address goes](docs/diagrams/4-personal-data.png)
+
 ### How the boxes connect
 
 This is one chat, from start to finish:
@@ -290,6 +292,7 @@ The brief left these open, so I decided:
 | 22 Dec | Drawing the map of 11 boxes and 60 parts with me, and checking it against the brief. The first code: server, clock and settings |
 | 23 Dec | Code and tests for most of the 60 parts. Writing and checking the Hindi, Hinglish and Tamil sentences. Comparing three AI models. Writing 100 test messages and playing customers |
 | 24 Dec | Reading the test chats and improving the replies. Rebuilding the website. Taking a new address on the voice call. Checking the whole project against the brief |
+| 27 Dec | Drawing the four sketches from the map and the code |
 
 **What went wrong, and how we noticed.** Most of these were the AI's mistakes.
 
