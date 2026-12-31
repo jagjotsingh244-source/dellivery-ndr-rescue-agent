@@ -8,7 +8,7 @@ This project is a chat agent that contacts the customer soon after a failed deli
 
 **Status:** all 60 parts are built, tested and live. The [feature status](#feature-status) shows each point of the brief.
 
-**Read next:** [Architecture](ARCHITECTURE.md) (how it works and why) · [Discovery](docs/discovery.md) (the problem, users and goals) · [Clickable map](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/)
+**Read next:** [Architecture](ARCHITECTURE.md) (how it works and why) · [Discovery](docs/discovery.md) (the problem, users and goals) · [Clickable map](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/floorplan/)
 
 ## Try it
 
@@ -94,7 +94,7 @@ What these numbers don't show:
 </picture>
 </a>
 
-**[Open the clickable map](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/)** in your browser, with nothing to install. Point at a box and click the small magnifier to see what's inside it.
+**[Open the clickable map](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/floorplan/)** in your browser, with nothing to install. It is drawn from the code and reads from left to right, so its parts have plain names instead of the 11 boxes in this picture. Click a card to read about it, double-click it to look inside, or press **Flows** to follow one customer step by step.
 
 *Click the picture to see it full size.* Everything inside the dashed frame is our agent. The blue boxes do the work, and the two grey ones, Foundation and Proof, support them. The grey boxes outside the frame are people and other systems. Each arrow starts at the one who asks, and the words on it say what is asked for or handed over.
 
@@ -293,6 +293,7 @@ The brief left these open, so I decided:
 | 23 Dec | Code and tests for most of the 60 parts. Writing and checking the Hindi, Hinglish and Tamil sentences. Comparing three AI models. Writing 100 test messages and playing customers |
 | 24 Dec | Reading the test chats and improving the replies. Rebuilding the website. Taking a new address on the voice call. Checking the whole project against the brief |
 | 27 Dec | Drawing the four sketches from the map and the code |
+| 31 Dec | Drawing the clickable map from the code |
 
 **What went wrong, and how we noticed.** Most of these were the AI's mistakes.
 

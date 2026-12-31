@@ -4,9 +4,9 @@ This is the map of the whole project. Start with the big picture, then open a bo
 
 ## Open it
 
-**[Open the map online](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/).** There is nothing to install.
+**[Open the clickable map online](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/floorplan/).** There is nothing to install. It is drawn from the code and follows one parcel through it, from left to right.
 
-To open it on your own computer instead, you need [Node](https://nodejs.org) 22.24 or newer. From the project folder, run:
+The rest of this page is about the design map in this folder. It shows the 11 boxes, and the reasons for every part are in [`boxes/`](boxes/). To open it on your own computer, you need [Node](https://nodejs.org) 22.24 or newer. From the project folder, run:
 
 ```bash
 npx likec4@1.62.0 start docs/map

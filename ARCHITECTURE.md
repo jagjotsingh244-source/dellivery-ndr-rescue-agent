@@ -1,6 +1,6 @@
 # Architecture
 
-How the agent works, why it is built this way, and what I would change for a real rollout. The [README](README.md) shows the 11 boxes and what's inside each one. The [clickable map](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/) shows the same, with the reasons for every part.
+How the agent works, why it is built this way, and what I would change for a real rollout. The [README](README.md) shows the 11 boxes and what's inside each one. The [clickable map](https://jagjotsingh244-source.github.io/dellivery-ndr-rescue-agent/floorplan/) follows one parcel through the code, step by step. The [design map](docs/map/README.md) has the reasons for every part.
 
 **Go to:** [Diagram](#diagram) · [Main decisions](#the-main-decisions) · [Trade-offs](#trade-offs) · [Data model](#data-model) · [Known limits](#known-limits)
 
